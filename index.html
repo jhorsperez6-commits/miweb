@@ -1,635 +1,515 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Alex AI — Delta & WindUI</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alex</title>
+  <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
-      --bg: #0b0d12;
-      --sidebar: #11141c;
-      --surface: #171b26;
-      --border: #252b3b;
-      --accent: #3b82f6;
-      --accent-hover: #2563eb;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --code-bg: #07090d;
-      --danger: #ef4444;
-      --success: #16a34a;
+      color-scheme: dark;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); height: 100dvh; display: flex; overflow: hidden; }
-
-    /* Sidebar de Historial */
-    .sidebar {
-      width: 270px;
-      background: var(--sidebar);
-      border-right: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      transition: transform 0.25s ease;
-      z-index: 30;
+    body {
+      background-color: #09090b;
+      color: #f4f4f5;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
-    .sidebar-header {
-      padding: 14px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      gap: 8px;
-    }
-    .new-chat-btn {
-      flex: 1;
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      padding: 10px 12px;
-      border-radius: 10px;
-      font-weight: 600;
-      font-size: 0.9rem;
-      cursor: pointer;
-    }
-    .chat-list {
-      flex: 1;
-      overflow-y: auto;
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .chat-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: transparent;
-      color: var(--muted);
-      cursor: pointer;
-      font-size: 0.88rem;
-      border: 1px solid transparent;
-    }
-    .chat-item.active {
-      background: var(--surface);
-      color: var(--text);
-      border-color: var(--border);
-    }
-    .chat-title {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      flex: 1;
-      padding-right: 8px;
-    }
-    .del-chat {
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      font-size: 1rem;
-      cursor: pointer;
-      padding: 2px 6px;
-    }
-    .del-chat:hover { color: var(--danger); }
-
-    /* Overlay móvil */
-    .overlay {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.6);
-      z-index: 20;
-    }
-
-    /* Área principal */
-    .main {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-    }
-    header {
-      padding: 12px 16px;
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .header-left { display: flex; align-items: center; gap: 10px; }
-    .menu-btn {
-      display: none;
-      background: transparent;
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 6px 10px;
-      border-radius: 8px;
-      font-size: 1rem;
-      cursor: pointer;
-    }
-    .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 1.05rem; }
-    .dot { width: 9px; height: 9px; background: #22c55e; border-radius: 50%; box-shadow: 0 0 8px #22c55e; }
-    .settings-btn {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 7px 12px;
-      border-radius: 8px;
-      font-size: 0.82rem;
-      cursor: pointer;
-    }
-
-    #chat-box {
-      flex: 1;
-      overflow-y: auto;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-    .msg {
-      max-width: 90%;
-      padding: 12px 15px;
-      border-radius: 14px;
-      line-height: 1.5;
-      font-size: 0.94rem;
-      word-wrap: break-word;
-    }
-    .user {
-      align-self: flex-end;
-      background: var(--accent);
-      color: #fff;
-      border-bottom-right-radius: 4px;
-    }
-    .assistant {
-      align-self: flex-start;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-bottom-left-radius: 4px;
-      width: 100%;
-      max-width: 96%;
-    }
-    .status-badge {
-      font-size: 0.78rem;
-      color: var(--muted);
-      font-style: italic;
-      margin-bottom: 6px;
-      display: block;
-    }
-
-    /* Bloques de código */
-    .code-wrapper {
-      margin: 10px 0;
-      background: var(--code-bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      overflow: hidden;
-    }
-    .code-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 7px 12px;
-      background: #121620;
-      border-bottom: 1px solid var(--border);
-      font-size: 0.75rem;
-      color: var(--muted);
-    }
-    .copy-btn {
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      padding: 5px 11px;
-      border-radius: 6px;
-      font-size: 0.76rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .copy-btn.copied { background: var(--success); }
     pre {
-      padding: 12px;
+      background: #111114;
+      border: 1px solid #27272a;
+      border-radius: 12px;
+      padding: 14px;
       overflow-x: auto;
-      font-family: "Fira Code", monospace;
-      font-size: 0.82rem;
-      color: #e2e8f0;
+      max-height: 62vh;
+      font-size: 12.5px;
+      line-height: 1.5;
     }
-
-    /* Input */
-    .input-area {
-      padding: 12px;
-      background: var(--surface);
-      border-top: 1px solid var(--border);
-      display: flex;
-      gap: 8px;
-      align-items: flex-end;
-    }
-    textarea {
-      flex: 1;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 12px;
-      padding: 10px 14px;
-      font-size: 0.95rem;
-      resize: none;
-      max-height: 120px;
-      outline: none;
-    }
-    #send-btn {
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      border-radius: 12px;
-      padding: 11px 18px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    #send-btn:disabled { opacity: 0.5; }
-
-    /* Modal API Key */
-    .modal {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.75);
-      z-index: 50;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-    .modal.open { display: flex; }
-    .modal-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 20px;
-      width: 100%;
-      max-width: 420px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .modal-card h3 { font-size: 1.05rem; }
-    .modal-card p { font-size: 0.85rem; color: var(--muted); line-height: 1.4; }
-    .modal-card input, .modal-card select {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 10px 12px;
-      border-radius: 10px;
-      font-size: 0.9rem;
-      outline: none;
-    }
-    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
-    .btn-sec { background: transparent; border: 1px solid var(--border); color: var(--muted); padding: 8px 14px; border-radius: 8px; cursor: pointer; }
-    .btn-pri { background: var(--accent); border: none; color: #fff; padding: 8px 16px; border-radius: 8px; font-weight: 600; cursor: pointer; }
-
-    @media (max-width: 768px) {
-      .sidebar { position: fixed; top: 0; bottom: 0; left: 0; transform: translateX(-100%); }
-      .sidebar.open { transform: translateX(0); }
-      .overlay.open { display: block; }
-      .menu-btn { display: inline-block; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
   </style>
 </head>
-<body>
+<body class="min-h-screen flex flex-col bg-[#09090b] text-zinc-100">
 
-<div class="overlay" id="overlay" onclick="toggleSidebar(false)"></div>
-
-<aside class="sidebar" id="sidebar">
-  <div class="sidebar-header">
-    <button class="new-chat-btn" onclick="createNewChat()">+ Nuevo Chat</button>
-  </div>
-  <div class="chat-list" id="chat-list"></div>
-</aside>
-
-<div class="main">
-  <header>
-    <div class="header-left">
-      <button class="menu-btn" onclick="toggleSidebar(true)">☰</button>
-      <div class="brand"><div class="dot"></div> Alex AI</div>
+  <header class="sticky top-0 z-20 flex items-center justify-between px-4 py-3 border-b border-zinc-800/80 bg-[#09090b]/95 backdrop-blur">
+    <span class="text-base font-semibold tracking-tight text-white">Alex</span>
+    <div class="flex items-center gap-2">
+      <button id="toggleOptionsBtn" type="button" class="px-3 py-1.5 text-xs rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-200 hover:bg-zinc-800">
+        Opciones de Menú
+      </button>
+      <button id="copyBtn" type="button" class="px-3 py-1.5 text-xs rounded-lg bg-white text-black font-medium hover:bg-zinc-200">
+        Copiar Luau
+      </button>
     </div>
-    <button class="settings-btn" onclick="openSettings()">⚙️ API Key</button>
   </header>
 
-  <div id="chat-box"></div>
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-5 space-y-5">
 
-  <div class="input-area">
-    <textarea id="prompt" rows="1" placeholder="Habla con Alex o pide un script WindUI..."></textarea>
-    <button id="send-btn" onclick="sendMessage()">Enviar</button>
-  </div>
-</div>
+    <!-- Panel de opciones, menús, botones y módulos -->
+    <section id="optionsPanel" class="p-4 rounded-2xl bg-[#111114] border border-zinc-800 space-y-4">
+      <div class="flex items-center justify-between">
+        <span class="text-sm font-medium text-white">Opciones disponibles para tu menú</span>
+        <span id="statusText" class="text-xs text-zinc-400">Listo</span>
+      </div>
 
-<!-- Modal Configuración -->
-<div class="modal" id="settings-modal">
-  <div class="modal-card">
-    <h3>Configurar Cerebro de Alex</h3>
-    <p>Pega tu API Key de <b>Groq</b> (empieza por <code>gsk_</code>). Se guarda únicamente en tu navegador.</p>
-    <input type="password" id="api-key-input" placeholder="gsk_..." />
-    <select id="model-select">
-      <option value="llama-3.3-70b-versatile">Llama 3.3 70B (Recomendado)</option>
-      <option value="llama-3.1-8b-instant">Llama 3.1 8B (Ultra Rápido)</option>
-    </select>
-    <div class="modal-actions">
-      <button class="btn-sec" onclick="closeSettings()">Cancelar</button>
-      <button class="btn-pri" onclick="saveSettings()">Guardar</button>
-    </div>
-  </div>
-</div>
+      <div>
+        <div class="text-xs text-zinc-400 mb-2">1. Elige un diseño de menú</div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <button type="button" data-menu="classic" class="menu-btn text-left p-3 rounded-xl bg-[#16161a] border border-zinc-800 hover:border-zinc-600">
+            <div class="text-xs font-semibold text-white">Menú Hub Completo</div>
+            <div class="text-[11px] text-zinc-400 mt-0.5">Principal, Visuales, Teletransporte y Ajustes</div>
+          </button>
+          <button type="button" data-menu="tactical" class="menu-btn text-left p-3 rounded-xl bg-[#16161a] border border-zinc-800 hover:border-zinc-600">
+            <div class="text-xs font-semibold text-white">Menú Táctico</div>
+            <div class="text-[11px] text-zinc-400 mt-0.5">Perfiles, estados, colores y alertas rápidas</div>
+          </button>
+          <button type="button" data-menu="mobile" class="menu-btn text-left p-3 rounded-xl bg-[#16161a] border border-zinc-800 hover:border-zinc-600">
+            <div class="text-xs font-semibold text-white">Menú Móvil Compacto</div>
+            <div class="text-[11px] text-zinc-400 mt-0.5">Controles directos para pantalla de celular</div>
+          </button>
+        </div>
+      </div>
 
-<script>
-  const chatBox = document.getElementById('chat-box');
-  const chatListEl = document.getElementById('chat-list');
-  const promptInput = document.getElementById('prompt');
-  const sendBtn = document.getElementById('send-btn');
+      <div>
+        <div class="text-xs text-zinc-400 mb-2">2. Agrega botones, controles o módulos al script</div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" data-add="button" class="add-btn px-3 py-1.5 text-xs rounded-lg bg-zinc-900 border border-zinc-800 hover:border-zinc-600">+ Botón</button>
+          <button type="button" data-add="toggle" class="add-btn px-3 py-1.5 text-xs rounded-lg bg-zinc-900 border border-zinc-800 hover:border-zinc-600">+ Toggle</button>
+          <button type="button" data-add="slider" class="add-btn px-3 py-1.5 text-xs rounded-lg bg-zinc-900 border border-zinc-800 hover:border-zinc-600">+ Slider</button>
+          <button type="button" data-add="dropdown" class="add-btn px-3 py-1.5 text-xs rounded-lg bg-zinc-900 border border-zinc-800 hover:border-zinc-600">+ Dropdown</button>
+          <button type="button" data-add="input" class="add-btn px-3 py-1.5 text-xs rounded-lg bg-zinc-900 border border-zinc-800 hover:border-zinc-600">+ Input</button>
+          <button type="button" data-add="color" class="add-btn px-3 py-1.5 text-xs rounded-lg bg-zinc-900 border border-zinc-800 hover:border-zinc-600">+ Colorpicker</button>
+          <button type="button" data-add="notify" class="add-btn px-3 py-1.5 text-xs rounded-lg bg-zinc-900 border border-zinc-800 hover:border-zinc-600">+ Notificación</button>
+          <button type="button" data-add="tpModule" class="add-btn px-3 py-1.5 text-xs rounded-lg bg-zinc-900 border border-zinc-800 hover:border-zinc-600">+ Módulo Teleport</button>
+          <button type="button" data-add="espModule" class="add-btn px-3 py-1.5 text-xs rounded-lg bg-zinc-900 border border-zinc-800 hover:border-zinc-600">+ Módulo Highlights</button>
+          <button type="button" data-add="utilModule" class="add-btn px-3 py-1.5 text-xs rounded-lg bg-zinc-900 border border-zinc-800 hover:border-zinc-600">+ Módulo Utilidades</button>
+        </div>
+      </div>
+    </section>
 
-  let chats = JSON.parse(localStorage.getItem('alex_chats') || '[]');
-  let activeChatId = localStorage.getItem('alex_active_chat') || null;
+    <!-- Salida del script Luau -->
+    <section class="space-y-2">
+      <div class="flex items-center justify-between text-xs text-zinc-400">
+        <span>Código Luau (WindUI)</span>
+        <span id="statsLabel">0 líneas</span>
+      </div>
+      <pre><code id="codeOutput" class="text-zinc-100"></code></pre>
+    </section>
 
-  if (chats.length === 0) {
-    createNewChat(false);
-  } else if (!chats.find(c => c.id === activeChatId)) {
-    activeChatId = chats[0].id;
-  }
+    <!-- Entrada para describir el menú que quieres -->
+    <form id="promptForm" class="sticky bottom-3 pt-1">
+      <div class="flex items-end gap-2 p-2 rounded-2xl bg-[#141417] border border-zinc-800 focus-within:border-zinc-600">
+        <textarea
+          id="promptInput"
+          rows="2"
+          placeholder=""
+          aria-label="Describir menú, botones o funciones"
+          class="flex-1 resize-none bg-transparent px-2.5 py-1.5 text-sm text-white placeholder-transparent focus:outline-none max-h-36"
+        ></textarea>
+        <button
+          type="submit"
+          aria-label="Armar script"
+          class="w-9 h-9 rounded-full bg-white text-black flex items-center justify-center shrink-0 hover:bg-zinc-200"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 10.5L12 3m0 0l7.5 7.5M12 3v18" />
+          </svg>
+        </button>
+      </div>
+    </form>
 
-  promptInput.addEventListener('input', function () {
-    this.style.height = 'auto';
-    this.style.height = this.scrollHeight + 'px';
-  });
+  </main>
 
-  function toggleSidebar(open) {
-    document.getElementById('sidebar').classList.toggle('open', open);
-    document.getElementById('overlay').classList.toggle('open', open);
-  }
+  <script>
+    const BLOCKS = {
+      button: `MainTab:Button({
+    Title = "Botón de Acción",
+    Desc = "Ejecuta una función al presionar",
+    Callback = function()
+        local char = LocalPlayer.Character
+        local hum = char and char:FindFirstChildOfClass("Humanoid")
+        if hum then
+            hum.Jump = true
+        end
+    end
+})`,
+      toggle: `MainTab:Toggle({
+    Title = "Activar Módulo",
+    Desc = "Enciende o apaga el estado principal",
+    Default = false,
+    Callback = function(state)
+        Config.Enabled = state
+    end
+})`,
+      slider: `MainTab:Slider({
+    Title = "Velocidad de Movimiento",
+    Desc = "Ajusta WalkSpeed (16 a 150)",
+    Step = 1,
+    Value = { Min = 16, Max = 150, Default = 16 },
+    Callback = function(val)
+        Config.WalkSpeed = val
+        local hum = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+        if hum then
+            hum.WalkSpeed = val
+        end
+    end
+})`,
+      dropdown: `MainTab:Dropdown({
+    Title = "Modo de Operación",
+    Values = { "Estándar", "Rápido", "Preciso", "Seguro" },
+    Default = "Estándar",
+    Callback = function(opt)
+        Config.Mode = opt
+    end
+})`,
+      input: `MainTab:Input({
+    Title = "Entrada Personalizada",
+    Placeholder = "Escribe un valor o jugador...",
+    Callback = function(txt)
+        Config.CustomValue = txt
+    end
+})`,
+      color: `VisualTab:Colorpicker({
+    Title = "Color Principal",
+    Default = Color3.fromRGB(0, 170, 255),
+    Callback = function(col)
+        Config.ThemeColor = col
+    end
+})`,
+      notify: `Window:Notify({
+    Title = "Alex",
+    Content = "Acción aplicada en el menú",
+    Duration = 3
+})`,
+      tpModule: `TeleportTab:Section({ Title = "Puntos y Traslado" })
+TeleportTab:Button({
+    Title = "Guardar Posición Actual",
+    Desc = "Guarda el CFrame actual del personaje",
+    Callback = function()
+        local hrp = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+        if hrp then
+            Config.SavedCFrame = hrp.CFrame
+        end
+    end
+})
+TeleportTab:Button({
+    Title = "Ir a Posición Guardada",
+    Desc = "Teletransporta al último punto guardado",
+    Callback = function()
+        local hrp = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+        if hrp and Config.SavedCFrame then
+            hrp.CFrame = Config.SavedCFrame
+        end
+    end
+})`,
+      espModule: `VisualTab:Section({ Title = "Resaltado Visual" })
+VisualTab:Toggle({
+    Title = "Resaltar Jugadores",
+    Desc = "Agrega Highlight limpio a otros jugadores",
+    Default = false,
+    Callback = function(state)
+        Config.HighlightPlayers = state
+        for _, plr in ipairs(Players:GetPlayers()) do
+            if plr ~= LocalPlayer and plr.Character then
+                local existing = plr.Character:FindFirstChild("AlexHighlight")
+                if state and not existing then
+                    local hl = Instance.new("Highlight")
+                    hl.Name = "AlexHighlight"
+                    hl.FillColor = Config.ThemeColor
+                    hl.OutlineColor = Color3.fromRGB(255, 255, 255)
+                    hl.Parent = plr.Character
+                elseif not state and existing then
+                    existing:Destroy()
+                end
+            end
+        end
+    end
+})`,
+      utilModule: `SettingsTab:Section({ Title = "Utilidades del Sistema" })
+SettingsTab:Button({
+    Title = "Restablecer Personaje",
+    Desc = "Reinicia el estado del personaje actual",
+    Callback = function()
+        local hum = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+        if hum then
+            hum.Health = 0
+        end
+    end
+})
+SettingsTab:Button({
+    Title = "Copiar Coordenadas",
+    Desc = "Copia tu posición actual al portapapeles",
+    Callback = function()
+        local hrp = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+        if hrp and setclipboard then
+            local p = hrp.Position
+            setclipboard(string.format("%.1f, %.1f, %.1f", p.X, p.Y, p.Z))
+        end
+    end
+})`
+    };
 
-  function openSettings() {
-    document.getElementById('api-key-input').value = localStorage.getItem('alex_groq_key') || '';
-    document.getElementById('model-select').value = localStorage.getItem('alex_groq_model') || 'llama-3.3-70b-versatile';
-    document.getElementById('settings-modal').classList.add('open');
-  }
+    const MENUS = {
+      classic: (name) => `-- =========================================================
+-- ALEX | ${name} (WindUI)
+-- Estructura modular de menú, pestañas, controles y funciones
+-- =========================================================
 
-  function closeSettings() {
-    document.getElementById('settings-modal').classList.remove('open');
-  }
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+local LocalPlayer = Players.LocalPlayer
 
-  function saveSettings() {
-    const key = document.getElementById('api-key-input').value.trim();
-    const model = document.getElementById('model-select').value;
-    localStorage.setItem('alex_groq_key', key);
-    localStorage.setItem('alex_groq_model', model);
-    closeSettings();
-  }
+local WindUI = loadstring(game:HttpGet("https://github.com/Footagesus/WindUI/releases/latest/download/main.lua"))()
 
-  function saveChats() {
-    localStorage.setItem('alex_chats', JSON.stringify(chats));
-    localStorage.setItem('alex_active_chat', activeChatId);
-  }
+local Config = {
+    Enabled = false,
+    WalkSpeed = 16,
+    JumpPower = 50,
+    Mode = "Estándar",
+    CustomValue = "",
+    ThemeColor = Color3.fromRGB(0, 170, 255),
+    HighlightPlayers = false,
+    SavedCFrame = nil
+}
 
-  function createNewChat(render = true) {
-    const id = 'chat_' + Date.now();
-    chats.unshift({
-      id,
-      title: 'Nueva conversación',
-      messages: [
-        {
-          role: 'assistant',
-          content: '¡Qué onda! Soy **Alex**. Podemos hablar de lo que quieras o puedo buscar información en internet y GitHub para armarte scripts en Luau con **WindUI** listos para Delta.'
-        }
-      ]
-    });
-    activeChatId = id;
-    saveChats();
-    if (render) {
-      renderSidebar();
-      renderMessages();
-      toggleSidebar(false);
+local Modules = {}
+
+function Modules.GetCharacterParts()
+    local char = LocalPlayer.Character
+    if not char then return nil, nil end
+    local hum = char:FindFirstChildOfClass("Humanoid")
+    local hrp = char:FindFirstChild("HumanoidRootPart")
+    return hum, hrp
+end
+
+function Modules.ApplyMovement()
+    local hum = select(1, Modules.GetCharacterParts())
+    if hum then
+        hum.WalkSpeed = Config.WalkSpeed
+        hum.JumpPower = Config.JumpPower
+    end
+end
+
+local Window = WindUI:CreateWindow({
+    Title = "${name}",
+    Icon = "layout-grid",
+    Author = "Alex",
+    Folder = "AlexHubWindUI",
+    Size = UDim2.fromOffset(560, 400),
+    Transparent = true,
+    Theme = "Dark"
+})
+
+local MainTab = Window:Tab({ Title = "Principal", Icon = "home" })
+local VisualTab = Window:Tab({ Title = "Visuales", Icon = "eye" })
+local TeleportTab = Window:Tab({ Title = "Teleport", Icon = "map-pin" })
+local SettingsTab = Window:Tab({ Title = "Ajustes", Icon = "settings" })
+
+MainTab:Section({ Title = "Controles Principales" })
+
+${BLOCKS.toggle}
+
+${BLOCKS.slider}
+
+${BLOCKS.button}
+
+${BLOCKS.dropdown}
+
+${BLOCKS.input}
+
+${BLOCKS.color}
+
+${BLOCKS.tpModule}
+
+${BLOCKS.espModule}
+
+${BLOCKS.utilModule}
+
+${BLOCKS.notify}`,
+
+      tactical: (name) => `-- =========================================================
+-- ALEX | ${name} - Estilo Táctico (WindUI)
+-- =========================================================
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local LocalPlayer = Players.LocalPlayer
+
+local WindUI = loadstring(game:HttpGet("https://github.com/Footagesus/WindUI/releases/latest/download/main.lua"))()
+
+local Config = {
+    Enabled = false,
+    WalkSpeed = 24,
+    Mode = "Preciso",
+    CustomValue = "",
+    ThemeColor = Color3.fromRGB(244, 63, 94),
+    HighlightPlayers = false,
+    SavedCFrame = nil
+}
+
+local Window = WindUI:CreateWindow({
+    Title = "${name}",
+    Icon = "shield",
+    Author = "Alex",
+    Folder = "AlexTacticalUI",
+    Size = UDim2.fromOffset(560, 400),
+    Transparent = true,
+    Theme = "Dark"
+})
+
+local MainTab = Window:Tab({ Title = "Módulos", Icon = "zap" })
+local VisualTab = Window:Tab({ Title = "Visuales", Icon = "crosshair" })
+local TeleportTab = Window:Tab({ Title = "Puntos", Icon = "navigation" })
+local SettingsTab = Window:Tab({ Title = "Sistema", Icon = "sliders" })
+
+MainTab:Section({ Title = "Operación" })
+
+${BLOCKS.toggle}
+
+${BLOCKS.dropdown}
+
+${BLOCKS.slider}
+
+${BLOCKS.button}
+
+${BLOCKS.color}
+
+${BLOCKS.espModule}
+
+${BLOCKS.tpModule}
+
+${BLOCKS.utilModule}
+
+${BLOCKS.notify}`,
+
+      mobile: (name) => `-- =========================================================
+-- ALEX | ${name} - Estilo Móvil (WindUI)
+-- =========================================================
+
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+
+local WindUI = loadstring(game:HttpGet("https://github.com/Footagesus/WindUI/releases/latest/download/main.lua"))()
+
+local Config = {
+    Enabled = false,
+    WalkSpeed = 20,
+    Mode = "Rápido",
+    CustomValue = "",
+    ThemeColor = Color3.fromRGB(34, 197, 94),
+    HighlightPlayers = false,
+    SavedCFrame = nil
+}
+
+local Window = WindUI:CreateWindow({
+    Title = "${name}",
+    Icon = "smartphone",
+    Author = "Alex",
+    Folder = "AlexMobileUI",
+    Size = UDim2.fromOffset(470, 330),
+    Transparent = true,
+    Theme = "Dark"
+})
+
+local MainTab = Window:Tab({ Title = "Rápido", Icon = "play" })
+local VisualTab = Window:Tab({ Title = "Estilo", Icon = "palette" })
+local TeleportTab = Window:Tab({ Title = "Mover", Icon = "map" })
+local SettingsTab = Window:Tab({ Title = "Más", Icon = "menu" })
+
+MainTab:Section({ Title = "Botones Rápidos" })
+
+${BLOCKS.button}
+
+${BLOCKS.toggle}
+
+${BLOCKS.slider}
+
+${BLOCKS.input}
+
+${BLOCKS.color}
+
+${BLOCKS.tpModule}
+
+${BLOCKS.utilModule}
+
+${BLOCKS.notify}`
+    };
+
+    let currentCode = MENUS.classic("Alex Hub");
+    const codeOutput = document.getElementById("codeOutput");
+    const statsLabel = document.getElementById("statsLabel");
+    const statusText = document.getElementById("statusText");
+    const optionsPanel = document.getElementById("optionsPanel");
+    const promptInput = document.getElementById("promptInput");
+
+    function updateCode(text) {
+      currentCode = text;
+      codeOutput.textContent = currentCode;
+      const lines = currentCode.split("\n").length;
+      statsLabel.textContent = `${lines} líneas · ${currentCode.length} caracteres`;
     }
-  }
 
-  function switchChat(id) {
-    activeChatId = id;
-    saveChats();
-    renderSidebar();
-    renderMessages();
-    toggleSidebar(false);
-  }
-
-  function deleteChat(e, id) {
-    e.stopPropagation();
-    chats = chats.filter(c => c.id !== id);
-    if (chats.length === 0) {
-      createNewChat(false);
-    } else if (activeChatId === id) {
-      activeChatId = chats[0].id;
-    }
-    saveChats();
-    renderSidebar();
-    renderMessages();
-  }
-
-  function renderSidebar() {
-    chatListEl.innerHTML = '';
-    chats.forEach(chat => {
-      const div = document.createElement('div');
-      div.className = 'chat-item' + (chat.id === activeChatId ? ' active' : '');
-      div.onclick = () => switchChat(chat.id);
-      div.innerHTML = `
-        <span class="chat-title">${escapeHtml(chat.title)}</span>
-        <button class="del-chat" onclick="deleteChat(event, '${chat.id}')">✕</button>
-      `;
-      chatListEl.appendChild(div);
-    });
-  }
-
-  function escapeHtml(str) {
-    return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  }
-
-  function formatMessage(text) {
-    const parts = text.split(/(```[\s\S]*?```)/g);
-    return parts.map(part => {
-      if (part.startsWith('```') && part.endsWith('```')) {
-        const lines = part.slice(3, -3).split('\n');
-        const lang = lines[0].trim() || 'lua';
-        const code = lines.slice(1).join('\n');
-        const id = 'code_' + Math.random().toString(36).substr(2, 9);
-        return `
-          <div class="code-wrapper">
-            <div class="code-header">
-              <span>${escapeHtml(lang.toUpperCase())}</span>
-              <button class="copy-btn" onclick="copyCode('${id}', this)">Copiar Script</button>
-            </div>
-            <pre id="${id}">${escapeHtml(code)}</pre>
-          </div>`;
-      } else {
-        return escapeHtml(part)
-          .replace(/\*\*(.*?)\*\*/g, '<b>$1</b>')
-          .replace(/\n/g, '<br>');
-      }
-    }).join('');
-  }
-
-  function copyCode(elementId, btn) {
-    const codeText = document.getElementById(elementId).innerText;
-    navigator.clipboard.writeText(codeText).then(() => {
-      btn.textContent = '¡Copiado!';
-      btn.classList.add('copied');
-      setTimeout(() => {
-        btn.textContent = 'Copiar Script';
-        btn.classList.remove('copied');
-      }, 2000);
-    });
-  }
-
-  function renderMessages() {
-    const current = chats.find(c => c.id === activeChatId);
-    chatBox.innerHTML = '';
-    if (!current) return;
-    current.messages.forEach(m => {
-      const div = document.createElement('div');
-      div.className = `msg ${m.role}`;
-      div.innerHTML = m.role === 'user' ? escapeHtml(m.content).replace(/\n/g, '<br>') : formatMessage(m.content);
-      chatBox.appendChild(div);
-    });
-    chatBox.scrollTop = chatBox.scrollHeight;
-  }
-
-  // Búsqueda automática en Internet (DuckDuckGo + GitHub API)
-  async function searchWebAndGitHub(query) {
-    let contextResults = [];
-
-    // 1. Búsqueda general en DuckDuckGo Instant Answer
-    try {
-      const ddgRes = await fetch(`https://api.duckduckgo.com/?q=${encodeURIComponent(query)}&format=json&no_html=1`);
-      const ddgData = await ddgRes.json();
-      if (ddgData.AbstractText) {
-        contextResults.push(`Info Web (${ddgData.Heading}): ${ddgData.AbstractText}`);
-      }
-      if (ddgData.RelatedTopics && ddgData.RelatedTopics.length > 0) {
-        const topics = ddgData.RelatedTopics.slice(0, 3)
-          .filter(t => t.Text)
-          .map(t => `- ${t.Text}`)
-          .join('\n');
-        if (topics) contextResults.push(`Resultados relacionados:\n${topics}`);
-      }
-    } catch (e) {}
-
-    // 2. Si pide algo de scripts, Lua, WindUI o Roblox, buscar repositorios reales en GitHub
-    if (/\b(script|lua|luau|windui|delta|hub|gui|roblox|esp|autofarm|farm|speed)\b/i.test(query)) {
-      try {
-        const ghQuery = encodeURIComponent(query + ' lua windui roblox');
-        const ghRes = await fetch(`https://api.github.com/search/repositories?q=${ghQuery}&per_page=4`);
-        if (ghRes.ok) {
-          const ghData = await ghRes.json();
-          if (ghData.items && ghData.items.length > 0) {
-            const repos = ghData.items.map(r => `- ${r.full_name}: ${r.description || 'Sin descripción'} (${r.html_url})`).join('\n');
-            contextResults.push(`Repositorios encontrados en GitHub:\n${repos}`);
-          }
-        }
-      } catch (e) {}
-
-      // Traer referencia viva del repositorio oficial de WindUI si lo menciona
-      if (/windui/i.test(query)) {
-        try {
-          const windRes = await fetch('https://api.github.com/repos/Footagesus/WindUI');
-          if (windRes.ok) {
-            const windData = await windRes.json();
-            contextResults.push(`Repo oficial WindUI: ${windData.full_name} - ${windData.description} (Última actualización: ${windData.updated_at})`);
-          }
-        } catch (e) {}
-      }
-    }
-
-    return contextResults.join('\n\n');
-  }
-
-  async function sendMessage() {
-    const apiKey = localStorage.getItem('alex_groq_key');
-    if (!apiKey) {
-      openSettings();
-      return;
-    }
-
-    const text = promptInput.value.trim();
-    if (!text) return;
-
-    const current = chats.find(c => c.id === activeChatId);
-    if (!current) return;
-
-    if (current.messages.length <= 1) {
-      current.title = text.slice(0, 32) + (text.length > 32 ? '...' : '');
-    }
-
-    current.messages.push({ role: 'user', content: text });
-    promptInput.value = '';
-    promptInput.style.height = 'auto';
-    sendBtn.disabled = true;
-
-    saveChats();
-    renderSidebar();
-    renderMessages();
-
-    const loadingDiv = document.createElement('div');
-    loadingDiv.className = 'msg assistant';
-    loadingDiv.innerHTML = '<span class="status-badge">Alex está investigando en la web y GitHub...</span>';
-    chatBox.appendChild(loadingDiv);
-    chatBox.scrollTop = chatBox.scrollHeight;
-
-    try {
-      const searchContext = await searchWebAndGitHub(text);
-      const model = localStorage.getItem('alex_groq_model') || 'llama-3.3-70b-versatile';
-
-      const systemPrompt = `Eres Alex, una inteligencia artificial inteligente, cercana y experta.
-1. CONVERSACIÓN Y BÚSQUEDA:
-- Habla de forma natural, directa y amigable en charlas normales.
-- Usa la información encontrada en internet y GitHub para responder con datos reales y actualizados.
-
-2. CREACIÓN DE SCRIPTS EN LUAU PARA DELTA Y WINDUI:
-- Cuando te pidan un script, GUI o hub para Roblox (ejecutor Delta), escribe código Luau completo, limpio, sin errores de sintaxis y adaptado a móvil.
-- Usa WindUI (loadstring(game:HttpGet("https://github.com/Footagesus/WindUI/releases/latest/download/main.lua"))()) con Window = WindUI:CreateWindow(...), Window:Tab(...), Tab:Button(...), Tab:Toggle(...), Tab:Slider(...), etc.
-- Valida siempre Players.LocalPlayer, Character y Humanoid para evitar errores en ejecución.
-- Entrega siempre el código dentro de bloques \`\`\`lua ... \`\`\` para que el usuario pueda copiarlo con un clic.
-
-${searchContext ? 'INFORMACIÓN INVESTIGADA EN TIEMPO REAL:\n' + searchContext : ''}`;
-
-      const apiMessages = [
-        { role: 'system', content: systemPrompt },
-        ...current.messages.slice(-10).map(m => ({ role: m.role, content: m.content }))
-      ];
-
-      const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer ' + apiKey
-        },
-        body: JSON.stringify({
-          model,
-          messages: apiMessages,
-          temperature: 0.6
-        })
+    document.querySelectorAll(".menu-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const key = btn.dataset.menu;
+        const name = promptInput.value.trim() || "Alex Hub";
+        updateCode(MENUS[key](name));
+        statusText.textContent = `Menú: ${btn.querySelector("div").textContent}`;
       });
+    });
 
-      const data = await response.json();
-      loadingDiv.remove();
+    document.querySelectorAll(".add-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const key = btn.dataset.add;
+        updateCode(currentCode + "\n\n" + BLOCKS[key]);
+        statusText.textContent = `Agregado: ${btn.textContent.replace("+ ", "")}`;
+      });
+    });
 
-      if (!response.ok) {
-        const errMsg = data.error?.message || 'Error al conectar con Groq. Revisa tu API Key.';
-        current.messages.push({ role: 'assistant', content: '⚠️ ' + errMsg });
-      } else {
-        const reply = data.choices[0].message.content;
-        current.messages.push({ role: 'assistant', content: reply });
+    document.getElementById("toggleOptionsBtn").addEventListener("click", () => {
+      optionsPanel.classList.toggle("hidden");
+    });
+
+    document.getElementById("copyBtn").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(currentCode);
+        statusText.textContent = "Copiado";
+      } catch {
+        statusText.textContent = "Selecciona y copia";
       }
-    } catch (err) {
-      loadingDiv.remove();
-      current.messages.push({ role: 'assistant', content: '⚠️ Error de red al intentar conectar con la IA.' });
-    } finally {
-      saveChats();
-      renderMessages();
-      sendBtn.disabled = false;
-    }
-  }
+    });
 
-  renderSidebar();
-  renderMessages();
-</script>
+    document.getElementById("promptForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const raw = promptInput.value.trim();
+      if (!raw) return;
+
+      const lower = raw.toLowerCase();
+      let menuKey = "classic";
+      if (lower.includes("movil") || lower.includes("móvil") || lower.includes("celular")) {
+        menuKey = "mobile";
+      } else if (lower.includes("tact") || lower.includes("táct") || lower.includes("combate") || lower.includes("1v1")) {
+        menuKey = "tactical";
+      }
+
+      let built = MENUS[menuKey](raw.slice(0, 34));
+      if (lower.includes("boton") || lower.includes("botón")) built += "\n\n" + BLOCKS.button;
+      if (lower.includes("toggle") || lower.includes("switch")) built += "\n\n" + BLOCKS.toggle;
+      if (lower.includes("slider") || lower.includes("velocidad")) built += "\n\n" + BLOCKS.slider;
+      if (lower.includes("dropdown") || lower.includes("lista")) built += "\n\n" + BLOCKS.dropdown;
+      if (lower.includes("input") || lower.includes("texto")) built += "\n\n" + BLOCKS.input;
+      if (lower.includes("color")) built += "\n\n" + BLOCKS.color;
+      if (lower.includes("tp") || lower.includes("teleport")) built += "\n\n" + BLOCKS.tpModule;
+      if (lower.includes("esp") || lower.includes("highlight")) built += "\n\n" + BLOCKS.espModule;
+      if (lower.includes("util") || lower.includes("coord")) built += "\n\n" + BLOCKS.utilModule;
+
+      updateCode(built);
+      statusText.textContent = "Menú generado";
+    });
+
+    updateCode(currentCode);
+  </script>
 </body>
 </html>
