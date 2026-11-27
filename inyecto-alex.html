@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Inyector de Alex</title>
+  <style>
+    :root {
+      --bg: #090b10;
+      --panel: #111520;
+      --accent: #0078d7;
+      --cyan: #00b7c3;
+      --text: #e6ebf5;
+      --muted: #7c879c;
+      --border: #1e2536;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-height: 100vh;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 14px;
+    }
+    .title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      font-size: 1.1rem;
+      color: var(--cyan);
+    }
+    .dot {
+      width: 10px;
+      height: 10px;
+      background: #10b981;
+      box-shadow: 0 0 10px #10b981;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+    }
+    .node {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 14px;
+    }
+    .node strong { display: block; font-size: 0.9rem; color: #fff; }
+    .node span { font-size: 0.78rem; color: var(--muted); }
+    .log-box {
+      flex: 1;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 14px;
+      font-family: Consolas, monospace;
+      font-size: 0.84rem;
+      color: #7dd3fc;
+      overflow-y: auto;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="title">
+      <span class="dot"></span>
+      <span>INYECTOR DE ALEX — NÚCLEO ACTIVO</span>
+    </div>
+    <span style="font-size:0.8rem;color:var(--muted);">MODO SOLO LECTURA / BRIDGE</span>
+  </div>
+
+  <div class="grid">
+    <div class="node"><strong>Wikipedia ES</strong><span>Base de conocimiento conectada</span></div>
+    <div class="node"><strong>Motor IA Cloud</strong><span>Procesamiento y código activo</span></div>
+    <div class="node"><strong>Índice Multi-Red</strong><span>Web · TikTok · YouTube · GitHub</span></div>
+  </div>
+
+  <div class="log-box" id="logs">[SISTEMA] Inyector de Alex listo. Esperando consultas desde index.html...</div>
+
+  <script>
+    const logs = document.getElementById('logs');
+    function log(msg) {
+      const time = new Date().toLocaleTimeString();
+      logs.innerHTML += `<br>[${time}] ${msg}`;
+      logs.scrollTop = logs.scrollHeight;
+    }
+
+    async function consultarWikipedia(query) {
+      const limpia = query
+        .replace(/^(que es|qué es|quien es|quién es|busca|buscar|dime|explica|sobre|informacion de|información de)\s+/i, '')
+        .replace(/\?+$/, '')
+        .trim();
+      if (!limpia) return '';
+
+      try {
+        const res = await fetch(
+          `https://es.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(limpia)}&format=json&origin=*`
+        );
+        const data = await res.json();
+        const titulo = data?.query?.search?.[0]?.title;
+        if (!titulo) return '';
+
+        const sumRes = await fetch(
+          `https://es.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(titulo)}`
+        );
+        const sumData = await sumRes.json();
+        return sumData?.extract ? `Dato de Wikipedia (${sumData.title}): ${sumData.extract}` : '';
+      } catch (_) {
+        return '';
+      }
+    }
+
+    async function ejecutarMotor(payload) {
+      const { prompt, mode, history } = payload;
+      log(`Recibida petición: "${prompt}"`);
+
+      const datoWiki = await consultarWikipedia(prompt);
+      if (datoWiki) log('Información encontrada en Wikipedia.');
+
+      const sistema = [
+        'Eres Alex, una inteligencia artificial directa, natural y precisa.',
+        'Responde siempre en español claro sin saludos innecesarios ni texto de relleno.',
+        'Si te piden crear un script o código (Lua, Luau, HTML, CSS, JS, Python), entrégalo completo dentro de bloques ```lenguaje.',
+        mode === 'crear' ? 'Prioriza generar código funcional listo para copiar.' : '',
+        datoWiki ? `Contexto encontrado en la web:\n${datoWiki}` : ''
+      ].filter(Boolean).join('\n');
+
+      const mensajes = [
+        { role: 'system', content: sistema },
+        ...(history || []).slice(-8)
+      ];
+
+      // 1. Motor principal POST
+      try {
+        const res = await fetch('[https://text.pollinations.ai/openai](https://text.pollinations.ai/openai)', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ model: 'openai', messages: mensajes, temperature: 0.7 })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          const texto = data?.choices?.[0]?.message?.content;
+          if (texto && texto.trim()) {
+            log('Respuesta generada y enviada a Alex.');
+            return { text: texto.trim(), hasWiki: Boolean(datoWiki) };
+          }
+        }
+      } catch (_) {}
+
+      // 2. Respaldo GET
+      try {
+        const compacto = `${sistema}\n\nUsuario: ${prompt}\nAlex:`;
+        const resGet = await fetch(`[https://text.pollinations.ai/$](https://text.pollinations.ai/$){encodeURIComponent(compacto)}?model=openai`);
+        if (resGet.ok) {
+          const texto = await resGet.text();
+          if (texto && texto.trim()) {
+            log('Respuesta generada (vía respaldo) y enviada a Alex.');
+            return { text: texto.trim(), hasWiki: Boolean(datoWiki) };
+          }
+        }
+      } catch (_) {}
+
+      log('Devolviendo resultados directos de búsqueda.');
+      return {
+        text: datoWiki
+          ? datoWiki.replace(/^Dato de Wikipedia \(.*?\):\s*/, '')
+          : `Resultados encontrados para **${prompt}**:`,
+        hasWiki: true
+      };
+    }
+
+    // Escucha las peticiones de index.html
+    window.addEventListener('message', async (event) => {
+      const msg = event.data;
+      if (!msg || msg.type !== 'INYECTOR_REQUEST') return;
+      const respuesta = await ejecutarMotor(msg.payload);
+      event.source.postMessage({
+        type: 'INYECTOR_RESPONSE',
+        id: msg.id,
+        data: respuesta
+      }, '*');
+    });
+  </script>
+</body>
+</html>
