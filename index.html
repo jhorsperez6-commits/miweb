@@ -6,42 +6,36 @@
   <title>Alex</title>
   <style>
     :root {
-      --bg: #0b0d12;
-      --surface: #131722;
-      --tile: #1a2030;
-      --tile-hover: #222a3f;
+      --bg: #0e1015;
+      --surface: #161922;
+      --surface-2: #1e222e;
+      --surface-hover: #262b3a;
       --accent: #0078d7;
-      --accent-2: #00b7c3;
+      --accent-cyan: #00b7c3;
       --text: #f3f5f8;
-      --muted: #8b95a7;
-      --border: #252d40;
+      --muted: #9aa3b2;
+      --border: #282e3d;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
-    body {
+    html, body {
+      height: 100%;
       background: var(--bg);
       color: var(--text);
       font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-      height: 100dvh;
+      overflow: hidden;
       display: flex;
       flex-direction: column;
-      overflow: hidden;
     }
 
-    /* Barra superior minimalista */
     header {
-      height: 56px;
+      height: 54px;
       padding: 0 20px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       border-bottom: 1px solid var(--border);
-      background: var(--bg);
       flex-shrink: 0;
     }
 
@@ -49,182 +43,124 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      font-size: 1.25rem;
+      font-size: 1.2rem;
       font-weight: 600;
-      letter-spacing: -0.3px;
       cursor: pointer;
+      user-select: none;
     }
 
-    .metro-square {
-      width: 14px;
-      height: 14px;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      display: inline-block;
+    .metro-icon {
+      display: grid;
+      grid-template-columns: repeat(2, 6px);
+      gap: 2px;
     }
-
-    .header-actions {
-      display: flex;
-      gap: 8px;
-    }
+    .metro-icon span { width: 6px; height: 6px; background: var(--accent); }
+    .metro-icon span:nth-child(2),
+    .metro-icon span:nth-child(3) { background: var(--accent-cyan); }
 
     .metro-btn {
-      background: var(--tile);
+      background: var(--surface);
       color: var(--text);
       border: 1px solid var(--border);
-      padding: 6px 12px;
+      height: 34px;
+      padding: 0 14px;
       font-size: 0.82rem;
       cursor: pointer;
-      transition: background 0.15s, border-color 0.15s;
     }
+    .metro-btn:hover { background: var(--surface-hover); border-color: var(--accent-cyan); }
 
-    .metro-btn:hover {
-      background: var(--tile-hover);
-      border-color: var(--accent-2);
-    }
-
-    /* Contenedor central */
     main {
       flex: 1;
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      position: relative;
     }
 
-    /* Vista inicial estilo Gemini */
-    #welcome-screen {
+    #home-view {
       flex: 1;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 24px;
-      gap: 28px;
     }
 
-    .hero-title {
-      font-size: clamp(2.4rem, 6vw, 3.6rem);
+    .hero-alex {
+      font-size: clamp(2.8rem, 7vw, 4.4rem);
       font-weight: 600;
-      letter-spacing: -1px;
-      background: linear-gradient(90deg, #ffffff, #38bdf8, #0078d7);
+      letter-spacing: -1.5px;
+      background: linear-gradient(90deg, #ffffff 0%, #60a5fa 50%, #00b7c3 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       user-select: none;
     }
 
-    /* Historial de chat */
-    #chat-container {
+    #chat-scroll {
       display: none;
       flex: 1;
       overflow-y: auto;
-      padding: 24px 16px 16px;
-      width: 100%;
+      padding: 26px 18px 18px;
     }
 
-    .chat-inner {
+    .stream {
       max-width: 820px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
-      gap: 18px;
+      gap: 22px;
     }
 
-    .msg {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      animation: fadeIn 0.18s ease;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(4px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .msg.user {
-      align-items: flex-end;
-    }
-
-    .msg.user .bubble {
-      background: var(--tile);
+    .turn { display: flex; flex-direction: column; gap: 8px; }
+    .turn.user { align-items: flex-end; }
+    .turn.user .msg {
+      background: var(--surface-2);
       border: 1px solid var(--border);
       padding: 12px 16px;
       max-width: 80%;
-      font-size: 0.96rem;
-      line-height: 1.5;
+      line-height: 1.55;
     }
 
-    .msg.ai {
-      align-items: flex-start;
-    }
-
-    .ai-label {
+    .turn.ai { align-items: flex-start; }
+    .ai-tag {
       display: flex;
       align-items: center;
       gap: 8px;
       font-size: 0.85rem;
       font-weight: 600;
-      color: var(--accent-2);
+      color: var(--accent-cyan);
     }
 
-    .msg.ai .bubble {
+    .turn.ai .msg {
       width: 100%;
-      font-size: 0.97rem;
-      line-height: 1.65;
-      color: var(--text);
+      line-height: 1.7;
+      font-size: 0.98rem;
     }
+    .turn.ai .msg p { margin-bottom: 10px; }
+    .turn.ai .msg p:last-child { margin-bottom: 0; }
 
-    /* Bloques Metro de resultados web / TikTok / enlaces */
-    .metro-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    /* Indicador exacto de inyección */
+    .injector-status {
+      display: inline-flex;
+      align-items: center;
       gap: 10px;
-      margin-top: 14px;
+      background: var(--surface);
+      border-left: 3px solid var(--accent-cyan);
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      color: var(--accent-cyan);
     }
 
-    .metro-tile {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 14px;
-      text-decoration: none;
-      color: #fff;
-      min-height: 82px;
-      transition: transform 0.15s, filter 0.15s;
-      border: 1px solid rgba(255,255,255,0.08);
+    .pulse {
+      width: 8px;
+      height: 8px;
+      background: var(--accent-cyan);
+      animation: blink 0.9s infinite alternate;
     }
+    @keyframes blink { from { opacity: 0.25; } to { opacity: 1; } }
 
-    .metro-tile:hover {
-      transform: translateY(-2px);
-      filter: brightness(1.1);
-    }
-
-    .tile-web { background: #0078d7; }
-    .tile-tiktok { background: #161823; border-color: #fe2c55; }
-    .tile-youtube { background: #b91c1c; }
-    .tile-github { background: #1f2937; }
-
-    .metro-tile strong {
-      font-size: 0.95rem;
-      font-weight: 600;
-    }
-
-    .metro-tile span {
-      font-size: 0.78rem;
-      opacity: 0.85;
-      margin-top: 6px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    /* Bloques de código */
-    .code-wrap {
-      margin-top: 12px;
-      background: #07090d;
+    .code-box {
+      margin: 12px 0;
+      background: #080a0e;
       border: 1px solid var(--border);
     }
-
     .code-top {
       display: flex;
       justify-content: space-between;
@@ -234,17 +170,16 @@
       border-bottom: 1px solid var(--border);
       font-size: 0.78rem;
       color: var(--muted);
+      text-transform: uppercase;
     }
-
     .copy-btn {
       background: var(--accent);
       color: #fff;
       border: none;
-      padding: 3px 10px;
+      padding: 4px 10px;
       font-size: 0.75rem;
       cursor: pointer;
     }
-
     pre {
       padding: 14px;
       overflow-x: auto;
@@ -254,41 +189,49 @@
       line-height: 1.5;
     }
 
-    /* Barra de entrada estilo Gemini + Metro */
-    .input-dock {
-      width: 100%;
-      padding: 12px 16px 20px;
-      background: var(--bg);
-      flex-shrink: 0;
+    .tiles {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      gap: 8px;
+      margin-top: 14px;
     }
+    .tile {
+      padding: 12px;
+      color: #fff;
+      text-decoration: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .tile.web { background: #0078d7; }
+    .tile.tiktok { background: #14161f; border-color: #fe2c55; }
+    .tile.yt { background: #b91c1c; }
+    .tile.gh { background: #1f2937; }
+    .tile span { font-size: 0.76rem; opacity: 0.85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    .input-box {
+    .dock { padding: 10px 18px 20px; flex-shrink: 0; }
+    .composer {
       max-width: 820px;
       margin: 0 auto;
       background: var(--surface);
       border: 1px solid var(--border);
       display: flex;
       align-items: flex-end;
-      padding: 8px 10px;
+      padding: 8px;
       gap: 8px;
-      transition: border-color 0.15s;
     }
+    .composer:focus-within { border-color: var(--accent-cyan); }
 
-    .input-box:focus-within {
-      border-color: var(--accent-2);
-    }
-
-    .mode-select {
-      background: var(--tile);
+    select {
+      height: 40px;
+      background: var(--surface-2);
       color: var(--text);
       border: 1px solid var(--border);
-      height: 38px;
       padding: 0 10px;
       font-size: 0.82rem;
       outline: none;
-      cursor: pointer;
     }
-
     textarea {
       flex: 1;
       background: transparent;
@@ -296,356 +239,231 @@
       color: var(--text);
       font-family: inherit;
       font-size: 1rem;
-      line-height: 1.45;
+      line-height: 1.5;
       resize: none;
-      min-height: 38px;
-      max-height: 150px;
-      padding: 7px 6px;
+      min-height: 40px;
+      max-height: 160px;
+      padding: 8px 6px;
       outline: none;
     }
-
     #send-btn {
-      width: 40px;
-      height: 38px;
+      width: 42px;
+      height: 40px;
       background: var(--accent);
       color: #fff;
       border: none;
       cursor: pointer;
-      display: grid;
-      place-items: center;
       font-size: 1.05rem;
-      transition: background 0.15s;
     }
+    #send-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
-    #send-btn:hover {
-      background: var(--accent-2);
-    }
-
-    @media (max-width: 600px) {
-      .msg.user .bubble { max-width: 92%; }
-      .mode-select { max-width: 95px; padding: 0 6px; }
-    }
+    /* Puente oculto hacia inyecto-alex.html */
+    #inyector-frame { display: none; width: 0; height: 0; border: 0; }
   </style>
 </head>
 <body>
-
   <header>
-    <div class="brand" onclick="resetApp()">
-      <span class="metro-square"></span>
+    <div class="brand" onclick="resetSession()">
+      <div class="metro-icon"><span></span><span></span><span></span><span></span></div>
       <span>Alex</span>
     </div>
-    <div class="header-actions">
-      <button class="metro-btn" onclick="resetApp()">Nuevo chat</button>
-    </div>
+    <button class="metro-btn" onclick="resetSession()">Nuevo chat</button>
   </header>
 
   <main>
-    <!-- Pantalla inicial limpia -->
-    <section id="welcome-screen">
-      <h1 class="hero-title">Alex</h1>
-    </section>
+    <section id="home-view"><h1 class="hero-alex">Alex</h1></section>
+    <section id="chat-scroll"><div class="stream" id="stream"></div></section>
 
-    <!-- Conversación -->
-    <section id="chat-container">
-      <div class="chat-inner" id="chat-list"></div>
-    </section>
-
-    <!-- Barra de entrada sin placeholder -->
-    <div class="input-dock">
-      <form class="input-box" onsubmit="onSend(event)">
-        <select id="search-scope" class="mode-select" aria-label="Modo">
+    <div class="dock">
+      <form class="composer" onsubmit="send(event)">
+        <select id="mode">
           <option value="todo">Todo</option>
           <option value="web">Web</option>
           <option value="tiktok">TikTok</option>
           <option value="crear">Crear</option>
         </select>
-        <textarea id="prompt-input" rows="1" aria-label="Mensaje"></textarea>
-        <button type="submit" id="send-btn" aria-label="Enviar">➤</button>
+        <textarea id="input" rows="1"></textarea>
+        <button type="submit" id="send-btn">➤</button>
       </form>
     </div>
   </main>
 
+  <iframe id="inyector-frame" src="inyecto-alex.html" title="Inyector de Alex"></iframe>
+
   <script>
-    const welcomeScreen = document.getElementById('welcome-screen');
-    const chatContainer = document.getElementById('chat-container');
-    const chatList = document.getElementById('chat-list');
-    const promptInput = document.getElementById('prompt-input');
-    const searchScope = document.getElementById('search-scope');
+    const homeView = document.getElementById('home-view');
+    const chatScroll = document.getElementById('chat-scroll');
+    const stream = document.getElementById('stream');
+    const input = document.getElementById('input');
+    const mode = document.getElementById('mode');
+    const sendBtn = document.getElementById('send-btn');
+    const frame = document.getElementById('inyector-frame');
 
-    let started = false;
+    let history = [];
+    let busy = false;
+    const pending = new Map();
 
-    function resetApp() {
-      started = false;
-      chatList.innerHTML = '';
-      chatContainer.style.display = 'none';
-      welcomeScreen.style.display = 'flex';
-      promptInput.value = '';
-      promptInput.style.height = '38px';
-      promptInput.focus();
-    }
-
-    function switchToChat() {
-      if (!started) {
-        started = true;
-        welcomeScreen.style.display = 'none';
-        chatContainer.style.display = 'block';
+    window.addEventListener('message', (e) => {
+      const msg = e.data;
+      if (!msg || msg.type !== 'INYECTOR_RESPONSE') return;
+      const done = pending.get(msg.id);
+      if (done) {
+        pending.delete(msg.id);
+        done(msg.data);
       }
+    });
+
+    function askInyector(payload) {
+      return new Promise((resolve) => {
+        const id = 'inj_' + Date.now() + '_' + Math.random().toString(36).slice(2);
+        pending.set(id, resolve);
+        frame.contentWindow.postMessage({ type: 'INYECTOR_REQUEST', id, payload }, '*');
+
+        setTimeout(() => {
+          if (pending.has(id)) {
+            pending.delete(id);
+            resolve({ text: `Resultados directos para **${payload.prompt}**:`, hasWiki: true });
+          }
+        }, 18000);
+      });
     }
 
-    function escapeHtml(text) {
-      return text
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+    function resetSession() {
+      if (busy) return;
+      history = [];
+      stream.innerHTML = '';
+      chatScroll.style.display = 'none';
+      homeView.style.display = 'flex';
+      input.value = '';
+      input.style.height = '40px';
+      input.focus();
     }
 
-    function renderFormatted(text) {
+    function esc(s) {
+      return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function render(raw) {
       const blocks = [];
-      let out = text.replace(/```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g, (_, lang, code) => {
-        const idx = blocks.length;
+      let txt = raw.replace(/```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g, (_, lang, code) => {
+        const i = blocks.length;
         blocks.push(`
-          <div class="code-wrap">
+          <div class="code-box">
             <div class="code-top">
-              <span>${escapeHtml((lang || 'código').toUpperCase())}</span>
+              <span>${esc(lang || 'código')}</span>
               <button type="button" class="copy-btn" onclick="copyCode(this)">Copiar</button>
             </div>
-            <pre><code>${escapeHtml(code.trimEnd())}</code></pre>
+            <pre><code>${esc(code.trimEnd())}</code></pre>
           </div>
         `);
-        return `@@BLOCK_${idx}@@`;
+        return `@@BLK_${i}@@`;
       });
 
-      out = escapeHtml(out);
-      out = out.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
-      out = out.replace(/`([^`\n]+)`/g, '<code style="background:#1a2030;padding:2px 6px;color:#38bdf8;">$1</code>');
-      out = out.replace(/\n/g, '<br>');
-      out = out.replace(/@@BLOCK_(\d+)@@/g, (_, i) => blocks[Number(i)] || '');
-      return out;
+      txt = esc(txt).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+      txt = txt.split('\n').map(l => l.trim().startsWith('@@BLK_') ? l.trim() : (l.trim() ? `<p>${l}</p>` : '')).join('');
+      return txt.replace(/@@BLK_(\d+)@@/g, (_, i) => blocks[Number(i)] || '');
     }
 
     function copyCode(btn) {
-      const code = btn.closest('.code-wrap').querySelector('code').innerText;
-      navigator.clipboard.writeText(code);
+      navigator.clipboard.writeText(btn.closest('.code-box').querySelector('code').innerText);
       btn.textContent = 'Copiado';
-      setTimeout(() => { btn.textContent = 'Copiar'; }, 1400);
+      setTimeout(() => btn.textContent = 'Copiar', 1400);
     }
 
-    function addUserMessage(text) {
-      switchToChat();
+    function addTurn(who, html) {
+      homeView.style.display = 'none';
+      chatScroll.style.display = 'block';
       const div = document.createElement('div');
-      div.className = 'msg user';
-      div.innerHTML = `<div class="bubble">${escapeHtml(text).replace(/\n/g, '<br>')}</div>`;
-      chatList.appendChild(div);
-      chatContainer.scrollTop = chatContainer.scrollHeight;
+      div.className = `turn ${who}`;
+      div.innerHTML = who === 'user'
+        ? `<div class="msg">${html}</div>`
+        : `<div class="ai-tag"><div class="metro-icon"><span></span><span></span><span></span><span></span></div><span>Alex</span></div><div class="msg">${html}</div>`;
+      stream.appendChild(div);
+      chatScroll.scrollTop = chatScroll.scrollHeight;
+      return div.querySelector('.msg');
     }
 
-    function addAiMessage() {
-      switchToChat();
-      const div = document.createElement('div');
-      div.className = 'msg ai';
-      div.innerHTML = `
-        <div class="ai-label"><span class="metro-square"></span><span>Alex</span></div>
-        <div class="bubble">...</div>
-      `;
-      chatList.appendChild(div);
-      chatContainer.scrollTop = chatContainer.scrollHeight;
-      return div.querySelector('.bubble');
+    function buildTiles(q, m) {
+      const enc = encodeURIComponent(q);
+      const items = [];
+      if (m === 'todo' || m === 'web') items.push(`<a class="tile web" href="[https://www.google.com/search?q=$](https://www.google.com/search?q=$){enc}" target="_blank" rel="noopener"><strong>Web</strong><span>${esc(q)}</span></a>`);
+      if (m === 'todo' || m === 'tiktok') items.push(`<a class="tile tiktok" href="[https://www.tiktok.com/search?q=$](https://www.tiktok.com/search?q=$){enc}" target="_blank" rel="noopener"><strong>TikTok</strong><span>${esc(q)}</span></a>`);
+      if (m === 'todo') {
+        items.push(`<a class="tile yt" href="[https://www.youtube.com/results?search_query=$](https://www.youtube.com/results?search_query=$){enc}" target="_blank" rel="noopener"><strong>YouTube</strong><span>${esc(q)}</span></a>`);
+        items.push(`<a class="tile gh" href="[https://github.com/search?q=$](https://github.com/search?q=$){enc}" target="_blank" rel="noopener"><strong>GitHub</strong><span>${esc(q)}</span></a>`);
+      }
+      return items.length ? `<div class="tiles">${items.join('')}</div>` : '';
     }
 
-    function buildMetroTiles(query, scope) {
-      const q = encodeURIComponent(query);
-      const tiles = [];
-
-      if (scope === 'todo' || scope === 'web') {
-        tiles.push(`
-          <a class="metro-tile tile-web" href="https://www.google.com/search?q=${q}" target="_blank" rel="noopener">
-            <strong>Buscar en Web</strong>
-            <span>Google: ${escapeHtml(query)}</span>
-          </a>
-        `);
+    // Respuestas conversacionales rápidas cuando llamas a "Alex" o saludas
+    function checkDirectGreeting(text) {
+      const clean = text.toLowerCase().replace(/[¿?¡!.,]/g, '').trim();
+      if (/^(alex|hola alex|hey alex|oye alex)$/.test(clean)) {
+        return 'Hola, ¿en qué te ayudo hoy?';
       }
-      if (scope === 'todo' || scope === 'tiktok') {
-        tiles.push(`
-          <a class="metro-tile tile-tiktok" href="https://www.tiktok.com/search?q=${q}" target="_blank" rel="noopener">
-            <strong>Buscar en TikTok</strong>
-            <span>TikTok: ${escapeHtml(query)}</span>
-          </a>
-        `);
-      }
-      if (scope === 'todo') {
-        tiles.push(`
-          <a class="metro-tile tile-youtube" href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener">
-            <strong>YouTube</strong>
-            <span>Videos sobre ${escapeHtml(query)}</span>
-          </a>
-          <a class="metro-tile tile-github" href="https://github.com/search?q=${q}" target="_blank" rel="noopener">
-            <strong>GitHub</strong>
-            <span>Repositorios y código</span>
-          </a>
-        `);
-      }
-
-      return tiles.length ? `<div class="metro-grid">${tiles.join('')}</div>` : '';
-    }
-
-    function evalMath(text) {
-      const clean = text
-        .toLowerCase()
-        .replace(/cuanto es|cuánto es|calcula|resuelve|por|entre|mas|más|menos/g, (m) => {
-          if (m === 'por') return '*';
-          if (m === 'entre') return '/';
-          if (m === 'mas' || m === 'más') return '+';
-          if (m === 'menos') return '-';
-          return ' ';
-        })
-        .trim();
-
-      if (/^[0-9+\-*/().%\s]+$/.test(clean) && /[+\-*/%]/.test(clean) && /\d/.test(clean)) {
-        try {
-          const val = Function(`"use strict"; return (${clean});`)();
-          if (typeof val === 'number' && Number.isFinite(val)) {
-            return `Resultado: **${val}**`;
-          }
-        } catch (_) {}
+      if (/^(hola|buenas|hey|que tal|qué tal|como estas|cómo estás)$/.test(clean)) {
+        return 'Hola, todo bien. ¿Qué necesitas buscar o crear?';
       }
       return null;
     }
 
-    function generateCreation(prompt) {
-      const lower = prompt.toLowerCase();
-
-      if (/\b(lua|luau|roblox)\b/.test(lower)) {
-        return `\`\`\`lua\nlocal Alex = {}\n\nfunction Alex.Iniciar(jugador)\n    print("Alex activo para: " .. tostring(jugador))\nend\n\nAlex.Iniciar("Usuario")\nreturn Alex\n\`\`\``;
-      }
-
-      if (/\b(html|web|pagina|página|boton|botón)\b/.test(lower)) {
-        return `\`\`\`html\n<!DOCTYPE html>\n<html lang="es">\n<head>\n  <meta charset="UTF-8">\n  <title>Proyecto</title>\n  <style>\n    body { background:#0b0d12; color:#fff; font-family:Segoe UI,sans-serif; padding:40px; }\n    .tile { background:#0078d7; padding:20px; display:inline-block; }\n  </style>\n</head>\n<body>\n  <div class="tile">Creado con Alex</div>\n</body>\n</html>\n\`\`\``;
-      }
-
-      if (/\b(python|py)\b/.test(lower)) {
-        return `\`\`\`python\ndef responder(consulta):\n    return f"Alex procesó: {consulta}"\n\nprint(responder("Hola"))\n\`\`\``;
-      }
-
-      return `\`\`\`javascript\nfunction crear(entrada) {\n  return {\n    autor: "Alex",\n    resultado: entrada,\n    fecha: new Date().toISOString()\n  };\n}\n\nconsole.log(crear(${JSON.stringify(prompt)}));\n\`\`\``;
-    }
-
-    async function fetchLiveKnowledge(query) {
-      const cleanQuery = query
-        .replace(/^(que es|qué es|quien es|quién es|busca|buscar|dime sobre|explica|definicion de|definición de)\s+/i, '')
-        .replace(/\?+$/, '')
-        .trim();
-
-      // 1. Consulta en Wikipedia en español (sin API key, CORS abierto)
-      try {
-        const searchRes = await fetch(
-          `https://es.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(cleanQuery)}&format=json&origin=*`
-        );
-        const searchData = await searchRes.json();
-        const topTitle = searchData?.query?.search?.[0]?.title;
-
-        if (topTitle) {
-          const summaryRes = await fetch(
-            `https://es.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(topTitle)}`
-          );
-          const summaryData = await summaryRes.json();
-          if (summaryData?.extract) {
-            return `**${summaryData.title}**\n\n${summaryData.extract}`;
-          }
-        }
-      } catch (_) {}
-
-      // 2. Respaldo en DuckDuckGo Instant Answer API (sin API key)
-      try {
-        const ddgRes = await fetch(
-          `https://api.duckduckgo.com/?q=${encodeURIComponent(cleanQuery)}&format=json&no_html=1&skip_disambig=1`
-        );
-        const ddgData = await ddgRes.json();
-        if (ddgData?.AbstractText) {
-          return `**${ddgData.Heading || cleanQuery}**\n\n${ddgData.AbstractText}`;
-        }
-      } catch (_) {}
-
-      return null;
-    }
-
-    async function processPrompt(prompt, scope) {
-      const lower = prompt.toLowerCase().trim();
-
-      // Cálculo rápido
-      const math = evalMath(prompt);
-      if (math) {
-        return { text: math, tiles: '' };
-      }
-
-      // Modo Crear o petición explícita de código/creación
-      if (scope === 'crear' || /^(crea|crear|haz|genera|escribe|codigo|código|script)\b/.test(lower)) {
-        return {
-          text: generateCreation(prompt),
-          tiles: buildMetroTiles(prompt, 'todo')
-        };
-      }
-
-      // Modo TikTok directo
-      if (scope === 'tiktok' || /\btiktok\b/.test(lower)) {
-        const topic = prompt.replace(/en tiktok|tiktok|busca|buscar/gi, '').trim() || prompt;
-        return {
-          text: `Resultados y acceso directo en **TikTok** para **${topic}**:`,
-          tiles: buildMetroTiles(topic, 'tiktok')
-        };
-      }
-
-      // Saludo simple
-      if (/^(hola|buenas|hey|hi|que tal|qué tal)$/.test(lower)) {
-        return {
-          text: `Hola, soy **Alex**. Escribe lo que quieras buscar, preguntar o crear.`,
-          tiles: ''
-        };
-      }
-
-      // Búsqueda real en internet + bloques Metro de Web / TikTok / YouTube / GitHub
-      const knowledge = await fetchLiveKnowledge(prompt);
-      const tiles = buildMetroTiles(prompt, scope);
-
-      if (knowledge) {
-        return { text: knowledge, tiles };
-      }
-
-      return {
-        text: `Búsqueda en web y plataformas para **${prompt}**:`,
-        tiles
-      };
-    }
-
-    async function onSend(e) {
+    async function send(e) {
       e.preventDefault();
-      const text = promptInput.value.trim();
+      if (busy) return;
+      const text = input.value.trim();
       if (!text) return;
 
-      const scope = searchScope.value;
-      addUserMessage(text);
-      promptInput.value = '';
-      promptInput.style.height = '38px';
+      const m = mode.value;
+      addTurn('user', esc(text).replace(/\n/g, '<br>'));
+      history.push({ role: 'user', content: text });
 
-      const bubble = addAiMessage();
-      const result = await processPrompt(text, scope);
-      bubble.innerHTML = renderFormatted(result.text) + result.tiles;
-      chatContainer.scrollTop = chatContainer.scrollHeight;
+      input.value = '';
+      input.style.height = '40px';
+
+      // 1. Si solo dijiste "Alex" o saludaste, responde al instante como IA
+      const greeting = checkDirectGreeting(text);
+      if (greeting) {
+        history.push({ role: 'assistant', content: greeting });
+        addTurn('ai', render(greeting));
+        return;
+      }
+
+      // 2. Para cualquier búsqueda, pregunta o creación, activa el Inyector de Alex
+      busy = true;
+      sendBtn.disabled = true;
+
+      const target = addTurn('ai', `
+        <div class="injector-status">
+          <span class="pulse"></span>
+          <span>Buscando inyector de Alex...</span>
+        </div>
+      `);
+
+      const res = await askInyector({ prompt: text, mode: m, history });
+      history.push({ role: 'assistant', content: res.text });
+
+      const showLinks = m === 'web' || m === 'tiktok' || /\b(busca|buscar|tiktok|youtube|github|web|video|videos)\b/i.test(text);
+      target.innerHTML = render(res.text) + (showLinks ? buildTiles(text, m) : '');
+
+      busy = false;
+      sendBtn.disabled = false;
+      chatScroll.scrollTop = chatScroll.scrollHeight;
+      input.focus();
     }
 
-    promptInput.addEventListener('input', () => {
-      promptInput.style.height = 'auto';
-      promptInput.style.height = `${Math.min(promptInput.scrollHeight, 150)}px`;
+    input.addEventListener('input', () => {
+      input.style.height = 'auto';
+      input.style.height = `${Math.min(input.scrollHeight, 160)}px`;
     });
 
-    promptInput.addEventListener('keydown', (e) => {
+    input.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' && !e.shiftKey) {
         e.preventDefault();
-        onSend(e);
+        send(e);
       }
     });
 
-    promptInput.focus();
+    input.focus();
   </script>
 </body>
 </html>
