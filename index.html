@@ -361,9 +361,8 @@
   ></div>
 
   <script>
-    const STORAGE_KEY = 'alex_chats_store_v4';
-    // Cambia esta contraseña secreta por la clave que quieras usar
-    const SECRET_HUB_KEY = 'ALEX-KEY-2026';
+    const STORAGE_KEY = 'alex_chats_store_v6';
+    const SECRET_HUB_KEY = 'alexander50';
 
     // Plantilla base del script con todas las funciones principales conservadas
     const BASE_HUB_LUAU = [
@@ -1391,13 +1390,14 @@
       scrollStreamToBottom();
     }
 
-    // Construcción y edición del script con el nombre elegido por el usuario
-    function sanitizeHubName(rawName) {
-      return String(rawName || '')
-        .replace(/[\r\n]+/g, ' ')
-        .replace(/"/g, '')
-        .trim()
-        .slice(0, 40);
+    // Extrae el nombre exacto que escriba la persona
+    function extractRequestedName(rawInput) {
+      let text = String(rawInput || '').replace(/[\r\n]+/g, ' ').trim();
+      text = text.replace(
+        /^(?:quiero\s+(?:que\s+se\s+llame|el\s+nombre|ponerle)|ponle(?:\s+(?:de\s+)?nombre)?|ll[aá]malo|n[oó]mbralo|mi\s+nombre\s+(?:es|ser[aá])|el\s+nombre\s+(?:es|ser[aá]))\s+/i,
+        ''
+      );
+      return text.replace(/"/g, '').trim().slice(0, 45);
     }
 
     function sanitizeSafeId(hubName) {
@@ -1409,7 +1409,7 @@
     }
 
     function buildCustomizedHubScript(session) {
-      const hubName = sanitizeHubName(session.hubName || 'CUSTOM HUB');
+      const hubName = extractRequestedName(session.hubName) || 'CUSTOM HUB';
       const safeId = sanitizeSafeId(hubName);
       const extraLines = [];
 
@@ -1432,10 +1432,9 @@
       const text = String(userText || '').trim();
       const lower = text.toLowerCase();
 
-      // Si piden cambiar el nombre de nuevo
       const renameMatch = text.match(/(?:cambia(?:r)?\s+(?:el\s+)?nombre(?:\s+(?:a|por))?|ponle\s+(?:de\s+)?nombre)\s+(.+)/i);
       if (renameMatch && renameMatch[1]) {
-        const nextName = sanitizeHubName(renameMatch[1]);
+        const nextName = extractRequestedName(renameMatch[1]);
         if (nextName) {
           session.hubName = nextName;
         }
@@ -1799,7 +1798,7 @@
         return;
       }
 
-      // 2. Si está esperando el nombre del script: lo aplica y entrega el script con ese nombre
+      // 2. Si está esperando el nombre del script: toma el que dijo la persona y entrega el script
       if (chat.hubSession.unlocked && chat.hubSession.awaitingName) {
         isBusy = true;
         syncSendButtonState();
@@ -1808,10 +1807,10 @@
         scrollStreamToBottom();
 
         try {
-          await delay(550);
+          await delay(450);
           thinkingEl.remove();
 
-          const chosenName = sanitizeHubName(text) || 'CUSTOM HUB';
+          const chosenName = extractRequestedName(text) || 'CUSTOM HUB';
           chat.hubSession.hubName = chosenName;
           chat.hubSession.awaitingName = false;
           chat.updatedAt = Date.now();
@@ -1830,7 +1829,7 @@
           const card = createAssistantMessageElement('');
           chatStream.appendChild(card);
           const prose = card.querySelector('.alex-prose');
-          await streamTextIntoElement(prose, replyText, 12);
+          await streamTextIntoElement(prose, replyText, 10);
 
           chat.messages.push({
             id: `a-${Date.now()}-${Math.floor(Math.random() * 100000)}`,
@@ -1863,7 +1862,7 @@
         scrollStreamToBottom();
 
         try {
-          await delay(550);
+          await delay(450);
           thinkingEl.remove();
 
           const modReply = applyHubModificationRequest(chat.hubSession, text);
@@ -1873,7 +1872,7 @@
           const card = createAssistantMessageElement('');
           chatStream.appendChild(card);
           const prose = card.querySelector('.alex-prose');
-          await streamTextIntoElement(prose, modReply, 12);
+          await streamTextIntoElement(prose, modReply, 10);
 
           chat.messages.push({
             id: `a-${Date.now()}-${Math.floor(Math.random() * 100000)}`,
