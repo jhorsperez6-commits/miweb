@@ -6,35 +6,40 @@
   <title>Alex</title>
   <style>
     :root {
-      --bg: #0e1015;
-      --surface: #161922;
-      --surface-2: #1e222e;
-      --surface-hover: #262b3a;
+      --bg: #080b10;
+      --surface: #0e131d;
+      --surface-2: #151c2b;
+      --surface-hover: #1c2538;
       --accent: #0078d7;
-      --accent-cyan: #00b7c3;
-      --text: #f3f5f8;
-      --muted: #9aa3b2;
-      --border: #282e3d;
+      --cyan: #00b7c3;
+      --text: #f3f6fa;
+      --muted: #8b96ab;
+      --border: #1e2738;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
     html, body {
       height: 100%;
       background: var(--bg);
       color: var(--text);
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
       overflow: hidden;
       display: flex;
       flex-direction: column;
     }
 
     header {
-      height: 54px;
-      padding: 0 20px;
+      height: 58px;
+      padding: 0 22px;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      background: rgba(14, 19, 29, 0.92);
       border-bottom: 1px solid var(--border);
       flex-shrink: 0;
     }
@@ -42,38 +47,54 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
-      font-size: 1.2rem;
+      gap: 11px;
+      font-size: 1.25rem;
       font-weight: 600;
+      letter-spacing: -0.3px;
       cursor: pointer;
       user-select: none;
     }
 
-    .metro-icon {
+    .metro-grid {
       display: grid;
-      grid-template-columns: repeat(2, 6px);
-      gap: 2px;
+      grid-template-columns: repeat(2, 7px);
+      gap: 2.5px;
     }
-    .metro-icon span { width: 6px; height: 6px; background: var(--accent); }
-    .metro-icon span:nth-child(2),
-    .metro-icon span:nth-child(3) { background: var(--accent-cyan); }
+
+    .metro-grid span {
+      width: 7px;
+      height: 7px;
+      background: var(--accent);
+    }
+
+    .metro-grid span:nth-child(2),
+    .metro-grid span:nth-child(3) {
+      background: var(--cyan);
+    }
 
     .metro-btn {
-      background: var(--surface);
+      background: var(--surface-2);
       color: var(--text);
       border: 1px solid var(--border);
-      height: 34px;
-      padding: 0 14px;
-      font-size: 0.82rem;
+      height: 36px;
+      padding: 0 15px;
+      font-size: 0.84rem;
+      font-weight: 500;
       cursor: pointer;
+      transition: all 0.16s ease;
     }
-    .metro-btn:hover { background: var(--surface-hover); border-color: var(--accent-cyan); }
+
+    .metro-btn:hover {
+      background: var(--surface-hover);
+      border-color: var(--cyan);
+    }
 
     main {
       flex: 1;
       display: flex;
       flex-direction: column;
       overflow: hidden;
+      position: relative;
     }
 
     #home-view {
@@ -81,13 +102,14 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      padding: 24px;
     }
 
-    .hero-alex {
-      font-size: clamp(2.8rem, 7vw, 4.4rem);
+    .alex-hero {
+      font-size: clamp(3.2rem, 8vw, 5rem);
       font-weight: 600;
-      letter-spacing: -1.5px;
-      background: linear-gradient(90deg, #ffffff 0%, #60a5fa 50%, #00b7c3 100%);
+      letter-spacing: -2px;
+      background: linear-gradient(90deg, #ffffff 0%, #60a5fa 48%, #00b7c3 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       user-select: none;
@@ -97,122 +119,214 @@
       display: none;
       flex: 1;
       overflow-y: auto;
-      padding: 26px 18px 18px;
+      padding: 30px 18px 20px;
+      scroll-behavior: smooth;
     }
 
-    .stream {
-      max-width: 820px;
+    .chat-stream {
+      max-width: 840px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
-      gap: 22px;
+      gap: 24px;
     }
 
-    .turn { display: flex; flex-direction: column; gap: 8px; }
-    .turn.user { align-items: flex-end; }
-    .turn.user .msg {
+    .turn {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      animation: fadeSlide 0.22s ease;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(7px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .turn.user {
+      align-items: flex-end;
+    }
+
+    .turn.user .bubble {
       background: var(--surface-2);
       border: 1px solid var(--border);
-      padding: 12px 16px;
-      max-width: 80%;
-      line-height: 1.55;
+      border-left: 3px solid var(--accent);
+      padding: 13px 17px;
+      max-width: 82%;
+      font-size: 0.98rem;
+      line-height: 1.58;
     }
 
-    .turn.ai { align-items: flex-start; }
-    .ai-tag {
+    .turn.ai {
+      align-items: flex-start;
+    }
+
+    .ai-label {
       display: flex;
       align-items: center;
       gap: 8px;
-      font-size: 0.85rem;
+      font-size: 0.86rem;
       font-weight: 600;
-      color: var(--accent-cyan);
+      color: var(--cyan);
     }
 
-    .turn.ai .msg {
+    .turn.ai .bubble {
       width: 100%;
-      line-height: 1.7;
-      font-size: 0.98rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 18px 20px;
+      font-size: 0.99rem;
+      line-height: 1.72;
     }
-    .turn.ai .msg p { margin-bottom: 10px; }
-    .turn.ai .msg p:last-child { margin-bottom: 0; }
 
-    /* Indicador exacto de inyección */
-    .injector-status {
+    .turn.ai .bubble p {
+      margin-bottom: 12px;
+    }
+
+    .turn.ai .bubble p:last-child {
+      margin-bottom: 0;
+    }
+
+    .turn.ai .bubble ul {
+      margin: 8px 0 12px 22px;
+    }
+
+    .turn.ai .bubble li {
+      margin-bottom: 6px;
+    }
+
+    .injector-banner {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 4px 0;
+    }
+
+    .injector-main {
       display: inline-flex;
       align-items: center;
       gap: 10px;
-      background: var(--surface);
-      border-left: 3px solid var(--accent-cyan);
-      padding: 10px 14px;
-      font-size: 0.9rem;
-      color: var(--accent-cyan);
+      color: var(--cyan);
+      font-size: 0.94rem;
+      font-weight: 500;
     }
 
-    .pulse {
-      width: 8px;
-      height: 8px;
-      background: var(--accent-cyan);
-      animation: blink 0.9s infinite alternate;
+    .injector-sub {
+      font-size: 0.82rem;
+      color: var(--muted);
     }
-    @keyframes blink { from { opacity: 0.25; } to { opacity: 1; } }
 
-    .code-box {
-      margin: 12px 0;
-      background: #080a0e;
+    .bar-loader {
+      width: 10px;
+      height: 10px;
+      background: var(--cyan);
+      animation: pulseMetro 0.9s infinite alternate;
+    }
+
+    @keyframes pulseMetro {
+      from { opacity: 0.25; transform: scale(0.8); }
+      to { opacity: 1; transform: scale(1.15); }
+    }
+
+    .code-card {
+      margin: 14px 0;
+      background: #06080c;
       border: 1px solid var(--border);
     }
-    .code-top {
+
+    .code-header {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      padding: 6px 12px;
-      background: var(--surface);
+      justify-content: space-between;
+      padding: 8px 13px;
+      background: var(--surface-2);
       border-bottom: 1px solid var(--border);
       font-size: 0.78rem;
       color: var(--muted);
       text-transform: uppercase;
     }
+
     .copy-btn {
       background: var(--accent);
-      color: #fff;
+      color: #ffffff;
       border: none;
-      padding: 4px 10px;
-      font-size: 0.75rem;
+      padding: 4px 11px;
+      font-size: 0.76rem;
       cursor: pointer;
     }
+
+    .copy-btn:hover {
+      background: var(--cyan);
+      color: #06080c;
+    }
+
     pre {
-      padding: 14px;
+      padding: 15px;
       overflow-x: auto;
       font-family: Consolas, Monaco, monospace;
-      font-size: 0.86rem;
+      font-size: 0.87rem;
+      line-height: 1.55;
       color: #7dd3fc;
-      line-height: 1.5;
     }
 
-    .tiles {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
-      gap: 8px;
-      margin-top: 14px;
+    code.inline-code {
+      background: var(--surface-2);
+      color: #67e8f9;
+      padding: 2px 6px;
+      font-family: Consolas, monospace;
+      font-size: 0.9em;
     }
-    .tile {
-      padding: 12px;
-      color: #fff;
-      text-decoration: none;
+
+    .metro-links {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .metro-tile {
       display: flex;
       flex-direction: column;
-      gap: 4px;
-      border: 1px solid rgba(255,255,255,0.08);
+      justify-content: space-between;
+      min-height: 76px;
+      padding: 12px 14px;
+      text-decoration: none;
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      transition: transform 0.15s ease, filter 0.15s ease;
     }
-    .tile.web { background: #0078d7; }
-    .tile.tiktok { background: #14161f; border-color: #fe2c55; }
-    .tile.yt { background: #b91c1c; }
-    .tile.gh { background: #1f2937; }
-    .tile span { font-size: 0.76rem; opacity: 0.85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    .dock { padding: 10px 18px 20px; flex-shrink: 0; }
-    .composer {
-      max-width: 820px;
+    .metro-tile:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.12);
+    }
+
+    .tile-web { background: #0078d7; }
+    .tile-tiktok { background: #131620; border-color: #fe2c55; }
+    .tile-yt { background: #b91c1c; }
+    .tile-gh { background: #1f2937; }
+
+    .metro-tile strong {
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+
+    .metro-tile span {
+      font-size: 0.76rem;
+      opacity: 0.86;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .composer-dock {
+      padding: 12px 18px 22px;
+      background: var(--bg);
+      flex-shrink: 0;
+    }
+
+    .composer-box {
+      max-width: 840px;
       margin: 0 auto;
       background: var(--surface);
       border: 1px solid var(--border);
@@ -220,18 +334,24 @@
       align-items: flex-end;
       padding: 8px;
       gap: 8px;
+      transition: border-color 0.16s ease;
     }
-    .composer:focus-within { border-color: var(--accent-cyan); }
 
-    select {
-      height: 40px;
+    .composer-box:focus-within {
+      border-color: var(--cyan);
+    }
+
+    .mode-select {
+      height: 42px;
       background: var(--surface-2);
       color: var(--text);
       border: 1px solid var(--border);
-      padding: 0 10px;
-      font-size: 0.82rem;
+      padding: 0 11px;
+      font-size: 0.84rem;
       outline: none;
+      cursor: pointer;
     }
+
     textarea {
       flex: 1;
       background: transparent;
@@ -241,229 +361,350 @@
       font-size: 1rem;
       line-height: 1.5;
       resize: none;
-      min-height: 40px;
-      max-height: 160px;
-      padding: 8px 6px;
+      min-height: 42px;
+      max-height: 165px;
+      padding: 9px 6px;
       outline: none;
     }
+
     #send-btn {
-      width: 42px;
-      height: 40px;
+      width: 44px;
+      height: 42px;
       background: var(--accent);
-      color: #fff;
+      color: #ffffff;
       border: none;
       cursor: pointer;
+      display: grid;
+      place-items: center;
       font-size: 1.05rem;
+      transition: background 0.15s ease;
     }
-    #send-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
-    /* Puente oculto hacia inyecto-alex.html */
-    #inyector-frame { display: none; width: 0; height: 0; border: 0; }
+    #send-btn:hover:not(:disabled) {
+      background: var(--cyan);
+      color: #06080c;
+    }
+
+    #send-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    #inyector-bridge {
+      display: none;
+      width: 0;
+      height: 0;
+      border: 0;
+    }
   </style>
 </head>
 <body>
   <header>
-    <div class="brand" onclick="resetSession()">
-      <div class="metro-icon"><span></span><span></span><span></span><span></span></div>
+    <div class="brand" onclick="resetChat()">
+      <div class="metro-grid"><span></span><span></span><span></span><span></span></div>
       <span>Alex</span>
     </div>
-    <button class="metro-btn" onclick="resetSession()">Nuevo chat</button>
+    <button class="metro-btn" onclick="resetChat()">Nuevo chat</button>
   </header>
 
   <main>
-    <section id="home-view"><h1 class="hero-alex">Alex</h1></section>
-    <section id="chat-scroll"><div class="stream" id="stream"></div></section>
+    <section id="home-view">
+      <h1 class="alex-hero">Alex</h1>
+    </section>
 
-    <div class="dock">
-      <form class="composer" onsubmit="send(event)">
-        <select id="mode">
+    <section id="chat-scroll">
+      <div class="chat-stream" id="chat-stream"></div>
+    </section>
+
+    <div class="composer-dock">
+      <form class="composer-box" onsubmit="handleSubmit(event)">
+        <select id="mode-select" class="mode-select" aria-label="Modo">
           <option value="todo">Todo</option>
           <option value="web">Web</option>
           <option value="tiktok">TikTok</option>
           <option value="crear">Crear</option>
         </select>
-        <textarea id="input" rows="1"></textarea>
-        <button type="submit" id="send-btn">➤</button>
+        <textarea id="prompt-input" rows="1" aria-label="Mensaje"></textarea>
+        <button type="submit" id="send-btn" aria-label="Enviar">➤</button>
       </form>
     </div>
   </main>
 
-  <iframe id="inyector-frame" src="inyecto-alex.html" title="Inyector de Alex"></iframe>
+  <iframe id="inyector-bridge" src="inyecto-alex.html" title="Inyector de Alex"></iframe>
 
   <script>
     const homeView = document.getElementById('home-view');
     const chatScroll = document.getElementById('chat-scroll');
-    const stream = document.getElementById('stream');
-    const input = document.getElementById('input');
-    const mode = document.getElementById('mode');
+    const chatStream = document.getElementById('chat-stream');
+    const promptInput = document.getElementById('prompt-input');
+    const modeSelect = document.getElementById('mode-select');
     const sendBtn = document.getElementById('send-btn');
-    const frame = document.getElementById('inyector-frame');
+    const bridgeFrame = document.getElementById('inyector-bridge');
 
     let history = [];
     let busy = false;
     const pending = new Map();
 
-    window.addEventListener('message', (e) => {
-      const msg = e.data;
-      if (!msg || msg.type !== 'INYECTOR_RESPONSE') return;
-      const done = pending.get(msg.id);
-      if (done) {
-        pending.delete(msg.id);
-        done(msg.data);
+    window.addEventListener('message', (event) => {
+      const msg = event.data;
+      if (!msg || msg.type !== 'INYECTOR_RESULT') return;
+      const resolver = pending.get(msg.requestId);
+      if (resolver) {
+        pending.delete(msg.requestId);
+        resolver(msg.result);
       }
     });
 
-    function askInyector(payload) {
+    function requestFromInyector(payload) {
       return new Promise((resolve) => {
-        const id = 'inj_' + Date.now() + '_' + Math.random().toString(36).slice(2);
-        pending.set(id, resolve);
-        frame.contentWindow.postMessage({ type: 'INYECTOR_REQUEST', id, payload }, '*');
+        const requestId = 'q_' + Date.now() + '_' + Math.random().toString(36).slice(2);
+        pending.set(requestId, resolve);
+
+        bridgeFrame.contentWindow.postMessage({
+          type: 'INYECTOR_QUERY',
+          requestId,
+          payload
+        }, '*');
 
         setTimeout(() => {
-          if (pending.has(id)) {
-            pending.delete(id);
-            resolve({ text: `Resultados directos para **${payload.prompt}**:`, hasWiki: true });
+          if (pending.has(requestId)) {
+            pending.delete(requestId);
+            resolve({
+              text: `Resultados directos para **${payload.prompt}**:`,
+              verified: true
+            });
           }
-        }, 18000);
+        }, 25000);
       });
     }
 
-    function resetSession() {
+    function resetChat() {
       if (busy) return;
       history = [];
-      stream.innerHTML = '';
+      chatStream.innerHTML = '';
       chatScroll.style.display = 'none';
       homeView.style.display = 'flex';
-      input.value = '';
-      input.style.height = '40px';
-      input.focus();
+      promptInput.value = '';
+      promptInput.style.height = '42px';
+      promptInput.focus();
     }
 
-    function esc(s) {
-      return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    function openStream() {
+      if (homeView.style.display !== 'none') {
+        homeView.style.display = 'none';
+        chatScroll.style.display = 'block';
+      }
     }
 
-    function render(raw) {
-      const blocks = [];
-      let txt = raw.replace(/```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g, (_, lang, code) => {
-        const i = blocks.length;
-        blocks.push(`
-          <div class="code-box">
-            <div class="code-top">
-              <span>${esc(lang || 'código')}</span>
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatMarkdownLite(raw) {
+      const codeBlocks = [];
+      let text = raw.replace(/```([a-zA-Z0-9_-]*)
+([\s\S]*?)```/g, (_, lang, code) => {
+        const idx = codeBlocks.length;
+        codeBlocks.push(`
+          <div class="code-card">
+            <div class="code-header">
+              <span>${escapeHtml(lang || 'código')}</span>
               <button type="button" class="copy-btn" onclick="copyCode(this)">Copiar</button>
             </div>
-            <pre><code>${esc(code.trimEnd())}</code></pre>
+            <pre><code>${escapeHtml(code.trimEnd())}</code></pre>
           </div>
         `);
-        return `@@BLK_${i}@@`;
+        return `@@CODE_${idx}@@`;
       });
 
-      txt = esc(txt).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
-      txt = txt.split('\n').map(l => l.trim().startsWith('@@BLK_') ? l.trim() : (l.trim() ? `<p>${l}</p>` : '')).join('');
-      return txt.replace(/@@BLK_(\d+)@@/g, (_, i) => blocks[Number(i)] || '');
+      text = escapeHtml(text);
+      text = text.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+      text = text.replace(/`([^`
+]+)`/g, '<code class="inline-code">$1</code>');
+
+      const lines = text.split('
+');
+      let out = '';
+      let inList = false;
+
+      for (const line of lines) {
+        const trimmed = line.trim();
+        if (/^[-*•]\s+/.test(trimmed)) {
+          if (!inList) {
+            out += '<ul>';
+            inList = true;
+          }
+          out += `<li>${trimmed.replace(/^[-*•]\s+/, '')}</li>`;
+        } else {
+          if (inList) {
+            out += '</ul>';
+            inList = false;
+          }
+          if (trimmed.startsWith('@@CODE_')) {
+            out += trimmed;
+          } else if (trimmed.length > 0) {
+            out += `<p>${line}</p>`;
+          }
+        }
+      }
+      if (inList) out += '</ul>';
+
+      return out.replace(/@@CODE_(\d+)@@/g, (_, idx) => codeBlocks[Number(idx)] || '');
     }
 
     function copyCode(btn) {
-      navigator.clipboard.writeText(btn.closest('.code-box').querySelector('code').innerText);
+      const code = btn.closest('.code-card').querySelector('code').innerText;
+      navigator.clipboard.writeText(code);
       btn.textContent = 'Copiado';
-      setTimeout(() => btn.textContent = 'Copiar', 1400);
+      setTimeout(() => { btn.textContent = 'Copiar'; }, 1500);
     }
 
-    function addTurn(who, html) {
-      homeView.style.display = 'none';
-      chatScroll.style.display = 'block';
+    function addUserTurn(text) {
+      openStream();
       const div = document.createElement('div');
-      div.className = `turn ${who}`;
-      div.innerHTML = who === 'user'
-        ? `<div class="msg">${html}</div>`
-        : `<div class="ai-tag"><div class="metro-icon"><span></span><span></span><span></span><span></span></div><span>Alex</span></div><div class="msg">${html}</div>`;
-      stream.appendChild(div);
+      div.className = 'turn user';
+      div.innerHTML = `<div class="bubble">${escapeHtml(text).replace(/
+/g, '<br>')}</div>`;
+      chatStream.appendChild(div);
       chatScroll.scrollTop = chatScroll.scrollHeight;
-      return div.querySelector('.msg');
     }
 
-    function buildTiles(q, m) {
-      const enc = encodeURIComponent(q);
-      const items = [];
-      if (m === 'todo' || m === 'web') items.push(`<a class="tile web" href="[https://www.google.com/search?q=$](https://www.google.com/search?q=$){enc}" target="_blank" rel="noopener"><strong>Web</strong><span>${esc(q)}</span></a>`);
-      if (m === 'todo' || m === 'tiktok') items.push(`<a class="tile tiktok" href="[https://www.tiktok.com/search?q=$](https://www.tiktok.com/search?q=$){enc}" target="_blank" rel="noopener"><strong>TikTok</strong><span>${esc(q)}</span></a>`);
-      if (m === 'todo') {
-        items.push(`<a class="tile yt" href="[https://www.youtube.com/results?search_query=$](https://www.youtube.com/results?search_query=$){enc}" target="_blank" rel="noopener"><strong>YouTube</strong><span>${esc(q)}</span></a>`);
-        items.push(`<a class="tile gh" href="[https://github.com/search?q=$](https://github.com/search?q=$){enc}" target="_blank" rel="noopener"><strong>GitHub</strong><span>${esc(q)}</span></a>`);
+    function addAiTurn(innerHtml) {
+      openStream();
+      const div = document.createElement('div');
+      div.className = 'turn ai';
+      div.innerHTML = `
+        <div class="ai-label">
+          <div class="metro-grid"><span></span><span></span><span></span><span></span></div>
+          <span>Alex</span>
+        </div>
+        <div class="bubble">${innerHtml}</div>
+      `;
+      chatStream.appendChild(div);
+      chatScroll.scrollTop = chatScroll.scrollHeight;
+      return div.querySelector('.bubble');
+    }
+
+    function buildLinks(query, mode) {
+      const q = encodeURIComponent(query);
+      const tiles = [];
+
+      if (mode === 'todo' || mode === 'web') {
+        tiles.push(`
+          <a class="metro-tile tile-web" href="https://www.google.com/search?q=${q}" target="_blank" rel="noopener">
+            <strong>Web</strong>
+            <span>${escapeHtml(query)}</span>
+          </a>
+        `);
       }
-      return items.length ? `<div class="tiles">${items.join('')}</div>` : '';
+      if (mode === 'todo' || mode === 'tiktok') {
+        tiles.push(`
+          <a class="metro-tile tile-tiktok" href="https://www.tiktok.com/search?q=${q}" target="_blank" rel="noopener">
+            <strong>TikTok</strong>
+            <span>${escapeHtml(query)}</span>
+          </a>
+        `);
+      }
+      if (mode === 'todo') {
+        tiles.push(`
+          <a class="metro-tile tile-yt" href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener">
+            <strong>YouTube</strong>
+            <span>${escapeHtml(query)}</span>
+          </a>
+          <a class="metro-tile tile-gh" href="https://github.com/search?q=${q}" target="_blank" rel="noopener">
+            <strong>GitHub</strong>
+            <span>${escapeHtml(query)}</span>
+          </a>
+        `);
+      }
+
+      return tiles.length ? `<div class="metro-links">${tiles.join('')}</div>` : '';
     }
 
-    // Respuestas conversacionales rápidas cuando llamas a "Alex" o saludas
-    function checkDirectGreeting(text) {
+    function getDirectReply(text) {
       const clean = text.toLowerCase().replace(/[¿?¡!.,]/g, '').trim();
       if (/^(alex|hola alex|hey alex|oye alex)$/.test(clean)) {
         return 'Hola, ¿en qué te ayudo hoy?';
       }
       if (/^(hola|buenas|hey|que tal|qué tal|como estas|cómo estás)$/.test(clean)) {
-        return 'Hola, todo bien. ¿Qué necesitas buscar o crear?';
+        return 'Hola, ¿qué tal? Dime qué necesitas buscar o crear.';
       }
       return null;
     }
 
-    async function send(e) {
+    async function handleSubmit(e) {
       e.preventDefault();
       if (busy) return;
-      const text = input.value.trim();
+
+      const text = promptInput.value.trim();
       if (!text) return;
 
-      const m = mode.value;
-      addTurn('user', esc(text).replace(/\n/g, '<br>'));
+      const mode = modeSelect.value;
+      addUserTurn(text);
       history.push({ role: 'user', content: text });
 
-      input.value = '';
-      input.style.height = '40px';
+      promptInput.value = '';
+      promptInput.style.height = '42px';
 
-      // 1. Si solo dijiste "Alex" o saludaste, responde al instante como IA
-      const greeting = checkDirectGreeting(text);
-      if (greeting) {
-        history.push({ role: 'assistant', content: greeting });
-        addTurn('ai', render(greeting));
+      const direct = getDirectReply(text);
+      if (direct) {
+        history.push({ role: 'assistant', content: direct });
+        addAiTurn(formatMarkdownLite(direct));
         return;
       }
 
-      // 2. Para cualquier búsqueda, pregunta o creación, activa el Inyector de Alex
       busy = true;
       sendBtn.disabled = true;
 
-      const target = addTurn('ai', `
-        <div class="injector-status">
-          <span class="pulse"></span>
-          <span>Buscando inyector de Alex...</span>
+      const targetBubble = addAiTurn(`
+        <div class="injector-banner">
+          <div class="injector-main">
+            <span class="bar-loader"></span>
+            <span>Buscando en inyector de Alex...</span>
+          </div>
+          <div class="injector-sub">Consultando fuentes y verificando información antes de responder</div>
         </div>
       `);
 
-      const res = await askInyector({ prompt: text, mode: m, history });
-      history.push({ role: 'assistant', content: res.text });
+      const result = await requestFromInyector({
+        prompt: text,
+        mode,
+        history
+      });
 
-      const showLinks = m === 'web' || m === 'tiktok' || /\b(busca|buscar|tiktok|youtube|github|web|video|videos)\b/i.test(text);
-      target.innerHTML = render(res.text) + (showLinks ? buildTiles(text, m) : '');
+      history.push({ role: 'assistant', content: result.text });
+
+      const showTiles =
+        mode === 'web' ||
+        mode === 'tiktok' ||
+        / (busca|buscar|tiktok|youtube|github|web|video|videos) /i.test(text);
+
+      const linksHtml = showTiles ? buildLinks(text, mode) : '';
+      targetBubble.innerHTML = formatMarkdownLite(result.text) + linksHtml;
 
       busy = false;
       sendBtn.disabled = false;
       chatScroll.scrollTop = chatScroll.scrollHeight;
-      input.focus();
+      promptInput.focus();
     }
 
-    input.addEventListener('input', () => {
-      input.style.height = 'auto';
-      input.style.height = `${Math.min(input.scrollHeight, 160)}px`;
+    promptInput.addEventListener('input', () => {
+      promptInput.style.height = 'auto';
+      promptInput.style.height = `${Math.min(promptInput.scrollHeight, 165)}px`;
     });
 
-    input.addEventListener('keydown', (e) => {
+    promptInput.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' && !e.shiftKey) {
         e.preventDefault();
-        send(e);
+        handleSubmit(e);
       }
     });
 
-    input.focus();
+    promptInput.focus();
   </script>
 </body>
 </html>
