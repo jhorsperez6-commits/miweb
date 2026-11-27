@@ -1,12 +1,469 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alex IA — Asistente Inteligente</title>
+  <style>
+    :root {
+      --bg-main: #090b10;
+      --bg-panel: #111520;
+      --bg-card: #171c2b;
+      --cyan: #00f0ff;
+      --violet: #9d4edd;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: rgba(255, 255, 255, 0.08);
+    }
 
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
 
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
 
-Alex IA
-v2.5
-En línea • Listo para ayudarte
-Limpiar chat
+    /* Header */
+    header {
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
 
-¿Quién eres, Alex? Ayúdame a escribir un código Dame ideas creativas Explícame algo complejo
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
 
-Alex IA puede cometer errores. Verifica la información importante.
-Copiado al portapapeles
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--cyan), var(--violet));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.2rem;
+      color: #05070a;
+      box-shadow: 0 0 15px rgba(0, 240, 255, 0.35);
+    }
+
+    .brand-info h1 {
+      font-size: 1.1rem;
+      letter-spacing: 0.3px;
+    }
+
+    .status {
+      font-size: 0.78rem;
+      color: var(--cyan);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 8px var(--cyan);
+      animation: pulse 1.8s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    button.icon-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 8px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.82rem;
+      transition: 0.2s;
+    }
+
+    button.icon-btn:hover {
+      border-color: var(--cyan);
+      box-shadow: 0 0 10px rgba(0, 240, 255, 0.2);
+    }
+
+    /* Chat Area */
+    #chat-box {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      max-width: 900px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .msg {
+      max-width: 82%;
+      padding: 14px 16px;
+      border-radius: 16px;
+      line-height: 1.55;
+      font-size: 0.95rem;
+      word-wrap: break-word;
+    }
+
+    .msg.user {
+      align-self: flex-end;
+      background: linear-gradient(135deg, #1e293b, #281d42);
+      border: 1px solid rgba(157, 78, 221, 0.4);
+      border-bottom-right-radius: 4px;
+    }
+
+    .msg.ai {
+      align-self: flex-start;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+    }
+
+    .msg.ai pre {
+      background: #06080d;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 10px;
+      overflow-x: auto;
+      position: relative;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 0.85rem;
+      color: #a5f3fc;
+    }
+
+    .copy-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: #1e293b;
+      color: #fff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 0.72rem;
+      cursor: pointer;
+    }
+
+    /* Suggestions */
+    .suggestions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      max-width: 900px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 0 20px 10px;
+    }
+
+    .chip {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .chip:hover {
+      color: var(--cyan);
+      border-color: var(--cyan);
+    }
+
+    /* Input Area */
+    .input-wrap {
+      background: var(--bg-panel);
+      border-top: 1px solid var(--border);
+      padding: 14px 20px;
+    }
+
+    .input-box {
+      max-width: 900px;
+      margin: 0 auto;
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+    }
+
+    textarea {
+      flex: 1;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      color: var(--text-main);
+      padding: 12px 14px;
+      resize: none;
+      max-height: 130px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    textarea:focus {
+      border-color: var(--cyan);
+    }
+
+    #send-btn {
+      background: linear-gradient(135deg, var(--cyan), var(--violet));
+      border: none;
+      color: #05070a;
+      font-weight: 700;
+      padding: 12px 20px;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    #send-btn:hover {
+      opacity: 0.9;
+      transform: translateY(-1px);
+    }
+
+    /* Modal API Key */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+    }
+
+    .modal {
+      background: var(--bg-panel);
+      border: 1px solid var(--cyan);
+      border-radius: 16px;
+      padding: 22px;
+      max-width: 430px;
+      width: 100%;
+    }
+
+    .modal h2 {
+      font-size: 1.1rem;
+      margin-bottom: 8px;
+      color: var(--cyan);
+    }
+
+    .modal p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+      line-height: 1.45;
+    }
+
+    .modal input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: #fff;
+      margin-bottom: 14px;
+    }
+
+    .modal-btns {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="avatar">A</div>
+      <div class="brand-info">
+        <h1>Alex IA</h1>
+        <div class="status"><span class="dot"></span> En línea</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="icon-btn" onclick="openModal()">🔑 API Key</button>
+      <button class="icon-btn" onclick="resetChat()">🗑️ Limpiar</button>
+    </div>
+  </header>
+
+  <main id="chat-box"></main>
+
+  <div class="suggestions">
+    <button class="chip" onclick="usePrompt('¿Quién eres y qué puedes hacer?')">¿Quién eres?</button>
+    <button class="chip" onclick="usePrompt('Dame un script básico en Lua')">Código Lua</button>
+    <button class="chip" onclick="usePrompt('Dame 3 ideas de proyectos web')">Ideas web</button>
+  </div>
+
+  <div class="input-wrap">
+    <div class="input-box">
+      <textarea id="prompt" rows="1" placeholder="Escribe un mensaje para Alex..."></textarea>
+      <button id="send-btn" onclick="sendMessage()">Enviar</button>
+    </div>
+  </div>
+
+  <!-- Modal Configuración API Key -->
+  <div class="modal-backdrop" id="api-modal">
+    <div class="modal">
+      <h2>Configurar Motor de Alex IA</h2>
+      <p>Pega tu API Key gratuita de <b>Google AI Studio (Gemini)</b>. Se guarda solo en tu navegador (LocalStorage), nunca en GitHub.</p>
+      <input type="password" id="api-key-input" placeholder="AIzaSy..." />
+      <div class="modal-btns">
+        <button class="icon-btn" onclick="closeModal()">Cancelar</button>
+        <button id="send-btn" onclick="saveApiKey()">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const chatBox = document.getElementById('chat-box');
+    const promptInput = document.getElementById('prompt');
+    const apiModal = document.getElementById('api-modal');
+    const apiKeyInput = document.getElementById('api-key-input');
+
+    let history = [];
+
+    function init() {
+      addMessage('ai', '¡Hola! Soy **Alex IA**. ¿En qué te ayudo hoy?\n\n*Nota: Pulsa el botón **🔑 API Key** arriba si quieres conectarme a tu clave gratuita de Google AI Studio para respuestas avanzadas en tiempo real.*');
+    }
+
+    function openModal() {
+      apiKeyInput.value = localStorage.getItem('alex_ia_key') || '';
+      apiModal.style.display = 'flex';
+    }
+
+    function closeModal() {
+      apiModal.style.display = 'none';
+    }
+
+    function saveApiKey() {
+      localStorage.setItem('alex_ia_key', apiKeyInput.value.trim());
+      closeModal();
+      addMessage('ai', '✅ **API Key guardada.** Ya estoy conectado al motor completo.');
+    }
+
+    function resetChat() {
+      chatBox.innerHTML = '';
+      history = [];
+      init();
+    }
+
+    function usePrompt(text) {
+      promptInput.value = text;
+      sendMessage();
+    }
+
+    function formatText(text) {
+      // Bloques de código ```...```
+      let html = text.replace(/```(\w+)?\n([\s\S]*?)```/g, (_, lang, code) => {
+        const escaped = code.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        return `<pre><button class="copy-btn" onclick="copyCode(this)">Copiar</button><code>${escaped}</code></pre>`;
+      });
+      // Negritas **texto**
+      html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+      // Saltos de línea fuera de pre
+      html = html.replace(/\n/g, '<br>');
+      return html;
+    }
+
+    function copyCode(btn) {
+      const code = btn.nextElementSibling.innerText;
+      navigator.clipboard.writeText(code);
+      btn.innerText = '¡Copiado!';
+      setTimeout(() => btn.innerText = 'Copiar', 1500);
+    }
+
+    function addMessage(sender, text) {
+      const div = document.createElement('div');
+      div.className = `msg ${sender}`;
+      div.innerHTML = sender === 'ai' ? formatText(text) : text.replace(/</g, '&lt;').replace(/\n/g, '<br>');
+      chatBox.appendChild(div);
+      chatBox.scrollTop = chatBox.scrollHeight;
+      return div;
+    }
+
+    async function sendMessage() {
+      const text = promptInput.value.trim();
+      if (!text) return;
+
+      addMessage('user', text);
+      promptInput.value = '';
+      const loadingMsg = addMessage('ai', '<em>Alex está escribiendo...</em>');
+
+      const apiKey = localStorage.getItem('alex_ia_key');
+
+      if (!apiKey) {
+        setTimeout(() => {
+          loadingMsg.innerHTML = formatText(
+            `Soy **Alex IA** funcionando en modo local.\n\nRecibí tu mensaje: **"${text}"**.\nPara que responda con inteligencia artificial real a cualquier pregunta, obtén una clave gratis en **aistudio.google.com** y pégala en el botón **🔑 API Key**.`
+          );
+        }, 500);
+        return;
+      }
+
+      history.push({ role: 'user', parts: [{ text }] });
+
+      try {
+        const response = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              systemInstruction: {
+                parts: [{ text: 'Eres Alex IA, un asistente virtual inteligente, directo, amigable y experto en programación y tecnología. Responde siempre en español.' }]
+              },
+              contents: history
+            })
+          }
+        );
+
+        const data = await response.json();
+        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || 'No pude generar una respuesta. Verifica tu API Key.';
+        history.push({ role: 'model', parts: [{ text: reply }] });
+        loadingMsg.innerHTML = formatText(reply);
+      } catch (err) {
+        loadingMsg.innerHTML = '❌ Error de conexión al contactar con la IA.';
+      }
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    promptInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    });
+
+    init();
+  </script>
+</body>
+</html>
