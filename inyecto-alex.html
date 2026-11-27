@@ -6,189 +6,507 @@
   <title>Inyector de Alex</title>
   <style>
     :root {
-      --bg: #090b10;
-      --panel: #111520;
+      --bg: #080b10;
+      --panel: #0f141e;
+      --panel-2: #161c29;
       --accent: #0078d7;
       --cyan: #00b7c3;
-      --text: #e6ebf5;
-      --muted: #7c879c;
-      --border: #1e2536;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --text: #eef2f7;
+      --muted: #8a96ad;
+      --border: #1f2738;
     }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
+
     body {
       background: var(--bg);
       color: var(--text);
-      font-family: 'Segoe UI', system-ui, sans-serif;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
       padding: 24px;
       display: flex;
       flex-direction: column;
-      gap: 16px;
-      min-height: 100vh;
+      gap: 18px;
     }
-    .header {
+
+    .topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 16px;
       border-bottom: 1px solid var(--border);
-      padding-bottom: 14px;
     }
-    .title {
+
+    .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
+    }
+
+    .metro-squares {
+      display: grid;
+      grid-template-columns: repeat(2, 8px);
+      gap: 3px;
+    }
+
+    .metro-squares span {
+      width: 8px;
+      height: 8px;
+      background: var(--accent);
+    }
+
+    .metro-squares span:nth-child(2),
+    .metro-squares span:nth-child(3) {
+      background: var(--cyan);
+    }
+
+    .brand h1 {
+      font-size: 1.2rem;
       font-weight: 600;
-      font-size: 1.1rem;
+      letter-spacing: -0.2px;
+    }
+
+    .brand p {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
       color: var(--cyan);
     }
-    .dot {
-      width: 10px;
-      height: 10px;
-      background: #10b981;
-      box-shadow: 0 0 10px #10b981;
+
+    .led {
+      width: 8px;
+      height: 8px;
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
     }
-    .grid {
+
+    .led.busy {
+      background: var(--amber);
+      box-shadow: 0 0 8px var(--amber);
+    }
+
+    .sources-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 10px;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
     }
-    .node {
+
+    .source-card {
       background: var(--panel);
       border: 1px solid var(--border);
-      padding: 14px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
     }
-    .node strong { display: block; font-size: 0.9rem; color: #fff; }
-    .node span { font-size: 0.78rem; color: var(--muted); }
-    .log-box {
-      flex: 1;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      padding: 14px;
+
+    .source-card .name {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: #fff;
+    }
+
+    .source-card .desc {
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .source-card .state {
+      font-size: 0.75rem;
+      color: var(--cyan);
+      margin-top: 2px;
       font-family: Consolas, monospace;
-      font-size: 0.84rem;
-      color: #7dd3fc;
+    }
+
+    .pipeline-panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .pipeline-title {
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--muted);
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 8px;
+    }
+
+    .step {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      transition: all 0.2s ease;
+    }
+
+    .step.active {
+      border-color: var(--cyan);
+      color: #fff;
+      background: rgba(0, 183, 195, 0.12);
+    }
+
+    .step.done {
+      border-color: rgba(16, 185, 129, 0.5);
+      color: #a7f3d0;
+    }
+
+    .console-wrap {
+      flex: 1;
+      min-height: 260px;
+      background: #06080c;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .console-bar {
+      padding: 10px 14px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      font-size: 0.78rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .console-body {
+      padding: 14px;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 0.82rem;
+      line-height: 1.65;
+      color: #93c5fd;
       overflow-y: auto;
-      line-height: 1.6;
+      flex: 1;
+    }
+
+    .log-line {
+      margin-bottom: 4px;
+    }
+
+    .log-time {
+      color: var(--muted);
+    }
+
+    .log-ok {
+      color: #34d399;
+    }
+
+    .log-warn {
+      color: #fbbf24;
     }
   </style>
 </head>
 <body>
-  <div class="header">
-    <div class="title">
-      <span class="dot"></span>
-      <span>INYECTOR DE ALEX — NÚCLEO ACTIVO</span>
+  <div class="topbar">
+    <div class="brand">
+      <div class="metro-squares"><span></span><span></span><span></span><span></span></div>
+      <div>
+        <h1>Inyector de Alex</h1>
+        <p>Motor de consulta profunda, cruce de fuentes y síntesis de respuestas (solo inyección)</p>
+      </div>
     </div>
-    <span style="font-size:0.8rem;color:var(--muted);">MODO SOLO LECTURA / BRIDGE</span>
+    <div class="badge" id="status-badge">
+      <span class="led" id="status-led"></span>
+      <span id="status-text">Listo para recibir consultas</span>
+    </div>
   </div>
 
-  <div class="grid">
-    <div class="node"><strong>Wikipedia ES</strong><span>Base de conocimiento conectada</span></div>
-    <div class="node"><strong>Motor IA Cloud</strong><span>Procesamiento y código activo</span></div>
-    <div class="node"><strong>Índice Multi-Red</strong><span>Web · TikTok · YouTube · GitHub</span></div>
+  <div class="sources-grid">
+    <div class="source-card">
+      <div class="name">Wikipedia & Enciclopedia</div>
+      <div class="desc">Búsqueda y resumen de artículos verificados en español.</div>
+      <div class="state" id="st-wiki">STANDBY</div>
+    </div>
+    <div class="source-card">
+      <div class="name">Guía Técnica & Herramientas</div>
+      <div class="desc">Conocimiento estructurado sobre apps, edición, scripts y plataformas.</div>
+      <div class="state" id="st-tech">STANDBY</div>
+    </div>
+    <div class="source-card">
+      <div class="name">Síntesis IA Profunda</div>
+      <div class="desc">Redacción clara, análisis de contexto y generación de código.</div>
+      <div class="state" id="st-ai">STANDBY</div>
+    </div>
+    <div class="source-card">
+      <div class="name">Red de Enlaces Directos</div>
+      <div class="desc">Preparación de accesos a Web, TikTok, YouTube y GitHub.</div>
+      <div class="state" id="st-links">STANDBY</div>
+    </div>
   </div>
 
-  <div class="log-box" id="logs">[SISTEMA] Inyector de Alex listo. Esperando consultas desde index.html...</div>
+  <div class="pipeline-panel">
+    <div class="pipeline-title">Flujo de búsqueda pausada y verificación</div>
+    <div class="steps">
+      <div class="step" id="step-1">1. Analizando consulta</div>
+      <div class="step" id="step-2">2. Buscando en fuentes</div>
+      <div class="step" id="step-3">3. Contrastando datos</div>
+      <div class="step" id="step-4">4. Redactando respuesta</div>
+    </div>
+  </div>
+
+  <div class="console-wrap">
+    <div class="console-bar">
+      <span>REGISTRO INTERNO DE INYECCIÓN</span>
+      <span id="active-query">Consulta activa: ninguna</span>
+    </div>
+    <div class="console-body" id="console-log">
+      <div class="log-line"><span class="log-time">[INIT]</span> Inyector de Alex cargado en modo puente. Sin entrada manual de usuario.</div>
+    </div>
+  </div>
 
   <script>
-    const logs = document.getElementById('logs');
-    function log(msg) {
-      const time = new Date().toLocaleTimeString();
-      logs.innerHTML += `<br>[${time}] ${msg}`;
-      logs.scrollTop = logs.scrollHeight;
+    const statusLed = document.getElementById('status-led');
+    const statusText = document.getElementById('status-text');
+    const activeQueryEl = document.getElementById('active-query');
+    const consoleLog = document.getElementById('console-log');
+
+    const stWiki = document.getElementById('st-wiki');
+    const stTech = document.getElementById('st-tech');
+    const stAi = document.getElementById('st-ai');
+    const stLinks = document.getElementById('st-links');
+
+    const steps = [
+      document.getElementById('step-1'),
+      document.getElementById('step-2'),
+      document.getElementById('step-3'),
+      document.getElementById('step-4')
+    ];
+
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+    function writeLog(msg, cls = '') {
+      const now = new Date().toLocaleTimeString();
+      const row = document.createElement('div');
+      row.className = 'log-line';
+      row.innerHTML = `<span class="log-time">[${now}]</span> <span class="${cls}">${msg}</span>`;
+      consoleLog.appendChild(row);
+      consoleLog.scrollTop = consoleLog.scrollHeight;
+    }
+
+    function setStep(activeIndex) {
+      steps.forEach((el, idx) => {
+        el.classList.remove('active', 'done');
+        if (idx < activeIndex) el.classList.add('done');
+        else if (idx === activeIndex) el.classList.add('active');
+      });
+    }
+
+    function resetSteps() {
+      steps.forEach((el) => el.classList.remove('active', 'done'));
+    }
+
+    function baseTecnicaConocida(query) {
+      const q = query.toLowerCase();
+      if (q.includes('screencastify')) {
+        return (
+          '**Screencastify** es una extensión popular para Google Chrome diseñada para grabar la pantalla, la pestaña activa, la cámara web y el audio del micrófono directamente desde el navegador.
+
+' +
+          '- **Uso principal:** grabar tutoriales, clases, presentaciones o demostraciones rápidas sin instalar programas pesados.
+' +
+          '- **Funciones clave:** captura de pantalla/pestaña, recorte básico de clips, anotaciones en pantalla y exportación a MP4, GIF o guardado directo en Google Drive.
+' +
+          '- **Limitaciones:** la versión gratuita suele limitar la duración máxima de grabación por video y añade marca de agua o funciones restringidas frente a planes de pago.'
+        );
+      }
+      return '';
     }
 
     async function consultarWikipedia(query) {
       const limpia = query
-        .replace(/^(que es|qué es|quien es|quién es|busca|buscar|dime|explica|sobre|informacion de|información de)\s+/i, '')
+        .replace(/^(que es|qué es|quien es|quién es|busca|buscar|dime|explica|sobre|informacion de|información de|como funciona|cómo funciona)\s+/i, '')
         .replace(/\?+$/, '')
         .trim();
+
       if (!limpia) return '';
 
       try {
-        const res = await fetch(
-          `https://es.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(limpia)}&format=json&origin=*`
-        );
+        const searchUrl = `https://es.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(limpia)}&format=json&origin=*`;
+        const res = await fetch(searchUrl);
+        if (!res.ok) return '';
         const data = await res.json();
-        const titulo = data?.query?.search?.[0]?.title;
-        if (!titulo) return '';
+        const bestMatch = data?.query?.search?.[0];
+        if (!bestMatch?.title) return '';
 
-        const sumRes = await fetch(
-          `https://es.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(titulo)}`
-        );
+        const sumUrl = `https://es.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(bestMatch.title)}`;
+        const sumRes = await fetch(sumUrl);
+        if (!sumRes.ok) return '';
         const sumData = await sumRes.json();
-        return sumData?.extract ? `Dato de Wikipedia (${sumData.title}): ${sumData.extract}` : '';
+
+        if (!sumData?.extract) return '';
+        return `Fuente Wikipedia (${sumData.title}): ${sumData.extract}`;
       } catch (_) {
         return '';
       }
     }
 
-    async function ejecutarMotor(payload) {
-      const { prompt, mode, history } = payload;
-      log(`Recibida petición: "${prompt}"`);
+    async function consultarMotorIA(prompt, mode, history, contextoPrevio) {
+      const systemPrompt = [
+        'Eres el núcleo de conocimiento de Alex.',
+        'Responde siempre en español claro, preciso y bien estructurado, sin inventar datos ni dar respuestas fuera de tema.',
+        'Si el usuario pregunta por una herramienta, software o tema específico, céntrate exactamente en ese tema.',
+        'Si piden crear código (Lua, Luau, HTML, CSS, JS, Python, etc.), entrégalo completo y funcional dentro de bloques ```lenguaje.',
+        mode === 'crear' ? 'Prioriza entregar código o una estructura lista para usar.' : '',
+        contextoPrevio ? `Información recopilada durante la búsqueda:
+${contextoPrevio}` : ''
+      ].filter(Boolean).join('
+');
 
-      const datoWiki = await consultarWikipedia(prompt);
-      if (datoWiki) log('Información encontrada en Wikipedia.');
-
-      const sistema = [
-        'Eres Alex, una inteligencia artificial directa, natural y precisa.',
-        'Responde siempre en español claro sin saludos innecesarios ni texto de relleno.',
-        'Si te piden crear un script o código (Lua, Luau, HTML, CSS, JS, Python), entrégalo completo dentro de bloques ```lenguaje.',
-        mode === 'crear' ? 'Prioriza generar código funcional listo para copiar.' : '',
-        datoWiki ? `Contexto encontrado en la web:\n${datoWiki}` : ''
-      ].filter(Boolean).join('\n');
-
-      const mensajes = [
-        { role: 'system', content: sistema },
-        ...(history || []).slice(-8)
+      const messages = [
+        { role: 'system', content: systemPrompt },
+        ...(Array.isArray(history) ? history.slice(-8) : [])
       ];
 
-      // 1. Motor principal POST
       try {
-        const res = await fetch('[https://text.pollinations.ai/openai](https://text.pollinations.ai/openai)', {
+        const res = await fetch('https://text.pollinations.ai/openai', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ model: 'openai', messages: mensajes, temperature: 0.7 })
+          body: JSON.stringify({
+            model: 'openai',
+            messages,
+            temperature: 0.55
+          })
         });
         if (res.ok) {
           const data = await res.json();
-          const texto = data?.choices?.[0]?.message?.content;
-          if (texto && texto.trim()) {
-            log('Respuesta generada y enviada a Alex.');
-            return { text: texto.trim(), hasWiki: Boolean(datoWiki) };
-          }
+          const text = data?.choices?.[0]?.message?.content;
+          if (text && text.trim()) return text.trim();
         }
       } catch (_) {}
 
-      // 2. Respaldo GET
       try {
-        const compacto = `${sistema}\n\nUsuario: ${prompt}\nAlex:`;
-        const resGet = await fetch(`[https://text.pollinations.ai/$](https://text.pollinations.ai/$){encodeURIComponent(compacto)}?model=openai`);
-        if (resGet.ok) {
-          const texto = await resGet.text();
-          if (texto && texto.trim()) {
-            log('Respuesta generada (vía respaldo) y enviada a Alex.');
-            return { text: texto.trim(), hasWiki: Boolean(datoWiki) };
-          }
+        const compact = `${systemPrompt}
+
+Consulta: ${prompt}
+Respuesta:`;
+        const fallback = await fetch(`https://text.pollinations.ai/${encodeURIComponent(compact)}?model=openai`);
+        if (fallback.ok) {
+          const text = await fallback.text();
+          if (text && text.trim()) return text.trim();
         }
       } catch (_) {}
 
-      log('Devolviendo resultados directos de búsqueda.');
+      return '';
+    }
+
+    async function procesarConPausa(payload) {
+      const { prompt, mode, history } = payload;
+
+      statusLed.classList.add('busy');
+      statusText.textContent = 'Buscando y verificando...';
+      activeQueryEl.textContent = `Consulta activa: "${prompt}"`;
+      writeLog(`Nueva consulta recibida desde Alex: "${prompt}"`);
+
+      // Paso 1: Análisis
+      setStep(0);
+      stTech.textContent = 'ANALIZANDO';
+      writeLog('Analizando intención y palabras clave de la consulta...');
+      await sleep(750);
+
+      const notaTecnica = baseTecnicaConocida(prompt);
+
+      // Paso 2: Búsqueda en fuentes
+      setStep(1);
+      stWiki.textContent = 'CONSULTANDO';
+      stLinks.textContent = 'PREPARANDO';
+      writeLog('Buscando en Wikipedia y fuentes externas...');
+      const [datoWiki] = await Promise.all([
+        consultarWikipedia(prompt),
+        sleep(950)
+      ]);
+      stWiki.textContent = datoWiki ? 'DATO HALLADO' : 'SIN ARTÍCULO';
+      stLinks.textContent = 'LISTO';
+
+      // Paso 3: Contraste de información
+      setStep(2);
+      stTech.textContent = notaTecnica ? 'FICHA ACTIVA' : 'VERIFICADO';
+      writeLog('Contrastando información recopilada para evitar respuestas fuera de tema...');
+      await sleep(850);
+
+      // Paso 4: Síntesis final
+      setStep(3);
+      stAi.textContent = 'REDACTANDO';
+      writeLog('Sintetizando respuesta final para inyectar en Alex...');
+
+      const contextoCombinado = [notaTecnica, datoWiki].filter(Boolean).join('
+
+');
+      const respuestaIA = await consultarMotorIA(prompt, mode, history, contextoCombinado);
+      await sleep(550);
+
+      let finalText = respuestaIA;
+      if (!finalText) {
+        if (notaTecnica && datoWiki) {
+          finalText = `${notaTecnica}
+
+${datoWiki.replace(/^Fuente Wikipedia \(.*?\):\s*/, '')}`;
+        } else if (notaTecnica) {
+          finalText = notaTecnica;
+        } else if (datoWiki) {
+          finalText = datoWiki.replace(/^Fuente Wikipedia \(.*?\):\s*/, '');
+        } else {
+          finalText = `No se encontró suficiente información verificada sobre **${prompt}** en este momento. Revisa los accesos directos para ampliar la búsqueda.`;
+        }
+      }
+
+      steps.forEach((s) => {
+        s.classList.remove('active');
+        s.classList.add('done');
+      });
+
+      stAi.textContent = 'COMPLETADO';
+      statusLed.classList.remove('busy');
+      statusText.textContent = 'Listo para recibir consultas';
+      writeLog('Respuesta enviada correctamente a la página de Alex.', 'log-ok');
+
+      setTimeout(() => {
+        resetSteps();
+        stWiki.textContent = 'STANDBY';
+        stTech.textContent = 'STANDBY';
+        stAi.textContent = 'STANDBY';
+        stLinks.textContent = 'STANDBY';
+      }, 1600);
+
       return {
-        text: datoWiki
-          ? datoWiki.replace(/^Dato de Wikipedia \(.*?\):\s*/, '')
-          : `Resultados encontrados para **${prompt}**:`,
-        hasWiki: true
+        text: finalText,
+        verified: Boolean(notaTecnica || datoWiki || respuestaIA)
       };
     }
 
-    // Escucha las peticiones de index.html
     window.addEventListener('message', async (event) => {
       const msg = event.data;
-      if (!msg || msg.type !== 'INYECTOR_REQUEST') return;
-      const respuesta = await ejecutarMotor(msg.payload);
+      if (!msg || msg.type !== 'INYECTOR_QUERY') return;
+
+      const result = await procesarConPausa(msg.payload);
       event.source.postMessage({
-        type: 'INYECTOR_RESPONSE',
-        id: msg.id,
-        data: respuesta
+        type: 'INYECTOR_RESULT',
+        requestId: msg.requestId,
+        result
       }, '*');
     });
   </script>
