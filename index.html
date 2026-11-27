@@ -1,1761 +1,2035 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+  <!-- Codificación y diseño adaptable para pantallas móviles y de escritorio -->
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Alex — Asistente y Generador</title>
-  <style>
-    :root {
-      --bg-base: #0c0f14;
-      --bg-elevated: #121720;
-      --bg-panel: #171d28;
-      --bg-hover: #1e2635;
-      --border: #252f41;
-      --text-primary: #eef2f7;
-      --text-secondary: #9aa6ba;
-      --text-muted: #67748b;
-      --accent: #6366f1;
-      --accent-soft: rgba(99, 102, 241, 0.16);
-      --emerald: #10b981;
-      --emerald-soft: rgba(16, 185, 129, 0.14);
-      --danger: #ef4444;
-      --radius-sm: 8px;
-      --radius-md: 12px;
-      --radius-lg: 16px;
-      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    }
+  <title>Alex</title>
 
+  <!-- Tipografías Inter y JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'Consolas', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
+          },
+          colors: {
+            obsidian: '#0b0e14',
+            graphite: '#111622',
+            graphiteRaised: '#171f2f',
+            graphiteHover: '#1f293d',
+            graphiteBorder: '#253147',
+            cobaltSoft: '#60a5fa',
+            cobaltDeep: '#3b82f6',
+            emeraldSoft: '#34d399',
+            inkPrimary: '#eef2f7',
+            inkSecondary: '#c7d0de',
+            inkMuted: '#8895ab',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
     * {
       box-sizing: border-box;
+    }
+
+    html,
+    body {
+      height: 100%;
       margin: 0;
       padding: 0;
-    }
-
-    html, body {
-      height: 100%;
-      background: var(--bg-base);
-      color: var(--text-primary);
-      font-family: var(--font-sans);
+      background-color: #0b0e14;
+      color: #eef2f7;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
       -webkit-font-smoothing: antialiased;
-      overflow: hidden;
     }
 
-    .app {
-      display: flex;
-      height: 100%;
-      width: 100%;
-    }
-
-    /* Sidebar */
-    .sidebar {
-      width: 276px;
-      background: var(--bg-elevated);
-      border-right: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      flex-shrink: 0;
-      transition: transform 0.22s ease, width 0.22s ease;
-      z-index: 30;
-    }
-
-    .sidebar-header {
-      padding: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .brand-name {
-      font-size: 16px;
-      font-weight: 600;
-      letter-spacing: 0.2px;
-    }
-
-    .btn-new-chat {
-      background: var(--accent-soft);
-      color: #a5b4fc;
-      border: 1px solid rgba(99, 102, 241, 0.35);
-      border-radius: var(--radius-sm);
-      padding: 7px 11px;
-      font-size: 13px;
-      font-weight: 500;
-      cursor: pointer;
-      transition: background 0.15s ease, color 0.15s ease;
-    }
-
-    .btn-new-chat:hover {
-      background: rgba(99, 102, 241, 0.25);
-      color: #ffffff;
-    }
-
-    .chat-list {
-      flex: 1;
-      overflow-y: auto;
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .chat-list::-webkit-scrollbar,
-    .messages::-webkit-scrollbar,
-    .code-pre::-webkit-scrollbar {
+    ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
     }
 
-    .chat-list::-webkit-scrollbar-thumb,
-    .messages::-webkit-scrollbar-thumb,
-    .code-pre::-webkit-scrollbar-thumb {
-      background: #283246;
-      border-radius: 999px;
-    }
-
-    .chat-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 10px 12px;
-      border-radius: var(--radius-sm);
-      cursor: pointer;
-      color: var(--text-secondary);
-      font-size: 13.5px;
-      transition: background 0.15s ease, color 0.15s ease;
-    }
-
-    .chat-item:hover {
-      background: var(--bg-hover);
-      color: var(--text-primary);
-    }
-
-    .chat-item.active {
-      background: var(--bg-panel);
-      color: var(--text-primary);
-      border: 1px solid var(--border);
-    }
-
-    .chat-title {
-      flex: 1;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .chat-actions {
-      display: flex;
-      gap: 4px;
-      opacity: 0.7;
-    }
-
-    .chat-item:hover .chat-actions,
-    .chat-item.active .chat-actions {
-      opacity: 1;
-    }
-
-    .icon-btn-mini {
+    ::-webkit-scrollbar-track {
       background: transparent;
-      border: none;
-      color: var(--text-secondary);
-      cursor: pointer;
-      padding: 4px;
-      border-radius: 6px;
-      font-size: 12px;
-      line-height: 1;
     }
 
-    .icon-btn-mini:hover {
-      background: rgba(255, 255, 255, 0.08);
-      color: var(--text-primary);
+    ::-webkit-scrollbar-thumb {
+      background: #253147;
+      border-radius: 9999px;
     }
 
-    .icon-btn-mini.delete:hover {
-      color: #fca5a5;
-      background: rgba(239, 68, 68, 0.15);
+    ::-webkit-scrollbar-thumb:hover {
+      background: #364664;
     }
 
-    .sidebar-footer {
-      padding: 12px 16px;
-      border-top: 1px solid var(--border);
-      font-size: 12px;
-      color: var(--text-muted);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+    @keyframes alexFadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
 
-    .status-dot {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      color: #6ee7b7;
+    .alex-msg-enter {
+      animation: alexFadeUp 0.2s ease-out forwards;
     }
 
-    .status-dot::before {
-      content: "";
+    @keyframes alexThinkPulse {
+      0%, 80%, 100% {
+        transform: scale(0.65);
+        opacity: 0.4;
+      }
+      40% {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    .alex-think-dot {
       width: 7px;
       height: 7px;
-      border-radius: 50%;
-      background: var(--emerald);
+      border-radius: 9999px;
+      background-color: #60a5fa;
+      display: inline-block;
+      animation: alexThinkPulse 1.2s infinite ease-in-out;
     }
 
-    /* Main Column */
-    .main {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-      background: var(--bg-base);
+    .alex-think-dot:nth-child(2) {
+      background-color: #34d399;
+      animation-delay: 0.16s;
     }
 
-    .topbar {
-      height: 58px;
-      padding: 0 20px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: rgba(12, 15, 20, 0.85);
-      backdrop-filter: blur(8px);
+    .alex-think-dot:nth-child(3) {
+      animation-delay: 0.32s;
     }
 
-    .topbar-left {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      min-width: 0;
+    .alex-prose p {
+      margin-top: 0.55rem;
+      margin-bottom: 0.55rem;
+      line-height: 1.72;
+      color: #eef2f7;
     }
 
-    .btn-toggle-sidebar {
-      display: none;
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
-      color: var(--text-primary);
-      border-radius: var(--radius-sm);
-      padding: 6px 10px;
-      font-size: 13px;
-      cursor: pointer;
+    .alex-prose p:first-child {
+      margin-top: 0;
     }
 
-    .current-chat-label {
-      font-size: 14.5px;
-      font-weight: 500;
-      color: var(--text-primary);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+    .alex-prose p:last-child {
+      margin-bottom: 0;
     }
 
-    .mode-switch {
-      display: inline-flex;
-      background: var(--bg-elevated);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 3px;
-      gap: 2px;
-    }
-
-    .mode-btn {
-      border: none;
-      background: transparent;
-      color: var(--text-secondary);
-      padding: 5px 14px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 500;
-      cursor: pointer;
-      transition: background 0.15s ease, color 0.15s ease;
-    }
-
-    .mode-btn.active {
-      background: var(--bg-panel);
-      color: var(--text-primary);
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
-    }
-
-    /* Messages */
-    .messages {
-      flex: 1;
-      overflow-y: auto;
-      padding: 28px 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-    }
-
-    .messages-inner {
-      width: 100%;
-      max-width: 820px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-    }
-
-    .empty-state {
-      margin: auto;
-      text-align: center;
-      max-width: 440px;
-      padding: 32px 16px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .empty-title {
-      font-size: 20px;
+    .alex-prose h3 {
+      margin-top: 1.05rem;
+      margin-bottom: 0.35rem;
+      font-size: 0.98rem;
       font-weight: 600;
-      color: var(--text-primary);
+      color: #60a5fa;
+      letter-spacing: -0.01em;
     }
 
-    .empty-sub {
-      font-size: 14px;
-      color: var(--text-secondary);
-      line-height: 1.55;
+    .alex-prose h3:first-child {
+      margin-top: 0;
     }
 
-    .msg {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      max-width: 100%;
+    .alex-prose ul {
+      margin: 0.5rem 0;
+      padding-left: 1.25rem;
+      list-style-type: disc;
+      color: #dce3ee;
     }
 
-    .msg.user {
-      align-items: flex-end;
+    .alex-prose li {
+      margin: 0.32rem 0;
+      line-height: 1.65;
     }
 
-    .msg.assistant {
-      align-items: flex-start;
+    .alex-prose code.inline-code {
+      font-family: 'JetBrains Mono', Consolas, monospace;
+      font-size: 0.85em;
+      background-color: #171f2f;
+      border: 1px solid #253147;
+      color: #34d399;
+      padding: 0.12rem 0.38rem;
+      border-radius: 0.4rem;
     }
 
-    .msg-meta {
-      font-size: 11.5px;
-      color: var(--text-muted);
-      padding: 0 4px;
-    }
-
-    .bubble {
-      padding: 13px 16px;
-      border-radius: var(--radius-lg);
-      font-size: 14.5px;
-      line-height: 1.62;
-      max-width: 78%;
-      word-break: break-word;
-      white-space: pre-wrap;
-    }
-
-    .msg.user .bubble {
-      background: #1e2738;
-      border: 1px solid #2e3b52;
-      color: var(--text-primary);
-      border-bottom-right-radius: 5px;
-    }
-
-    .msg.assistant .bubble-wrap {
-      width: 100%;
-      max-width: 100%;
-      background: var(--bg-elevated);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      border-bottom-left-radius: 5px;
-      padding: 16px 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .prose {
-      font-size: 14.5px;
-      line-height: 1.66;
-      color: var(--text-primary);
-      white-space: pre-wrap;
-    }
-
-    .thinking-row {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      color: var(--text-secondary);
-      font-size: 13.5px;
-    }
-
-    .pulse-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--accent);
-      animation: pulse 1.2s infinite ease-in-out;
-    }
-
-    @keyframes pulse {
-      0%, 100% { transform: scale(0.8); opacity: 0.45; }
-      50% { transform: scale(1.15); opacity: 1; }
-    }
-
-    /* Code block */
-    .code-card {
-      background: #0b0e13;
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      overflow: hidden;
-    }
-
-    .code-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 9px 14px;
-      background: var(--bg-panel);
-      border-bottom: 1px solid var(--border);
-      font-size: 12.5px;
-      color: var(--text-secondary);
-    }
-
-    .code-lang {
-      font-family: var(--font-mono);
-      font-weight: 600;
-      color: #a5b4fc;
-    }
-
-    .btn-copy {
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid var(--border);
-      color: var(--text-primary);
-      border-radius: 6px;
-      padding: 4px 10px;
-      font-size: 12px;
-      cursor: pointer;
-      transition: background 0.15s ease;
-    }
-
-    .btn-copy:hover {
-      background: rgba(255, 255, 255, 0.12);
-    }
-
-    .code-pre {
-      padding: 14px;
+    .alex-prose pre {
+      margin: 0;
+      background-color: #080b10;
       overflow-x: auto;
-      font-family: var(--font-mono);
-      font-size: 12.5px;
-      line-height: 1.55;
-      color: #dbe6f6;
-      tab-size: 2;
-      white-space: pre;
     }
 
-    /* Canvas card */
-    .canvas-card {
-      background: #0b0e13;
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .canvas-card canvas {
-      width: 100%;
-      max-height: 360px;
-      border-radius: var(--radius-sm);
+    .alex-prose pre code {
       display: block;
-      background: #0d121a;
-    }
-
-    .canvas-actions {
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      gap: 8px;
-    }
-
-    .btn-secondary {
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
-      color: var(--text-primary);
-      border-radius: var(--radius-sm);
-      padding: 6px 12px;
-      font-size: 12.5px;
-      cursor: pointer;
-    }
-
-    .btn-secondary:hover {
-      background: var(--bg-hover);
-    }
-
-    /* Composer */
-    .composer-wrap {
-      padding: 12px 20px 18px;
-      background: var(--bg-base);
-      border-top: 1px solid rgba(37, 47, 65, 0.55);
-    }
-
-    .composer-box {
-      max-width: 820px;
-      margin: 0 auto;
-      background: var(--bg-elevated);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 10px 12px;
-      display: flex;
-      align-items: flex-end;
-      gap: 10px;
-      transition: border-color 0.15s ease;
-    }
-
-    .composer-box:focus-within {
-      border-color: rgba(99, 102, 241, 0.55);
-    }
-
-    textarea#prompt-input {
-      flex: 1;
-      background: transparent;
-      border: none;
-      outline: none;
-      resize: none;
-      color: var(--text-primary);
-      font-family: var(--font-sans);
-      font-size: 14.5px;
-      line-height: 1.5;
-      min-height: 26px;
-      max-height: 190px;
-      overflow-y: auto;
-    }
-
-    .composer-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-
-    .btn-voice {
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
-      color: var(--text-secondary);
-      border-radius: var(--radius-sm);
-      padding: 8px 12px;
-      font-size: 13px;
-      font-weight: 500;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: all 0.15s ease;
-    }
-
-    .btn-voice:hover {
-      color: var(--text-primary);
-      background: var(--bg-hover);
-    }
-
-    .btn-voice.listening {
-      background: var(--emerald-soft);
-      border-color: rgba(16, 185, 129, 0.5);
-      color: #6ee7b7;
-    }
-
-    .btn-send {
-      background: var(--accent);
-      border: none;
-      color: #ffffff;
-      border-radius: var(--radius-sm);
-      padding: 8px 15px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: opacity 0.15s ease, transform 0.1s ease;
-    }
-
-    .btn-send:hover {
-      opacity: 0.92;
-    }
-
-    .btn-send:active {
-      transform: scale(0.98);
-    }
-
-    .voice-hint {
-      max-width: 820px;
-      margin: 6px auto 0;
-      font-size: 12px;
-      color: var(--text-muted);
-      min-height: 16px;
-      padding-left: 4px;
-    }
-
-    /* Mobile */
-    .backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.55);
-      z-index: 20;
-    }
-
-    @media (max-width: 768px) {
-      .sidebar {
-        position: fixed;
-        top: 0;
-        bottom: 0;
-        left: 0;
-        transform: translateX(-100%);
-      }
-
-      .sidebar.open {
-        transform: translateX(0);
-      }
-
-      .backdrop.show {
-        display: block;
-      }
-
-      .btn-toggle-sidebar {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-      }
-
-      .bubble {
-        max-width: 90%;
-      }
+      padding: 0.9rem 1rem;
+      font-family: 'JetBrains Mono', Consolas, monospace;
+      font-size: 0.82rem;
+      line-height: 1.6;
+      color: #e6ecf5;
     }
   </style>
 </head>
-<body>
-  <div class="app">
-    <div id="backdrop" class="backdrop"></div>
+<body class="h-screen w-screen overflow-hidden bg-obsidian text-inkPrimary flex flex-col">
 
-    <aside id="sidebar" class="sidebar">
-      <div class="sidebar-header">
-        <div class="brand">
-          <svg width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden="true">
-            <rect x="2" y="2" width="24" height="24" rx="7" fill="#171d28" stroke="#6366f1" stroke-width="1.6" />
-            <path d="M14 7.5L20 19.5H16.8L15.5 16.7H12.5L11.2 19.5H8L14 7.5ZM13.4 14.3H14.6L14 12.8L13.4 14.3Z" fill="#a5b4fc" />
-            <circle cx="21" cy="7" r="2.2" fill="#10b981" />
+  <!-- Barra superior limpia -->
+  <header class="h-14 px-3 sm:px-5 bg-graphite/95 backdrop-blur border-b border-graphiteBorder flex items-center justify-between gap-2 shrink-0 z-20">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <button
+        type="button"
+        onclick="toggleSidebar()"
+        aria-label="Alternar panel de chats"
+        class="h-9 w-9 rounded-xl bg-graphiteRaised hover:bg-graphiteHover border border-graphiteBorder flex items-center justify-center text-inkPrimary transition cursor-pointer shrink-0"
+      >
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+
+      <button
+        type="button"
+        onclick="startNewChat()"
+        aria-label="Inicio de Alex"
+        class="flex items-center gap-2.5 py-1.5 px-2.5 rounded-xl hover:bg-graphiteRaised transition cursor-pointer min-w-0"
+      >
+        <svg class="w-6 h-6 shrink-0" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <rect x="3" y="3" width="26" height="26" rx="8" fill="#171f2f" stroke="#60a5fa" stroke-width="1.6" />
+          <path d="M10.5 21.5L16 9.5L21.5 21.5" stroke="#eef2f7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M11.8 17.5H20.2" stroke="#60a5fa" stroke-width="1.8" stroke-linecap="round" />
+          <circle cx="16" cy="9.5" r="2.1" fill="#34d399" />
+        </svg>
+        <span class="text-base sm:text-lg font-semibold tracking-tight text-inkPrimary truncate">Alex</span>
+      </button>
+    </div>
+
+    <div class="flex items-center gap-2 shrink-0">
+      <button
+        type="button"
+        onclick="startNewChat()"
+        class="h-8 sm:h-9 px-3.5 rounded-xl bg-cobaltSoft/15 hover:bg-cobaltSoft/25 border border-cobaltSoft/40 text-cobaltSoft text-xs sm:text-sm font-medium transition cursor-pointer"
+      >
+        Nuevo chat
+      </button>
+    </div>
+  </header>
+
+  <!-- Área de trabajo principal -->
+  <div class="flex-1 flex min-h-0 relative overflow-hidden">
+
+    <div
+      id="sidebar-backdrop"
+      onclick="toggleSidebar(false)"
+      class="fixed inset-0 top-14 bg-black/65 hidden lg:hidden z-20"
+    ></div>
+
+    <aside
+      id="chat-sidebar"
+      aria-label="Historial de conversaciones de Alex"
+      class="w-72 sm:w-80 bg-graphite border-r border-graphiteBorder flex flex-col shrink-0 fixed lg:static inset-y-14 lg:inset-y-0 left-0 z-30 transform -translate-x-full lg:translate-x-0 transition-transform duration-200"
+    >
+      <div class="p-3 border-b border-graphiteBorder flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <rect x="3" y="3" width="26" height="26" rx="8" fill="#0b0e14" stroke="#60a5fa" stroke-width="1.7" />
+            <path d="M10.5 21.5L16 9.5L21.5 21.5" stroke="#eef2f7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="16" cy="9.5" r="2.1" fill="#34d399" />
           </svg>
-          <span class="brand-name">Alex</span>
+          <span class="text-xs font-semibold uppercase tracking-wider text-inkMuted truncate">Chats</span>
         </div>
-        <button id="btn-new-chat" class="btn-new-chat" type="button">+ Nuevo</button>
+        <button
+          type="button"
+          onclick="startNewChat()"
+          class="h-7 px-2.5 rounded-lg bg-graphiteRaised hover:bg-graphiteHover border border-graphiteBorder text-emeraldSoft text-xs font-semibold transition cursor-pointer shrink-0"
+        >
+          + Nuevo
+        </button>
       </div>
 
-      <div id="chat-list" class="chat-list"></div>
-
-      <div class="sidebar-footer">
-        <span class="status-dot">Listo</span>
-        <span>Alex v1.0</span>
-      </div>
+      <div id="chat-list" class="flex-1 overflow-y-auto p-2 flex flex-col gap-1.5"></div>
     </aside>
 
-    <main class="main">
-      <header class="topbar">
-        <div class="topbar-left">
-          <button id="btn-toggle-sidebar" class="btn-toggle-sidebar" type="button">Chats</button>
-          <div id="current-chat-label" class="current-chat-label">Nueva conversación</div>
-        </div>
+    <main class="flex-1 flex flex-col min-w-0 min-h-0 bg-obsidian">
+      <div class="flex-1 flex flex-col min-h-0 w-full max-w-4xl mx-auto px-3 sm:px-6">
 
-        <div class="mode-switch" role="group" aria-label="Modo">
-          <button id="mode-todo" class="mode-btn active" type="button">Todo</button>
-          <button id="mode-crear" class="mode-btn" type="button">Crear</button>
-        </div>
-      </header>
-
-      <section id="messages" class="messages"></section>
-
-      <div class="composer-wrap">
-        <div class="composer-box">
-          <textarea id="prompt-input" rows="1"></textarea>
-          <div class="composer-actions">
-            <button id="btn-voice" class="btn-voice" type="button" aria-pressed="false">
-              <span>Voz</span>
-            </button>
-            <button id="btn-send" class="btn-send" type="button">Enviar</button>
+        <section id="home-hero" class="flex-1 flex flex-col items-center justify-center select-none px-4 text-center">
+          <div class="mb-4 p-4 rounded-2xl bg-graphite border border-graphiteBorder shadow-lg">
+            <svg class="w-12 h-12 sm:w-14 sm:h-14" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+              <rect x="3" y="3" width="26" height="26" rx="8" fill="#0b0e14" stroke="#60a5fa" stroke-width="1.6" />
+              <path d="M10.5 21.5L16 9.5L21.5 21.5" stroke="#eef2f7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M11.8 17.5H20.2" stroke="#60a5fa" stroke-width="1.8" stroke-linecap="round" />
+              <circle cx="16" cy="9.5" r="2.1" fill="#34d399" />
+            </svg>
           </div>
+          <h1 class="text-5xl sm:text-6xl font-semibold tracking-tight text-inkPrimary">
+            Alex
+          </h1>
+        </section>
+
+        <section
+          id="chat-stream"
+          aria-live="polite"
+          class="hidden flex-1 overflow-y-auto py-5 flex-col gap-5"
+        ></section>
+
+        <div class="pt-2 pb-3 sm:pb-5 shrink-0">
+          <form
+            id="composer-form"
+            onsubmit="handleSend(event)"
+            class="bg-graphite border border-graphiteBorder focus-within:border-cobaltSoft/70 rounded-2xl p-2 sm:p-2.5 flex flex-col sm:flex-row sm:items-end gap-2 shadow-lg transition"
+          >
+            <div class="flex items-center gap-1.5 shrink-0" role="group" aria-label="Modo">
+              <button
+                id="mode-todo"
+                type="button"
+                onclick="setMode('Todo')"
+                class="h-9 sm:h-10 px-3.5 rounded-xl text-xs sm:text-sm font-semibold border transition cursor-pointer bg-cobaltSoft/15 border-cobaltSoft/55 text-cobaltSoft"
+              >
+                Todo
+              </button>
+              <button
+                id="mode-crear"
+                type="button"
+                onclick="setMode('Crear')"
+                class="h-9 sm:h-10 px-3.5 rounded-xl text-xs sm:text-sm font-semibold border transition cursor-pointer bg-graphiteRaised border-graphiteBorder text-inkMuted hover:text-inkPrimary"
+              >
+                Crear
+              </button>
+            </div>
+
+            <div class="flex-1 flex items-end gap-1.5 sm:gap-2 w-full">
+              <textarea
+                id="prompt-textarea"
+                rows="1"
+                aria-label="Mensaje para Alex"
+                class="flex-1 bg-transparent border-none text-inkPrimary text-sm sm:text-base leading-relaxed resize-none min-h-[38px] sm:min-h-[40px] max-h-40 py-1.5 px-2.5 outline-none"
+              ></textarea>
+
+              <button
+                id="voice-btn"
+                type="button"
+                onclick="toggleVoiceDictation()"
+                aria-label="Dictar por voz"
+                class="h-9 sm:h-10 px-2.5 sm:px-3 rounded-xl bg-graphiteRaised hover:bg-graphiteHover border border-graphiteBorder text-emeraldSoft text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition shrink-0 cursor-pointer"
+              >
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+                  <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                  <line x1="12" y1="19" x2="12" y2="23"></line>
+                  <line x1="8" y1="23" x2="16" y2="23"></line>
+                </svg>
+                <span>Voz</span>
+              </button>
+
+              <button
+                id="send-btn"
+                type="submit"
+                aria-label="Enviar"
+                class="h-9 w-9 sm:h-10 sm:w-10 rounded-xl bg-cobaltSoft hover:bg-blue-400 disabled:opacity-35 disabled:cursor-not-allowed text-slate-950 font-semibold flex items-center justify-center transition shrink-0 cursor-pointer"
+              >
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="22" y1="2" x2="11" y2="13"></line>
+                  <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                </svg>
+              </button>
+            </div>
+          </form>
         </div>
-        <div id="voice-status" class="voice-hint"></div>
+
       </div>
     </main>
   </div>
 
+  <div
+    id="status-toast"
+    role="status"
+    class="fixed bottom-20 right-4 sm:right-6 bg-graphiteRaised border border-graphiteBorder text-inkPrimary text-xs sm:text-sm px-3.5 py-2 rounded-xl shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 z-50"
+  ></div>
+
   <script>
-    (function () {
-      const STORAGE_KEY = "alex_assistant_chats_v1";
-      const SECRET_KEY = "Alexander150";
+    const STORAGE_KEY = 'alex_chats_store_v4';
+    // Cambia esta contraseña secreta por la clave que quieras usar
+    const SECRET_HUB_KEY = 'ALEX-KEY-2026';
 
-      const state = {
-        chats: [],
-        activeChatId: null,
-        mode: "Todo",
-        isGenerating: false,
-        voiceActive: false,
-        manualVoiceStop: false,
-        baseTranscript: "",
-        recognition: null
-      };
+    // Plantilla base del script con todas las funciones principales conservadas
+    const BASE_HUB_LUAU = [
+      '-- ===== {{HUB_NAME}} =====',
+      'Players = game:GetService("Players")',
+      'RunService = game:GetService("RunService")',
+      'UserInputService = game:GetService("UserInputService")',
+      'ReplicatedStorage = game:GetService("ReplicatedStorage")',
+      'TweenService = game:GetService("TweenService")',
+      'MarketplaceService = game:GetService("MarketplaceService")',
+      'HttpService = game:GetService("HttpService")',
+      'workspace = game:GetService("Workspace")',
+      'TeleportService = game:GetService("TeleportService")',
+      'SoundService = game:GetService("SoundService")',
+      '',
+      'player = Players.LocalPlayer',
+      'while not player do task.wait() player = Players.LocalPlayer end',
+      'camera = workspace.CurrentCamera',
+      'mouse = player:GetMouse()',
+      '',
+      'fovVisiblePreference = false',
+      'fovRadius = 120',
+      'autoShootEnabled = false',
+      'autoShootAgresivoEnabled = false',
+      'autoShootTargetPart = "Cabeza"',
+      'silentAimManualEnabled = false',
+      'silentAimFovEnabled = false',
+      'silentAimTargetPart = "Cabeza"',
+      'teamCheckEnabled = true',
+      'espEnabled = false',
+      'espColor = Color3.fromRGB(255, 255, 255)',
+      'espSettings = { Glow = true }',
+      'KillAllEnabled = false',
+      'hitboxEnabled = false',
+      'hitboxInvisible = false',
+      'hitboxSize = 4.5',
+      'hitboxNombre = "Cuerpo"',
+      'hitboxColor = Color3.fromRGB(255, 0, 0)',
+      'hitboxBigEnabled = false',
+      'hitboxBigInvisible = false',
+      'hitboxBigSize = 9',
+      'hitboxBigColor = Color3.fromRGB(0, 255, 255)',
+      'speedEnabled = false',
+      'speedValue = 26',
+      'speedVariacion = true',
+      'speedVarActual = 0',
+      'speedVarTimer = 0',
+      'underEnabled = false',
+      'underDepth = 45',
+      'underSpeed = 40',
+      'underFloorY = nil',
+      'underConn = nil',
+      'underInputUp = false',
+      'underInputDown = false',
+      'UIElements = {}',
+      'NotificationsEnabled = false',
+      'Keybinds = { ToggleUI = "RightControl", ToggleKillAll = "K", ToggleFly = "F" }',
+      '',
+      'function notify(title, text)',
+      '    warn("[" .. tostring(title) .. "] " .. tostring(text))',
+      '    pcall(function()',
+      '        game:GetService("StarterGui"):SetCore("SendNotification", {',
+      '            Title = tostring(title),',
+      '            Text = tostring(text),',
+      '            Duration = 8',
+      '        })',
+      '    end)',
+      'end',
+      '',
+      '_load = loadstring or load',
+      '_version = "1.6.68"',
+      'uiFileName = "{{HUB_SAFE_ID}}_UI_" .. _version .. ".lua"',
+      'timeFileName = "{{HUB_SAFE_ID}}_UI_" .. _version .. ".time"',
+      '',
+      'if not _load then',
+      '    notify("{{HUB_NAME}}", "Tu ejecutor no tiene loadstring/load.")',
+      '    return',
+      'end',
+      '',
+      'UI_MIRRORS = {',
+      '    "https://cdn.jsdelivr.net/gh/Footagesus/WindUI@main/main.lua",',
+      '    "https://raw.githubusercontent.com/Footagesus/WindUI/main/main.lua",',
+      '    "https://github.com/Footagesus/WindUI/releases/latest/download/main.lua",',
+      '    "https://cdn.statically.io/gh/Footagesus/WindUI/main/main.lua",',
+      '    "https://github.com/Footagesus/WindUI/raw/main/main.lua",',
+      '}',
+      '',
+      'function httpGetTexto(url)',
+      '    local ok, res = pcall(function() return game:HttpGet(url) end)',
+      '    if ok and type(res) == "string" and #res > 2000 then return res end',
+      '    local ok2, res2 = pcall(function() return game:HttpGet(url, true) end)',
+      '    if ok2 and type(res2) == "string" and #res2 > 2000 then return res2 end',
+      '    local okReq, reqRes = pcall(function()',
+      '        if syn and syn.request then return syn.request({ Url = url, Method = "GET" }).Body',
+      '        elseif http_request then return http_request({ Url = url, Method = "GET" }).Body',
+      '        elseif request then return request({ Url = url, Method = "GET" }).Body end',
+      '    end)',
+      '    if okReq and type(reqRes) == "string" and #reqRes > 2000 then return reqRes end',
+      '    return nil',
+      'end',
+      '',
+      'function construirDesdeCodigo(code)',
+      '    if type(code) ~= "string" or #code < 2000 then return nil, "respuesta vacía" end',
+      '    if not string.find(code, "CreateWindow", 1, true) then return nil, "no parece ser WindUI" end',
+      '    local fn, err = _load(code)',
+      '    if not fn then return nil, "loadstring falló: " .. tostring(err) end',
+      '    local okRun, res = pcall(fn)',
+      '    if not okRun then return nil, "error al ejecutar: " .. tostring(res) end',
+      '    if type(res) ~= "table" then return nil, "la librería no devolvió tabla" end',
+      '    return res',
+      'end',
+      '',
+      'cargado = false',
+      'erroresCarga = {}',
+      'if type(getgenv().WindUI) == "table" then WindUI = getgenv().WindUI; cargado = true end',
+      '',
+      'if not cargado and isfile and readfile and isfile(uiFileName) then',
+      '    local okRead, code = pcall(readfile, uiFileName)',
+      '    if okRead and code then',
+      '        local lib, err = construirDesdeCodigo(code)',
+      '        if lib then WindUI = lib; cargado = true',
+      '        else pcall(function() if delfile then delfile(uiFileName) end end); table.insert(erroresCarga, "cache roto -> " .. tostring(err)) end',
+      '    end',
+      'end',
+      '',
+      'if not cargado then',
+      '    for _, url in ipairs(UI_MIRRORS) do',
+      '        if cargado then break end',
+      '        local code = httpGetTexto(url)',
+      '        if code then',
+      '            local lib, err = construirDesdeCodigo(code)',
+      '            if lib then',
+      '                WindUI = lib; cargado = true',
+      '                if writefile then pcall(writefile, uiFileName, code); pcall(writefile, timeFileName, tostring(os.time())) end',
+      '            else table.insert(erroresCarga, url .. " -> " .. tostring(err)) end',
+      '        else table.insert(erroresCarga, url .. " -> sin respuesta") end',
+      '        task.wait(0.15)',
+      '    end',
+      'end',
+      '',
+      'if not cargado or type(WindUI) ~= "table" then',
+      '    notify("{{HUB_NAME}}", "No se pudo cargar la interfaz. Revisa conexión o ejecutor.")',
+      '    return',
+      'end',
+      '',
+      'okWindow, Window = pcall(function()',
+      '    return WindUI:CreateWindow({',
+      '        Title = "{{HUB_NAME}}",',
+      '        Author = "{{HUB_NAME}}",',
+      '        Folder = "{{HUB_SAFE_ID}}_WindUI",',
+      '        Acrylic = false,',
+      '        Transparent = false,',
+      '        NewElements = true,',
+      '        HideSearchBar = false,',
+      '        Background = "rbxthumb://type=Asset&id=7607741428&w=420&h=420",',
+      '        BackgroundImageTransparency = 0.35,',
+      '        OpenButton = {',
+      '            Title = "{{HUB_NAME}}",',
+      '            Icon = "rbxthumb://type=Asset&id=118232139384203&w=420&h=420",',
+      '            IconSize = 9,',
+      '            CornerRadius = UDim.new(1),',
+      '            StrokeThickness = 2,',
+      '            Enabled = true,',
+      '            Draggable = true,',
+      '            Scale = 0.82,',
+      '            Color = ColorSequence.new(Color3.fromHex("#110070"), Color3.fromHex("#300364"))',
+      '        },',
+      '        Topbar = { Height = 44, ButtonsType = "Default" }',
+      '    })',
+      'end)',
+      '',
+      'if not okWindow or not Window then',
+      '    notify("{{HUB_NAME}}", "Error creando la ventana: " .. tostring(Window))',
+      '    return',
+      'end',
+      '',
+      'rainbowEnabled = true',
+      'rainbowHue = 0',
+      'rainbowLabels = {}',
+      'rainbowGradients = {}',
+      'rainbowLastScan = 0',
+      '',
+      'function rainbowHasTitleInside(obj)',
+      '    for _, sub in ipairs(obj:GetDescendants()) do',
+      '        if (sub:IsA("TextLabel") or sub:IsA("TextButton")) and sub.Text == "{{HUB_NAME}}" then',
+      '            return true',
+      '        end',
+      '    end',
+      '    return false',
+      'end',
+      '',
+      'function rainbowScan()',
+      '    for label in pairs(rainbowLabels) do if not label.Parent then rainbowLabels[label] = nil end end',
+      '    for grad in pairs(rainbowGradients) do if not grad.Parent then rainbowGradients[grad] = nil end end',
+      '    local roots = {}',
+      '    local pg = player:FindFirstChild("PlayerGui")',
+      '    if pg then table.insert(roots, pg) end',
+      '    local okcg, cg = pcall(function() return game:GetService("CoreGui") end)',
+      '    if okcg and cg then table.insert(roots, cg) end',
+      '    for _, root in ipairs(roots) do',
+      '        for _, d in ipairs(root:GetDescendants()) do',
+      '            if (d:IsA("TextLabel") or d:IsA("TextButton") or d:IsA("TextBox")) and d.Text == "{{HUB_NAME}}" then',
+      '                rainbowLabels[d] = true',
+      '            elseif d:IsA("UIGradient") then',
+      '                local parent = d.Parent',
+      '                if parent and rainbowHasTitleInside(parent) then rainbowGradients[d] = true end',
+      '            end',
+      '        end',
+      '    end',
+      'end',
+      '',
+      'rainbowScan()',
+      '',
+      'RunService.RenderStepped:Connect(function(dt)',
+      '    if not rainbowEnabled then return end',
+      '    rainbowHue = (rainbowHue + dt * 0.35) % 1',
+      '    local now = os.clock()',
+      '    if now - rainbowLastScan > 2 then rainbowLastScan = now; rainbowScan() end',
+      '    local c1 = Color3.fromHSV(rainbowHue, 1, 1)',
+      '    local c2 = Color3.fromHSV((rainbowHue + 0.12) % 1, 1, 1)',
+      '    for label in pairs(rainbowLabels) do if label.Parent then label.TextColor3 = c1 end end',
+      '    for grad in pairs(rainbowGradients) do if grad.Parent then grad.Color = ColorSequence.new(c1, c2) end end',
+      'end)',
+      '',
+      'MainSection = Window:Section({ Title = "Funciones Principales", Icon = "solar:star-bold", Opened = true })',
+      'TrollSection = Window:Section({ Title = "Configs & Extra", Icon = "solar:widget-bold", Opened = true })',
+      'OwnersSection = Window:Section({ Title = "Owners", Icon = "solar:crown-bold" })',
+      '',
+      'Tabs = {',
+      '    Inicio = MainSection:Tab({ Title = "Inicio", Icon = "solar:home-bold" }),',
+      '    Aim = MainSection:Tab({ Title = "Aimbot", Icon = "solar:target-bold" }),',
+      '    Vis = MainSection:Tab({ Title = "Visuales", Icon = "solar:eye-bold" }),',
+      '    Farm = MainSection:Tab({ Title = "AutoFarm", Icon = "solar:dollar-bold" }),',
+      '    Fly = MainSection:Tab({ Title = "Fly", Icon = "solar:rocket-bold" }),',
+      '    Speed = MainSection:Tab({ Title = "Speed", Icon = "solar:walking-bold" }),',
+      '    Under = MainSection:Tab({ Title = "Under Map", Icon = "solar:layers-minimalistic-bold" }),',
+      '    Estructuras = MainSection:Tab({ Title = "Estructuras", Icon = "solar:buildings-bold" }),',
+      '    KillAll = MainSection:Tab({ Title = "Kill All", Icon = "solar:danger-triangle-bold" }),',
+      '    RachaFarm = MainSection:Tab({ Title = "Racha Farm", Icon = "solar:flame-bold" }),',
+      '    Animaciones = MainSection:Tab({ Title = "Animaciones", Icon = "solar:smile-circle-bold" }),',
+      '    Sonidos = TrollSection:Tab({ Title = "Sonidos", Icon = "solar:speaker-bold" }),',
+      '    Guardado = TrollSection:Tab({ Title = "Guardado", Icon = "solar:diskette-bold" }),',
+      '    Music = TrollSection:Tab({ Title = "Música", Icon = "solar:music-note-2-bold" }),',
+      '    Fondos = TrollSection:Tab({ Title = "Fondos", Icon = "solar:gallery-bold" }),',
+      '    Emotes = TrollSection:Tab({ Title = "Emotes", Icon = "solar:emoji-funny-circle-bold" }),',
+      '    Items = TrollSection:Tab({ Title = "Items", Icon = "solar:crown-star-bold" }),',
+      '    Com = TrollSection:Tab({ Title = "Comunidad", Icon = "solar:chat-line-bold" }),',
+      '    Owners = OwnersSection:Tab({ Title = "Owners", Icon = "solar:crown-bold" }),',
+      '    Avisos = OwnersSection:Tab({ Title = "Avisos", Icon = "solar:shield-warning-bold" }),',
+      '    Update = OwnersSection:Tab({ Title = "Update", Icon = "solar:cloud-download-bold" })',
+      '}',
+      '',
+      'Tabs.Inicio:Section({ Title = "Personalización", Icon = "solar:palette-bold" })',
+      'UIElements.TogRainbow = Tabs.Inicio:Toggle({',
+      '    Title = "Título Arcoíris",',
+      '    Desc = "El nombre {{HUB_NAME}} cambia de color constantemente.",',
+      '    Value = true,',
+      '    Callback = function(v) rainbowEnabled = v end',
+      '})',
+      '',
+      'Tabs.Inicio:Section({ Title = "Perfil del Jugador", Icon = "solar:user-bold" })',
+      'execName = "Desconocido"',
+      'pcall(function() execName = identifyexecutor and identifyexecutor() or "Desconocido" end)',
+      'Tabs.Inicio:Paragraph({',
+      '    Title = "Usuario: " .. player.DisplayName,',
+      '    Desc = "Usuario: @" .. player.Name .. "\\nID: " .. player.UserId .. "\\nEdad de la cuenta: " .. player.AccountAge .. " días",',
+      '    Image = "rbxthumb://type=AvatarHeadShot&id=" .. player.UserId .. "&w=420&h=420",',
+      '    ImageSize = 48',
+      '})',
+      'Tabs.Inicio:Paragraph({ Title = "Sistema", Desc = "Ejecutor actual: " .. execName })',
+      '',
+      'Tabs.Aim:Section({ Title = "Aimbot y Silent Aim", Icon = "solar:target-bold" })',
+      'UIElements.TogAutoShoot = Tabs.Aim:Toggle({',
+      '    Title = "Auto Shoot (Normal - Cabeza/Torso)",',
+      '    Desc = "Dispara automáticamente al torso o cabeza sin fallar.",',
+      '    Callback = function(Value) autoShootEnabled = Value end',
+      '})',
+      'UIElements.TogSilentAimManual = Tabs.Aim:Toggle({',
+      '    Title = "Silent Aim",',
+      '    Desc = "Redirige las balas al enemigo.",',
+      '    Callback = function(Value) silentAimManualEnabled = Value end',
+      '})',
+      'UIElements.TogShowFOV = Tabs.Aim:Toggle({',
+      '    Title = "Mostrar Círculo FOV",',
+      '    Desc = "Dibuja un círculo en pantalla.",',
+      '    Callback = function(Value) fovVisiblePreference = Value end',
+      '})',
+      '',
+      'Tabs.Vis:Section({ Title = "Configuración de ESP", Icon = "solar:eye-bold" })',
+      'UIElements.TogEsp = Tabs.Vis:Toggle({ Title = "ESP Jugadores", Callback = function(s) espEnabled = s end })',
+      'UIElements.TogEspGl = Tabs.Vis:Toggle({ Title = "Mostrar Resplandor", Value = true, Callback = function(s) espSettings.Glow = s end })',
+      '',
+      'Tabs.Fly:Section({ Title = "Vuelo", Icon = "solar:rocket-bold" })',
+      'UIElements.TogFly = Tabs.Fly:Toggle({ Title = "Activar Fly", Value = false, Callback = function(v) flyEnabled = v end })',
+      'Tabs.Fly:Slider({ Title = "Velocidad de vuelo", Step = 1, Value = { Min = 10, Max = 300, Default = 55 }, Callback = function(v) flySpeed = v end })',
+      '',
+      'Tabs.Speed:Section({ Title = "Speed", Icon = "solar:walking-bold" })',
+      'UIElements.TogSpeed = Tabs.Speed:Toggle({ Title = "Activar Speed", Value = false, Callback = function(v) speedEnabled = v end })',
+      'UIElements.SliSpeed = Tabs.Speed:Slider({ Title = "Velocidad", Step = 1, Value = { Min = 16, Max = 60, Default = 26 }, Callback = function(v) speedValue = v end })',
+      '',
+      'Tabs.Under:Section({ Title = "Under Map", Icon = "solar:layers-minimalistic-bold" })',
+      'UIElements.TogUnder = Tabs.Under:Toggle({ Title = "Activar Under Map", Value = false, Callback = function(v) underEnabled = v end })',
+      '',
+      'Tabs.KillAll:Section({ Title = "Kill All & Hitbox", Icon = "solar:danger-triangle-bold" })',
+      'UIElements.TogKillAll = Tabs.KillAll:Toggle({ Title = "Kill All", Value = false, Callback = function(Value) KillAllEnabled = Value end })',
+      'UIElements.TogHitbox = Tabs.KillAll:Toggle({ Title = "Activar Hitbox", Value = false, Callback = function(Value) hitboxEnabled = Value end })',
+      '',
+      'Tabs.Owners:Section({ Title = "CREADOR OFICIAL", Icon = "solar:crown-bold" })',
+      'Tabs.Owners:Paragraph({',
+      '    Title = "<b>{{HUB_NAME}}</b>",',
+      '    Desc = "<font color=\'#FFD700\'><b>[FOUNDER]</b></font> <b>{{HUB_NAME}}</b>\\nFundador y creador del proyecto {{HUB_NAME}}",',
+      '    Image = "rbxthumb://type=Asset&id=14653905878&w=420&h=420",',
+      '    ImageSize = 72',
+      '})',
+      '{{EXTRA_OPTIONS}}',
+      'notify("{{HUB_NAME}}", "Cargado correctamente.")',
+    ].join('\n');
 
-      const el = {
-        sidebar: document.getElementById("sidebar"),
-        backdrop: document.getElementById("backdrop"),
-        btnToggleSidebar: document.getElementById("btn-toggle-sidebar"),
-        btnNewChat: document.getElementById("btn-new-chat"),
-        chatList: document.getElementById("chat-list"),
-        currentChatLabel: document.getElementById("current-chat-label"),
-        modeTodo: document.getElementById("mode-todo"),
-        modeCrear: document.getElementById("mode-crear"),
-        messages: document.getElementById("messages"),
-        promptInput: document.getElementById("prompt-input"),
-        btnVoice: document.getElementById("btn-voice"),
-        btnSend: document.getElementById("btn-send"),
-        voiceStatus: document.getElementById("voice-status")
-      };
+    // Elementos de interfaz
+    const chatSidebar = document.getElementById('chat-sidebar');
+    const sidebarBackdrop = document.getElementById('sidebar-backdrop');
+    const chatListEl = document.getElementById('chat-list');
+    const homeHero = document.getElementById('home-hero');
+    const chatStream = document.getElementById('chat-stream');
+    const modeTodoBtn = document.getElementById('mode-todo');
+    const modeCrearBtn = document.getElementById('mode-crear');
+    const promptTextarea = document.getElementById('prompt-textarea');
+    const voiceBtn = document.getElementById('voice-btn');
+    const sendBtn = document.getElementById('send-btn');
+    const statusToast = document.getElementById('status-toast');
 
-      function uid() {
-        return "chat_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7);
-      }
+    let conversations = [];
+    let activeChatId = null;
+    let activeMode = 'Todo';
+    let isBusy = false;
+    let toastTimer = null;
+    const activeCanvases = new Map();
 
-      function saveState() {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify({
-            chats: state.chats,
-            activeChatId: state.activeChatId
+    // Voz
+    let speechRecognizer = null;
+    let voiceDesiredActive = false;
+    let voiceRestartTimer = null;
+    let voiceCommittedPrefix = '';
+    let voiceFinalSegments = '';
+    let voiceInterimSegment = '';
+
+    function delay(ms) {
+      return new Promise((resolve) => setTimeout(resolve, ms));
+    }
+
+    function notify(msg) {
+      if (!statusToast) return;
+      statusToast.textContent = msg;
+      statusToast.classList.remove('opacity-0', 'pointer-events-none');
+      statusToast.classList.add('opacity-100');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        statusToast.classList.remove('opacity-100');
+        statusToast.classList.add('opacity-0', 'pointer-events-none');
+      }, 2600);
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function scrollStreamToBottom() {
+      requestAnimationFrame(() => {
+        if (chatStream) {
+          chatStream.scrollTop = chatStream.scrollHeight;
+        }
+      });
+    }
+
+    function syncSendButtonState() {
+      if (!sendBtn || !promptTextarea) return;
+      sendBtn.disabled = promptTextarea.value.trim().length === 0 || isBusy;
+    }
+
+    function autoExpandTextarea() {
+      if (!promptTextarea) return;
+      promptTextarea.style.height = 'auto';
+      const height = Math.min(promptTextarea.scrollHeight, 160);
+      promptTextarea.style.height = `${Math.max(height, 38)}px`;
+      syncSendButtonState();
+    }
+
+    function readStoredChats() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) return [];
+        return parsed
+          .filter((item) => item && typeof item.id === 'string' && Array.isArray(item.messages))
+          .map((item) => ({
+            id: item.id,
+            title: typeof item.title === 'string' && item.title.trim() ? item.title.trim() : 'Nuevo chat',
+            updatedAt: typeof item.updatedAt === 'number' ? item.updatedAt : Date.now(),
+            hubSession: item.hubSession && typeof item.hubSession === 'object' ? item.hubSession : {
+              unlocked: false,
+              awaitingName: false,
+              hubName: '',
+              customOptions: [],
+              removedNotes: [],
+            },
+            messages: item.messages,
           }));
-        } catch (err) {
-          // ignore storage quota errors
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function writeStoredChats() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(conversations));
+      } catch (_) {}
+    }
+
+    function getCurrentChat() {
+      return conversations.find((c) => c.id === activeChatId) || null;
+    }
+
+    function makeNewChatItem() {
+      return {
+        id: `alex-chat-${Date.now()}-${Math.floor(Math.random() * 100000)}`,
+        title: 'Nuevo chat',
+        updatedAt: Date.now(),
+        hubSession: {
+          unlocked: false,
+          awaitingName: false,
+          hubName: '',
+          customOptions: [],
+          removedNotes: [],
+        },
+        messages: [],
+      };
+    }
+
+    function toggleSidebar(forceOpen) {
+      if (!chatSidebar || !sidebarBackdrop) return;
+      const openNow = !chatSidebar.classList.contains('-translate-x-full');
+      const nextOpen = typeof forceOpen === 'boolean' ? forceOpen : !openNow;
+      if (nextOpen) {
+        chatSidebar.classList.remove('-translate-x-full');
+        if (window.innerWidth < 1024) {
+          sidebarBackdrop.classList.remove('hidden');
         }
+      } else {
+        chatSidebar.classList.add('-translate-x-full');
+        sidebarBackdrop.classList.add('hidden');
+      }
+    }
+
+    function renderChatHistoryList() {
+      if (!chatListEl) return;
+      chatListEl.innerHTML = '';
+      const ordered = [...conversations].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+
+      for (const chat of ordered) {
+        const active = chat.id === activeChatId;
+        const item = document.createElement('div');
+        item.className = `flex items-center justify-between gap-1.5 px-2.5 py-2 rounded-xl border transition cursor-pointer ${
+          active
+            ? 'bg-graphiteHover border-cobaltSoft/45 text-inkPrimary'
+            : 'bg-transparent border-transparent hover:bg-graphiteRaised text-inkSecondary'
+        }`;
+
+        const selectBtn = document.createElement('button');
+        selectBtn.type = 'button';
+        selectBtn.className = 'flex-1 text-left text-xs sm:text-sm font-medium truncate py-0.5 cursor-pointer';
+        selectBtn.textContent = chat.title;
+        selectBtn.onclick = () => openChat(chat.id);
+
+        const renameBtn = document.createElement('button');
+        renameBtn.type = 'button';
+        renameBtn.setAttribute('aria-label', `Renombrar ${chat.title}`);
+        renameBtn.className = 'h-6 w-6 rounded-lg hover:bg-graphite text-inkMuted hover:text-cobaltSoft flex items-center justify-center transition cursor-pointer shrink-0';
+        renameBtn.innerHTML = `
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 20h9"></path>
+            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+          </svg>
+        `;
+        renameBtn.onclick = (e) => {
+          e.stopPropagation();
+          beginRenameChat(item, selectBtn, chat.id);
+        };
+
+        const deleteBtn = document.createElement('button');
+        deleteBtn.type = 'button';
+        deleteBtn.setAttribute('aria-label', `Eliminar ${chat.title}`);
+        deleteBtn.className = 'h-6 w-6 rounded-lg hover:bg-graphite text-inkMuted hover:text-rose-400 flex items-center justify-center transition cursor-pointer shrink-0';
+        deleteBtn.innerHTML = `
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="3 6 5 6 21 6"></polyline>
+            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+            <path d="M10 11v6"></path>
+            <path d="M14 11v6"></path>
+          </svg>
+        `;
+        deleteBtn.onclick = (e) => {
+          e.stopPropagation();
+          removeChat(chat.id);
+        };
+
+        item.appendChild(selectBtn);
+        item.appendChild(renameBtn);
+        item.appendChild(deleteBtn);
+        chatListEl.appendChild(item);
+      }
+    }
+
+    function beginRenameChat(rowEl, titleBtnEl, chatId) {
+      const target = conversations.find((c) => c.id === chatId);
+      if (!target) return;
+
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.value = target.title;
+      input.className = 'flex-1 min-w-0 bg-obsidian border border-cobaltSoft rounded-lg px-2 py-1 text-xs sm:text-sm text-inkPrimary outline-none';
+
+      let saved = false;
+      const finish = () => {
+        if (saved) return;
+        saved = true;
+        const clean = input.value.trim();
+        if (clean) {
+          target.title = clean.slice(0, 64);
+          target.updatedAt = Date.now();
+          writeStoredChats();
+        }
+        renderChatHistoryList();
+      };
+
+      input.onkeydown = (ev) => {
+        if (ev.key === 'Enter') {
+          ev.preventDefault();
+          finish();
+        } else if (ev.key === 'Escape') {
+          ev.preventDefault();
+          saved = true;
+          renderChatHistoryList();
+        }
+      };
+      input.onblur = finish;
+
+      rowEl.replaceChild(input, titleBtnEl);
+      input.focus();
+      input.select();
+    }
+
+    function openChat(chatId) {
+      if (isBusy) return;
+      const found = conversations.find((c) => c.id === chatId);
+      if (!found) return;
+      activeChatId = found.id;
+      renderChatHistoryList();
+      renderActiveMessages();
+      if (window.innerWidth < 1024) {
+        toggleSidebar(false);
+      }
+    }
+
+    function startNewChat() {
+      if (isBusy) return;
+      const current = getCurrentChat();
+      if (current && current.messages.length === 0) {
+        activeChatId = current.id;
+        renderChatHistoryList();
+        renderActiveMessages();
+        if (window.innerWidth < 1024) {
+          toggleSidebar(false);
+        }
+        return;
       }
 
-      function loadState() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            if (Array.isArray(parsed.chats) && parsed.chats.length > 0) {
-              state.chats = parsed.chats;
-              state.activeChatId = parsed.activeChatId || parsed.chats[0].id;
-              if (!state.chats.some((c) => c.id === state.activeChatId)) {
-                state.activeChatId = state.chats[0].id;
+      const created = makeNewChatItem();
+      conversations.unshift(created);
+      activeChatId = created.id;
+      writeStoredChats();
+      renderChatHistoryList();
+      renderActiveMessages();
+      if (window.innerWidth < 1024) {
+        toggleSidebar(false);
+      }
+    }
+
+    function removeChat(chatId) {
+      if (isBusy) return;
+      conversations = conversations.filter((c) => c.id !== chatId);
+      if (conversations.length === 0) {
+        const fresh = makeNewChatItem();
+        conversations = [fresh];
+        activeChatId = fresh.id;
+      } else if (activeChatId === chatId) {
+        activeChatId = conversations[0].id;
+      }
+      writeStoredChats();
+      renderChatHistoryList();
+      renderActiveMessages();
+      notify('Chat eliminado');
+    }
+
+    function setMode(mode) {
+      if (mode !== 'Todo' && mode !== 'Crear') return;
+      activeMode = mode;
+
+      if (mode === 'Todo') {
+        modeTodoBtn.className = 'h-9 sm:h-10 px-3.5 rounded-xl text-xs sm:text-sm font-semibold border transition cursor-pointer bg-cobaltSoft/15 border-cobaltSoft/55 text-cobaltSoft';
+        modeCrearBtn.className = 'h-9 sm:h-10 px-3.5 rounded-xl text-xs sm:text-sm font-semibold border transition cursor-pointer bg-graphiteRaised border-graphiteBorder text-inkMuted hover:text-inkPrimary';
+      } else {
+        modeCrearBtn.className = 'h-9 sm:h-10 px-3.5 rounded-xl text-xs sm:text-sm font-semibold border transition cursor-pointer bg-emeraldSoft/15 border-emeraldSoft/55 text-emeraldSoft';
+        modeTodoBtn.className = 'h-9 sm:h-10 px-3.5 rounded-xl text-xs sm:text-sm font-semibold border transition cursor-pointer bg-graphiteRaised border-graphiteBorder text-inkMuted hover:text-inkPrimary';
+      }
+    }
+
+    function copyCodeBlock(btnEl) {
+      try {
+        const box = btnEl.closest('[data-code-box]');
+        const codeNode = box ? box.querySelector('pre code') : null;
+        if (!codeNode) return;
+        const text = codeNode.textContent || '';
+
+        const onCopied = () => {
+          const prev = btnEl.textContent;
+          btnEl.textContent = 'Copiado';
+          notify('Código copiado');
+          setTimeout(() => {
+            btnEl.textContent = prev || 'Copiar';
+          }, 1600);
+        };
+
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(text).then(onCopied).catch(() => fallbackCopyText(text, onCopied));
+        } else {
+          fallbackCopyText(text, onCopied);
+        }
+      } catch (_) {}
+    }
+
+    function fallbackCopyText(text, done) {
+      try {
+        const helper = document.createElement('textarea');
+        helper.value = text;
+        helper.setAttribute('readonly', '');
+        helper.style.position = 'fixed';
+        helper.style.opacity = '0';
+        document.body.appendChild(helper);
+        helper.select();
+        document.execCommand('copy');
+        document.body.removeChild(helper);
+        if (typeof done === 'function') done();
+      } catch (_) {}
+    }
+
+    function formatInlineText(line) {
+      const escaped = escapeHtml(line);
+      return escaped
+        .replace(/\*\*([^*]+)\*\*/g, '<strong class="font-semibold text-inkPrimary">$1</strong>')
+        .replace(/`([^`]+)`/g, '<code class="inline-code">$1</code>');
+    }
+
+    function renderMarkdownBlocks(rawContent) {
+      const content = String(rawContent ?? '');
+      const fenceRegex = /```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g;
+      const chunks = [];
+      let cursor = 0;
+      let match;
+
+      while ((match = fenceRegex.exec(content)) !== null) {
+        if (match.index > cursor) {
+          chunks.push({ kind: 'text', value: content.slice(cursor, match.index) });
+        }
+        chunks.push({
+          kind: 'code',
+          lang: (match[1] || 'luau').trim(),
+          value: match[2].replace(/\n$/, ''),
+        });
+        cursor = match.index + match[0].length;
+      }
+
+      if (cursor < content.length) {
+        chunks.push({ kind: 'text', value: content.slice(cursor) });
+      }
+
+      return chunks
+        .map((chunk) => {
+          if (chunk.kind === 'code') {
+            return `
+              <div data-code-box class="my-3 rounded-xl border border-graphiteBorder bg-[#080b10] overflow-hidden">
+                <div class="px-3.5 py-2 bg-graphiteRaised border-b border-graphiteBorder flex items-center justify-between gap-2">
+                  <span class="font-mono text-xs font-medium text-emeraldSoft">${escapeHtml(chunk.lang)}</span>
+                  <button
+                    type="button"
+                    onclick="copyCodeBlock(this)"
+                    class="h-7 px-2.5 rounded-lg bg-graphite hover:bg-graphiteHover border border-graphiteBorder text-xs font-medium text-inkPrimary transition cursor-pointer"
+                  >
+                    Copiar
+                  </button>
+                </div>
+                <pre><code>${escapeHtml(chunk.value)}</code></pre>
+              </div>
+            `;
+          }
+
+          const lines = chunk.value.split('\n');
+          const html = [];
+          let listOpen = false;
+
+          for (const rawLine of lines) {
+            const trimmed = rawLine.trim();
+            if (!trimmed) {
+              if (listOpen) {
+                html.push('</ul>');
+                listOpen = false;
               }
-              return;
+              continue;
+            }
+
+            if (trimmed.startsWith('### ')) {
+              if (listOpen) {
+                html.push('</ul>');
+                listOpen = false;
+              }
+              html.push(`<h3>${formatInlineText(trimmed.slice(4))}</h3>`);
+            } else if (/^[-*]\s+/.test(trimmed)) {
+              if (!listOpen) {
+                html.push('<ul>');
+                listOpen = true;
+              }
+              html.push(`<li>${formatInlineText(trimmed.replace(/^[-*]\s+/, ''))}</li>`);
+            } else {
+              if (listOpen) {
+                html.push('</ul>');
+                listOpen = false;
+              }
+              html.push(`<p>${formatInlineText(trimmed)}</p>`);
             }
           }
-        } catch (err) {
-          // fallback to fresh chat
-        }
-        createNewChat(false);
-      }
 
-      function getActiveChat() {
-        return state.chats.find((c) => c.id === state.activeChatId) || null;
-      }
-
-      function createNewChat(shouldRender = true) {
-        const chat = {
-          id: uid(),
-          title: "Nueva conversación",
-          createdAt: Date.now(),
-          scriptConfig: {
-            hubName: "Alex Duelos Hub",
-            keyCode: SECRET_KEY,
-            enabledOptions: {
-              autoAim: true,
-              hitboxExpand: true,
-              speedBoost: true,
-              autoParry: false,
-              antiRagdoll: true
-            }
-          },
-          messages: []
-        };
-        state.chats.unshift(chat);
-        state.activeChatId = chat.id;
-        saveState();
-        if (shouldRender) {
-          renderSidebar();
-          renderMessages();
-        }
-      }
-
-      function selectChat(id) {
-        if (state.isGenerating) return;
-        state.activeChatId = id;
-        saveState();
-        renderSidebar();
-        renderMessages();
-        closeSidebarMobile();
-      }
-
-      function renameChat(id) {
-        const chat = state.chats.find((c) => c.id === id);
-        if (!chat) return;
-        const nextTitle = window.prompt("Nuevo nombre del chat:", chat.title);
-        if (nextTitle !== null) {
-          const clean = nextTitle.trim();
-          if (clean) {
-            chat.title = clean;
-            saveState();
-            renderSidebar();
-            if (chat.id === state.activeChatId) {
-              el.currentChatLabel.textContent = chat.title;
-            }
+          if (listOpen) {
+            html.push('</ul>');
           }
-        }
+          return html.join('');
+        })
+        .join('');
+    }
+
+    function paintSceneCanvas(canvasEl, promptText, variantNum) {
+      if (!canvasEl) return;
+      const ctx = canvasEl.getContext('2d');
+      if (!ctx) return;
+
+      const w = canvasEl.width;
+      const h = canvasEl.height;
+      const v = Number(variantNum) || 0;
+
+      let seed = 8191 + v * 1009;
+      const source = String(promptText || 'ilustracion');
+      for (let i = 0; i < source.length; i++) {
+        seed = (seed * 31 + source.charCodeAt(i)) % 2147483647;
+      }
+      const nextRand = () => {
+        seed = (seed * 1664525 + 1013904223) % 4294967296;
+        return seed / 4294967296;
+      };
+
+      const palettes = [
+        { top: '#0b0e14', mid: '#142038', bot: '#1d2d4d', orb: '#60a5fa', ring: '#34d399', hillFar: '#101829', hillNear: '#0a0f1a' },
+        { top: '#0b0e14', mid: '#11252a', bot: '#17343b', orb: '#34d399', ring: '#60a5fa', hillFar: '#0e1b20', hillNear: '#081014' },
+        { top: '#0b0e14', mid: '#17233b', bot: '#233252', orb: '#93c5fd', ring: '#34d399', hillFar: '#12192b', hillNear: '#0b0f1a' },
+      ];
+      const pal = palettes[v % palettes.length];
+
+      const sky = ctx.createLinearGradient(0, 0, 0, h);
+      sky.addColorStop(0, pal.top);
+      sky.addColorStop(0.55, pal.mid);
+      sky.addColorStop(1, pal.bot);
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, w, h);
+
+      const cx = w * (0.34 + nextRand() * 0.32);
+      const cy = h * (0.27 + nextRand() * 0.14);
+      const r = Math.min(w, h) * 0.11;
+
+      const glow = ctx.createRadialGradient(cx, cy, r * 0.2, cx, cy, r * 3.3);
+      glow.addColorStop(0, `${pal.orb}50`);
+      glow.addColorStop(1, 'rgba(11, 14, 20, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r * 3.3, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = `${pal.ring}70`;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, r * 1.95, r * 0.62, -0.2 + (v % 3) * 0.14, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = pal.orb;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fill();
+
+      for (let i = 0; i < 60; i++) {
+        const sx = nextRand() * w;
+        const sy = nextRand() * (h * 0.62);
+        const sr = 0.8 + nextRand() * 1.7;
+        ctx.fillStyle = `rgba(238, 242, 247, ${(0.2 + nextRand() * 0.5).toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+        ctx.fill();
       }
 
-      function deleteChat(id) {
-        if (state.isGenerating) return;
-        const idx = state.chats.findIndex((c) => c.id === id);
-        if (idx === -1) return;
-        state.chats.splice(idx, 1);
-        if (state.chats.length === 0) {
-          createNewChat(false);
-        } else if (state.activeChatId === id) {
-          state.activeChatId = state.chats[0].id;
+      ctx.fillStyle = pal.hillFar;
+      ctx.beginPath();
+      ctx.moveTo(0, h);
+      for (let i = 0; i <= 14; i++) {
+        const x = (w / 14) * i;
+        const y = h * 0.64 - Math.sin(i * 0.72 + v) * (h * 0.065) - nextRand() * (h * 0.025);
+        ctx.lineTo(x, y);
+      }
+      ctx.lineTo(w, h);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = pal.hillNear;
+      ctx.beginPath();
+      ctx.moveTo(0, h);
+      for (let i = 0; i <= 12; i++) {
+        const x = (w / 12) * i;
+        const y = h * 0.76 - Math.cos(i * 0.64 + v) * (h * 0.045) - nextRand() * (h * 0.02);
+        ctx.lineTo(x, y);
+      }
+      ctx.lineTo(w, h);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = 'rgba(11, 14, 20, 0.88)';
+      ctx.fillRect(0, h - 40, w, 40);
+      ctx.fillStyle = '#eef2f7';
+      ctx.font = '600 13px Inter, system-ui, sans-serif';
+      ctx.fillText(`Alex · ${source.trim().slice(0, 76)}`, 18, h - 15);
+    }
+
+    function downloadCanvasAsPng(canvasId) {
+      try {
+        const el = document.getElementById(canvasId);
+        if (!el) return;
+        const link = document.createElement('a');
+        link.download = `alex-ilustracion-${Date.now()}.png`;
+        link.href = el.toDataURL('image/png');
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        notify('PNG descargado');
+      } catch (_) {
+        notify('No se pudo exportar el PNG');
+      }
+    }
+
+    function refineCanvasArtwork(messageId) {
+      const chat = getCurrentChat();
+      if (!chat) return;
+      const msg = chat.messages.find((m) => m.id === messageId && m.kind === 'image');
+      if (!msg) return;
+
+      const inputEl = document.getElementById(`canvas-refine-${messageId}`);
+      const extra = inputEl ? inputEl.value.trim() : '';
+
+      msg.variant = (Number(msg.variant) || 0) + 1;
+      if (extra) {
+        msg.imagePrompt = `${msg.imagePrompt}, ${extra}`;
+        if (inputEl) inputEl.value = '';
+      }
+      msg.content = `Ilustración refinada en HTML5 Canvas: ${msg.imagePrompt}.`;
+      chat.updatedAt = Date.now();
+      writeStoredChats();
+
+      const meta = activeCanvases.get(messageId);
+      if (meta) {
+        meta.prompt = msg.imagePrompt;
+        meta.variant = msg.variant;
+        paintSceneCanvas(document.getElementById(meta.canvasId), msg.imagePrompt, msg.variant);
+        const capEl = document.getElementById(meta.captionId);
+        if (capEl) capEl.textContent = msg.content;
+      }
+      notify('Ilustración refinada');
+    }
+
+    function renderImageMessageHtml(msg) {
+      const canvasId = `alex-canvas-${msg.id}`;
+      const captionId = `alex-caption-${msg.id}`;
+      activeCanvases.set(msg.id, {
+        canvasId,
+        captionId,
+        prompt: msg.imagePrompt,
+        variant: msg.variant || 0,
+      });
+
+      return `
+        <div class="flex flex-col gap-3">
+          <p id="${captionId}" class="text-sm sm:text-base text-inkPrimary">${escapeHtml(msg.content)}</p>
+          <div class="rounded-xl border border-graphiteBorder bg-obsidian p-2.5 overflow-hidden">
+            <canvas id="${canvasId}" width="880" height="480" class="w-full h-auto rounded-lg block"></canvas>
+          </div>
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+            <input
+              id="canvas-refine-${msg.id}"
+              type="text"
+              aria-label="Ajustar estilo o detalle de la ilustración"
+              class="flex-1 h-9 px-3 rounded-xl bg-graphiteRaised border border-graphiteBorder focus:border-cobaltSoft text-xs sm:text-sm text-inkPrimary outline-none"
+            />
+            <div class="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onclick="refineCanvasArtwork('${msg.id}')"
+                class="h-9 px-3.5 rounded-xl bg-cobaltSoft/15 hover:bg-cobaltSoft/25 border border-cobaltSoft/50 text-cobaltSoft text-xs sm:text-sm font-semibold transition cursor-pointer"
+              >
+                Refinar
+              </button>
+              <button
+                type="button"
+                onclick="downloadCanvasAsPng('${canvasId}')"
+                class="h-9 px-3.5 rounded-xl bg-emeraldSoft hover:bg-emerald-300 text-slate-950 text-xs sm:text-sm font-semibold transition cursor-pointer"
+              >
+                Descargar PNG
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function hydrateCanvases() {
+      activeCanvases.forEach((meta) => {
+        const el = document.getElementById(meta.canvasId);
+        if (el) {
+          paintSceneCanvas(el, meta.prompt, meta.variant);
         }
-        saveState();
-        renderSidebar();
-        renderMessages();
+      });
+    }
+
+    function createUserMessageElement(text) {
+      const el = document.createElement('div');
+      el.className = 'alex-msg-enter w-full flex justify-end';
+      el.innerHTML = `
+        <div class="max-w-[88%] sm:max-w-[76%] bg-graphiteHover border border-graphiteBorder rounded-2xl rounded-tr-sm px-4 py-3 text-sm sm:text-base text-inkPrimary leading-relaxed whitespace-pre-wrap">${escapeHtml(text)}</div>
+      `;
+      return el;
+    }
+
+    function createAssistantMessageElement(innerHtml) {
+      const el = document.createElement('div');
+      el.className = 'alex-msg-enter w-full flex flex-col gap-1.5';
+      el.innerHTML = `
+        <div class="flex items-center gap-2 px-1 text-xs font-semibold text-cobaltSoft">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <rect x="3" y="3" width="26" height="26" rx="8" fill="#111622" stroke="#60a5fa" stroke-width="1.7" />
+            <path d="M10.5 21.5L16 9.5L21.5 21.5" stroke="#eef2f7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="16" cy="9.5" r="2.1" fill="#34d399" />
+          </svg>
+          <span>Alex</span>
+        </div>
+        <div class="w-full bg-graphite border border-graphiteBorder rounded-2xl rounded-tl-sm px-4 py-3.5 sm:px-5 sm:py-4 text-sm sm:text-base">
+          <div class="alex-prose">${innerHtml}</div>
+        </div>
+      `;
+      return el;
+    }
+
+    function createThinkingElement() {
+      const el = document.createElement('div');
+      el.className = 'alex-msg-enter w-full flex flex-col gap-1.5';
+      el.innerHTML = `
+        <div class="flex items-center gap-2 px-1 text-xs font-semibold text-cobaltSoft">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <rect x="3" y="3" width="26" height="26" rx="8" fill="#111622" stroke="#60a5fa" stroke-width="1.7" />
+            <path d="M10.5 21.5L16 9.5L21.5 21.5" stroke="#eef2f7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="16" cy="9.5" r="2.1" fill="#34d399" />
+          </svg>
+          <span>Alex</span>
+        </div>
+        <div class="w-full bg-graphite border border-graphiteBorder rounded-2xl rounded-tl-sm px-4 py-3.5 flex items-center gap-2">
+          <span class="alex-think-dot"></span>
+          <span class="alex-think-dot"></span>
+          <span class="alex-think-dot"></span>
+        </div>
+      `;
+      return el;
+    }
+
+    function renderActiveMessages() {
+      const chat = getCurrentChat();
+      activeCanvases.clear();
+
+      if (!chat || chat.messages.length === 0) {
+        homeHero.classList.remove('hidden');
+        chatStream.classList.add('hidden');
+        chatStream.innerHTML = '';
+        return;
       }
 
-      function openSidebarMobile() {
-        el.sidebar.classList.add("open");
-        el.backdrop.classList.add("show");
-      }
-
-      function closeSidebarMobile() {
-        el.sidebar.classList.remove("open");
-        el.backdrop.classList.remove("show");
-      }
-
-      function setMode(mode) {
-        state.mode = mode;
-        el.modeTodo.classList.toggle("active", mode === "Todo");
-        el.modeCrear.classList.toggle("active", mode === "Crear");
-      }
-
-      function autoResizeTextarea() {
-        const ta = el.promptInput;
-        ta.style.height = "auto";
-        ta.style.height = Math.min(ta.scrollHeight, 190) + "px";
-      }
-
-      function renderSidebar() {
-        el.chatList.innerHTML = "";
-        const active = getActiveChat();
-        el.currentChatLabel.textContent = active ? active.title : "Nueva conversación";
-
-        state.chats.forEach((chat) => {
-          const item = document.createElement("div");
-          item.className = "chat-item" + (chat.id === state.activeChatId ? " active" : "");
-          item.addEventListener("click", () => selectChat(chat.id));
-
-          const titleEl = document.createElement("span");
-          titleEl.className = "chat-title";
-          titleEl.textContent = chat.title;
-
-          const actionsEl = document.createElement("div");
-          actionsEl.className = "chat-actions";
-          actionsEl.addEventListener("click", (e) => e.stopPropagation());
-
-          const renameBtn = document.createElement("button");
-          renameBtn.type = "button";
-          renameBtn.className = "icon-btn-mini";
-          renameBtn.title = "Renombrar";
-          renameBtn.textContent = "Editar";
-          renameBtn.addEventListener("click", () => renameChat(chat.id));
-
-          const delBtn = document.createElement("button");
-          delBtn.type = "button";
-          delBtn.className = "icon-btn-mini delete";
-          delBtn.title = "Eliminar";
-          delBtn.textContent = "Borrar";
-          delBtn.addEventListener("click", () => deleteChat(chat.id));
-
-          actionsEl.appendChild(renameBtn);
-          actionsEl.appendChild(delBtn);
-
-          item.appendChild(titleEl);
-          item.appendChild(actionsEl);
-          el.chatList.appendChild(item);
-        });
-      }
-
-      function buildDuelLuauScript(config) {
-        const hubName = (config && config.hubName) || "Alex Duelos Hub";
-        const keyCode = (config && config.keyCode) || SECRET_KEY;
-        const opts = (config && config.enabledOptions) || {
-          autoAim: true,
-          hitboxExpand: true,
-          speedBoost: true,
-          autoParry: false,
-          antiRagdoll: true
-        };
-
-        return [
-          "-- [[ Alex Duelos Menu - Luau / Delta Compatible ]]",
-          "-- Clave de acceso / modificacion oculta por chat: " + keyCode,
-          "",
-          "local Players = game:GetService("Players")",
-          "local RunService = game:GetService("RunService")",
-          "local UserInputService = game:GetService("UserInputService")",
-          "local TextChatService = game:GetService("TextChatService")",
-          "",
-          "local LocalPlayer = Players.LocalPlayer",
-          "local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")",
-          "local Camera = workspace.CurrentCamera",
-          "",
-          "local CONFIG = {",
-          "    Title = " + JSON.stringify(hubName) + ",",
-          "    SecretKey = " + JSON.stringify(keyCode) + ",",
-          "    MenuOpen = true,",
-          "    ActiveTab = "Combate",",
-          "    Features = {",
-          "        AutoAim = " + (opts.autoAim ? "true" : "false") + ",",
-          "        HitboxExpand = " + (opts.hitboxExpand ? "true" : "false") + ",",
-          "        SpeedBoost = " + (opts.speedBoost ? "true" : "false") + ",",
-          "        AutoParry = " + (opts.autoParry ? "true" : "false") + ",",
-          "        AntiRagdoll = " + (opts.antiRagdoll ? "true" : "false") + ",",
-          "    },",
-          "    WalkSpeedValue = 28,",
-          "    HitboxSize = Vector3.new(6, 6, 6),",
-          "    UnlockedAdminEdit = false",
-          "}",
-          "",
-          "-- Nucleo intacto de duelos (nunca se altera con la clave oculta)",
-          "local function getNearestDuelOpponent()",
-          "    local character = LocalPlayer.Character",
-          "    local root = character and character:FindFirstChild("HumanoidRootPart")",
-          "    if not root then return nil end",
-          "    local closestPart = nil",
-          "    local shortestDist = math.huge",
-          "    for _, plr in ipairs(Players:GetPlayers()) do",
-          "        if plr ~= LocalPlayer and plr.Character then",
-          "            local hum = plr.Character:FindFirstChildOfClass("Humanoid")",
-          "            local hrp = plr.Character:FindFirstChild("HumanoidRootPart")",
-          "            if hum and hum.Health > 0 and hrp then",
-          "                local dist = (hrp.Position - root.Position).Magnitude",
-          "                if dist < shortestDist then",
-          "                    shortestDist = dist",
-          "                    closestPart = hrp",
-          "                end",
-          "            end",
-          "        end",
-          "    end",
-          "    return closestPart",
-          "end",
-          "",
-          "local function applyCombatAndMovement()",
-          "    local character = LocalPlayer.Character",
-          "    local humanoid = character and character:FindFirstChildOfClass("Humanoid")",
-          "    if humanoid then",
-          "        if CONFIG.Features.SpeedBoost then",
-          "            humanoid.WalkSpeed = CONFIG.WalkSpeedValue",
-          "        end",
-          "        if CONFIG.Features.AntiRagdoll then",
-          "            humanoid:SetStateEnabled(Enum.HumanoidStateType.Ragdoll, false)",
-          "            humanoid:SetStateEnabled(Enum.HumanoidStateType.FallingDown, false)",
-          "        end",
-          "    end",
-          "    if CONFIG.Features.AutoAim and Camera then",
-          "        local targetRoot = getNearestDuelOpponent()",
-          "        if targetRoot then",
-          "            local camPos = Camera.CFrame.Position",
-          "            local desired = CFrame.lookAt(camPos, targetRoot.Position)",
-          "            Camera.CFrame = Camera.CFrame:Lerp(desired, 0.22)",
-          "        end",
-          "    end",
-          "    if CONFIG.Features.HitboxExpand then",
-          "        for _, plr in ipairs(Players:GetPlayers()) do",
-          "            if plr ~= LocalPlayer and plr.Character then",
-          "                local hrp = plr.Character:FindFirstChild("HumanoidRootPart")",
-          "                if hrp then",
-          "                    hrp.Size = CONFIG.HitboxSize",
-          "                    hrp.Transparency = 0.75",
-          "                    hrp.CanCollide = false",
-          "                end",
-          "            end",
-          "        end",
-          "    end",
-          "end",
-          "",
-          "RunService.RenderStepped:Connect(function()",
-          "    pcall(applyCombatAndMovement)",
-          "end)",
-          "",
-          "-- Construccion de interfaz GUI con boton abrir/cerrar y pestanas",
-          "local existing = PlayerGui:FindFirstChild("AlexDuelMenuGui")",
-          "if existing then existing:Destroy() end",
-          "",
-          "local screenGui = Instance.new("ScreenGui")",
-          "screenGui.Name = "AlexDuelMenuGui"",
-          "screenGui.ResetOnSpawn = false",
-          "screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling",
-          "screenGui.Parent = PlayerGui",
-          "",
-          "local toggleBtn = Instance.new("TextButton")",
-          "toggleBtn.Name = "ToggleMenuButton"",
-          "toggleBtn.Size = UDim2.new(0, 118, 0, 36)",
-          "toggleBtn.Position = UDim2.new(0, 16, 0.5, -140)",
-          "toggleBtn.BackgroundColor3 = Color3.fromRGB(24, 31, 44)",
-          "toggleBtn.TextColor3 = Color3.fromRGB(238, 242, 247)",
-          "toggleBtn.Font = Enum.Font.GothamBold",
-          "toggleBtn.TextSize = 13",
-          "toggleBtn.Text = "Abrir / Cerrar"",
-          "toggleBtn.Parent = screenGui",
-          "Instance.new("UICorner", toggleBtn).CornerRadius = UDim.new(0, 8)",
-          "",
-          "local mainFrame = Instance.new("Frame")",
-          "mainFrame.Name = "MainWindow"",
-          "mainFrame.Size = UDim2.new(0, 340, 0, 270)",
-          "mainFrame.Position = UDim2.new(0.5, -170, 0.5, -135)",
-          "mainFrame.BackgroundColor3 = Color3.fromRGB(16, 21, 30)",
-          "mainFrame.BorderSizePixel = 0",
-          "mainFrame.Active = true",
-          "mainFrame.Draggable = true",
-          "mainFrame.Visible = CONFIG.MenuOpen",
-          "mainFrame.Parent = screenGui",
-          "Instance.new("UICorner", mainFrame).CornerRadius = UDim.new(0, 12)",
-          "",
-          "local titleLabel = Instance.new("TextLabel")",
-          "titleLabel.Size = UDim2.new(1, -24, 0, 34)",
-          "titleLabel.Position = UDim2.new(0, 12, 0, 8)",
-          "titleLabel.BackgroundTransparency = 1",
-          "titleLabel.TextXAlignment = Enum.TextXAlignment.Left",
-          "titleLabel.TextColor3 = Color3.fromRGB(238, 242, 247)",
-          "titleLabel.Font = Enum.Font.GothamBold",
-          "titleLabel.TextSize = 15",
-          "titleLabel.Text = CONFIG.Title",
-          "titleLabel.Parent = mainFrame",
-          "",
-          "local tabBar = Instance.new("Frame")",
-          "tabBar.Size = UDim2.new(1, -24, 0, 30)",
-          "tabBar.Position = UDim2.new(0, 12, 0, 44)",
-          "tabBar.BackgroundTransparency = 1",
-          "tabBar.Parent = mainFrame",
-          "",
-          "local contentFrame = Instance.new("ScrollingFrame")",
-          "contentFrame.Size = UDim2.new(1, -24, 1, -86)",
-          "contentFrame.Position = UDim2.new(0, 12, 0, 80)",
-          "contentFrame.BackgroundTransparency = 1",
-          "contentFrame.ScrollBarThickness = 4",
-          "contentFrame.Parent = mainFrame",
-          "",
-          "local layout = Instance.new("UIListLayout")",
-          "layout.Padding = UDim.new(0, 8)",
-          "layout.Parent = contentFrame",
-          "",
-          "local function setMenuVisible(stateBool)",
-          "    CONFIG.MenuOpen = stateBool",
-          "    mainFrame.Visible = CONFIG.MenuOpen",
-          "end",
-          "",
-          "toggleBtn.MouseButton1Click:Connect(function()",
-          "    setMenuVisible(not CONFIG.MenuOpen)",
-          "end)",
-          "",
-          "UserInputService.InputBegan:Connect(function(input, processed)",
-          "    if not processed and input.KeyCode == Enum.KeyCode.RightShift then",
-          "        setMenuVisible(not CONFIG.MenuOpen)",
-          "    end",
-          "end)",
-          "",
-          "local optionButtons = {}",
-          "local function createToggleRow(labelText, featureKey)",
-          "    local btn = Instance.new("TextButton")",
-          "    btn.Size = UDim2.new(1, -8, 0, 36)",
-          "    btn.BackgroundColor3 = Color3.fromRGB(25, 33, 47)",
-          "    btn.TextColor3 = Color3.fromRGB(238, 242, 247)",
-          "    btn.Font = Enum.Font.GothamMedium",
-          "    btn.TextSize = 13",
-          "    btn.Parent = contentFrame",
-          "    Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 8)",
-          "",
-          "    local function refreshText()",
-          "        local active = CONFIG.Features[featureKey]",
-          "        btn.Text = labelText .. " : " .. (active and "ON" or "OFF")",
-          "        btn.BackgroundColor3 = active and Color3.fromRGB(38, 56, 86) or Color3.fromRGB(25, 33, 47)",
-          "    end",
-          "",
-          "    refreshText()",
-          "    btn.MouseButton1Click:Connect(function()",
-          "        CONFIG.Features[featureKey] = not CONFIG.Features[featureKey]",
-          "        refreshText()",
-          "    end)",
-          "    optionButtons[featureKey] = { Button = btn, Label = labelText, Refresh = refreshText }",
-          "end",
-          "",
-          "local function renderTab(tabName)",
-          "    CONFIG.ActiveTab = tabName",
-          "    for _, child in ipairs(contentFrame:GetChildren()) do",
-          "        if child:IsA("TextButton") or child:IsA("TextLabel") then",
-          "            child:Destroy()",
-          "        end",
-          "    end",
-          "    table.clear(optionButtons)",
-          "",
-          "    if tabName == "Combate" then",
-          "        createToggleRow("Enfoque Duelo", "AutoAim")",
-          "        createToggleRow("Hitbox Duelo", "HitboxExpand")",
-          "        createToggleRow("Auto Parry", "AutoParry")",
-          "    elseif tabName == "Movimiento" then",
-          "        createToggleRow("Velocidad Duelo", "SpeedBoost")",
-          "        createToggleRow("Anti Caida", "AntiRagdoll")",
-          "    elseif tabName == "Ajustes" then",
-          "        local info = Instance.new("TextLabel")",
-          "        info.Size = UDim2.new(1, -8, 0, 56)",
-          "        info.BackgroundColor3 = Color3.fromRGB(22, 28, 40)",
-          "        info.TextColor3 = Color3.fromRGB(165, 180, 252)",
-          "        info.Font = Enum.Font.Gotham",
-          "        info.TextSize = 12",
-          "        info.TextWrapped = true",
-          "        info.Text = "Menu activo. Usa el boton o RightShift para abrir y cerrar."",
-          "        info.Parent = contentFrame",
-          "        Instance.new("UICorner", info).CornerRadius = UDim.new(0, 8)",
-          "    end",
-          "end",
-          "",
-          "local function makeTabButton(name, index)",
-          "    local b = Instance.new("TextButton")",
-          "    b.Size = UDim2.new(0.32, 0, 1, 0)",
-          "    b.Position = UDim2.new((index - 1) * 0.34, 0, 0, 0)",
-          "    b.BackgroundColor3 = Color3.fromRGB(28, 36, 52)",
-          "    b.TextColor3 = Color3.fromRGB(238, 242, 247)",
-          "    b.Font = Enum.Font.GothamSemibold",
-          "    b.TextSize = 12",
-          "    b.Text = name",
-          "    b.Parent = tabBar",
-          "    Instance.new("UICorner", b).CornerRadius = UDim.new(0, 7)",
-          "    b.MouseButton1Click:Connect(function()",
-          "        renderTab(name)",
-          "    end)",
-          "end",
-          "",
-          "makeTabButton("Combate", 1)",
-          "makeTabButton("Movimiento", 2)",
-          "makeTabButton("Ajustes", 3)",
-          "renderTab("Combate")",
-          "",
-          "-- Clave oculta por chat: solo desbloquea edicion de titulo o quitar opciones visibles",
-          "-- Sin tocar jamas las funciones del nucleo de duelos",
-          "local function handleSecretChatCommand(msgText)",
-          "    if type(msgText) ~= "string" then return end",
-          "    if msgText == CONFIG.SecretKey then",
-          "        CONFIG.UnlockedAdminEdit = true",
-          "        titleLabel.Text = CONFIG.Title .. " [Edit]"",
-          "        return",
-          "    end",
-          "    if not CONFIG.UnlockedAdminEdit then return end",
-          "",
-          "    local newTitle = msgText:match("^/nombre%s+(.+)$")",
-          "    if newTitle and #newTitle > 0 then",
-          "        CONFIG.Title = newTitle",
-          "        titleLabel.Text = CONFIG.Title .. " [Edit]"",
-          "        return",
-          "    end",
-          "",
-          "    local removeOpt = msgText:match("^/quitar%s+([%w_]+)$")",
-          "    if removeOpt and optionButtons[removeOpt] then",
-          "        optionButtons[removeOpt].Button:Destroy()",
-          "        optionButtons[removeOpt] = nil",
-          "    end",
-          "end",
-          "",
-          "LocalPlayer.Chatted:Connect(function(msg)",
-          "    pcall(handleSecretChatCommand, msg)",
-          "end)",
-          "",
-          "if TextChatService.ChatVersion == Enum.ChatVersion.TextChatService then",
-          "    TextChatService.SendingMessage:Connect(function(chatMsg)",
-          "        if chatMsg and chatMsg.Text then",
-          "            pcall(handleSecretChatCommand, chatMsg.Text)",
-          "        end",
-          "    end)",
-          "end"
-        ].join("
-");
-      }
-
-      function applyHiddenKeyIfPresent(chat, promptText) {
-        const trimmed = promptText.trim();
-        let updated = false;
-
-        if (trimmed === SECRET_KEY) {
-          chat.scriptConfig.keyCode = SECRET_KEY;
-          updated = true;
-        }
-
-        const nameMatch = trimmed.match(/(?:nombre|titulo|título)\s*(?:a|:|=)?\s*["']?([^"'
-]+)["']?/i);
-        if (nameMatch && trimmed.toLowerCase().includes(SECRET_KEY.toLowerCase())) {
-          chat.scriptConfig.hubName = nameMatch[1].trim();
-          updated = true;
-        }
-
-        const removeMap = [
-          { words: ["auto parry", "parry"], key: "autoParry" },
-          { words: ["hitbox"], key: "hitboxExpand" },
-          { words: ["velocidad", "speed"], key: "speedBoost" },
-          { words: ["enfoque", "aim"], key: "autoAim" },
-          { words: ["anti caida", "anti caída", "ragdoll"], key: "antiRagdoll" }
-        ];
-
-        if (trimmed.toLowerCase().includes(SECRET_KEY.toLowerCase())) {
-          removeMap.forEach((entry) => {
-            if (entry.words.some((w) => trimmed.toLowerCase().includes("quitar " + w) || trimmed.toLowerCase().includes("eliminar " + w))) {
-              chat.scriptConfig.enabledOptions[entry.key] = false;
-              updated = true;
-            }
-          });
-        }
-
-        return updated;
-      }
-
-      function classifyIntent(promptText, mode) {
-        const q = promptText.toLowerCase().trim();
-        const isGreeting = /^(hola|buenas|hey|que tal|qué tal|hi|hello) /i.test(q);
-        const wantsCanvas = mode === "Crear" && / (imagen|dibujo|arte|canvas|ilustracion|ilustración|fondo|escena) /i.test(q);
-        const wantsScript =
-          mode === "Crear" ||
-          / (script|codigo|código|luau|lua|delta|menu|menú|duelo|duelos|key|clave|boton|botón|pestaña|pestanas|pestañas) /i.test(q);
-
-        if (isGreeting && !wantsScript && !wantsCanvas) {
-          return "greeting";
-        }
-        if (wantsCanvas) {
-          return "canvas";
-        }
-        if (wantsScript) {
-          return "script";
-        }
-        return "info";
-      }
-
-      function buildResponsePayload(chat, promptText) {
-        const intent = classifyIntent(promptText, state.mode);
-        applyHiddenKeyIfPresent(chat, promptText);
-
-        if (intent === "greeting") {
-          return {
-            text: "Hola, aquí estoy. Dime qué necesitas crear o qué quieres revisar y vamos directo a ello."
-          };
-        }
-
-        if (intent === "canvas") {
-          return {
-            text: "Aquí tienes una composición visual generada en canvas con capas de luz y profundidad.",
-            canvasSeed: promptText
-          };
-        }
-
-        if (intent === "script") {
-          const code = buildDuelLuauScript(chat.scriptConfig);
-          return {
-            text: "Aquí tienes el script completo en Luau listo para pegar y ejecutar en Delta, con botón para abrir y cerrar, pestañas de opciones y el manejo de la clave oculta Alexander150 sin tocar las funciones base del duelo.",
-            code: {
-              lang: "luau",
-              title: "duelos_alex_menu.luau",
-              content: code
-            }
-          };
-        }
-
-        return {
-          text:
-            "Sobre lo que preguntas (" +
-            promptText.trim() +
-            "): conviene dividirlo en partes claras para que sea fácil de aplicar.
-
-" +
-            "• Base estable: mantén la estructura simple y separada por responsabilidades.
-" +
-            "• Control de flujo: evita acciones automáticas no deseadas y deja controles claros.
-" +
-            "• Pruebas reales: valida cada parte por separado antes de unir todo."
-        };
-      }
-
-      function drawCanvasArtwork(canvas, seedText) {
-        const ctx = canvas.getContext("2d");
-        const width = 760;
-        const height = 340;
-        canvas.width = width;
-        canvas.height = height;
-
-        let hash = 2166136261;
-        for (let i = 0; i < seedText.length; i++) {
-          hash ^= seedText.charCodeAt(i);
-          hash = Math.imul(hash, 16777619);
-        }
-        const rand = () => {
-          hash ^= hash << 13;
-          hash ^= hash >>> 17;
-          hash ^= hash << 5;
-          return ((hash >>> 0) % 10000) / 10000;
-        };
-
-        const sky = ctx.createLinearGradient(0, 0, width, height);
-        sky.addColorStop(0, "#0d131f");
-        sky.addColorStop(0.55, "#161f33");
-        sky.addColorStop(1, "#0b1518");
-        ctx.fillStyle = sky;
-        ctx.fillRect(0, 0, width, height);
-
-        const glow1 = ctx.createRadialGradient(width * 0.25, height * 0.3, 10, width * 0.25, height * 0.3, 210);
-        glow1.addColorStop(0, "rgba(99, 102, 241, 0.36)");
-        glow1.addColorStop(1, "rgba(99, 102, 241, 0)");
-        ctx.fillStyle = glow1;
-        ctx.fillRect(0, 0, width, height);
-
-        const glow2 = ctx.createRadialGradient(width * 0.78, height * 0.68, 10, width * 0.78, height * 0.68, 220);
-        glow2.addColorStop(0, "rgba(16, 185, 129, 0.28)");
-        glow2.addColorStop(1, "rgba(16, 185, 129, 0)");
-        ctx.fillStyle = glow2;
-        ctx.fillRect(0, 0, width, height);
-
-        ctx.strokeStyle = "rgba(165, 180, 252, 0.14)";
-        ctx.lineWidth = 1;
-        for (let i = 0; i < 14; i++) {
-          const x1 = rand() * width;
-          const y1 = rand() * height;
-          const x2 = rand() * width;
-          const y2 = rand() * height;
-          ctx.beginPath();
-          ctx.moveTo(x1, y1);
-          ctx.quadraticCurveTo(width * 0.5, height * 0.5, x2, y2);
-          ctx.stroke();
-        }
-
-        for (let i = 0; i < 36; i++) {
-          const cx = rand() * width;
-          const cy = rand() * height;
-          const r = 1.5 + rand() * 3.5;
-          ctx.fillStyle = i % 3 === 0 ? "rgba(110, 231, 183, 0.65)" : "rgba(199, 210, 254, 0.55)";
-          ctx.beginPath();
-          ctx.arc(cx, cy, r, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
-
-      function createAssistantBodyElement(payload, isStreaming, streamedLength) {
-        const wrap = document.createElement("div");
-        wrap.className = "bubble-wrap";
-
-        if (payload.thinking) {
-          const row = document.createElement("div");
-          row.className = "thinking-row";
-          const dot = document.createElement("span");
-          dot.className = "pulse-dot";
-          const label = document.createElement("span");
-          label.textContent = "Pensando...";
-          row.appendChild(dot);
-          row.appendChild(label);
-          wrap.appendChild(row);
-          return wrap;
-        }
-
-        const fullText = payload.text || "";
-        const visibleText = isStreaming ? fullText.slice(0, streamedLength) : fullText;
-
-        const prose = document.createElement("div");
-        prose.className = "prose";
-        prose.textContent = visibleText;
-        wrap.appendChild(prose);
-
-        const showExtras = !isStreaming || streamedLength >= fullText.length;
-
-        if (showExtras && payload.code) {
-          const card = document.createElement("div");
-          card.className = "code-card";
-
-          const header = document.createElement("div");
-          header.className = "code-header";
-
-          const langSpan = document.createElement("span");
-          langSpan.className = "code-lang";
-          langSpan.textContent = (payload.code.lang || "code").toUpperCase() + " · " + (payload.code.title || "script");
-
-          const copyBtn = document.createElement("button");
-          copyBtn.type = "button";
-          copyBtn.className = "btn-copy";
-          copyBtn.textContent = "Copiar";
-          copyBtn.addEventListener("click", async () => {
-            try {
-              await navigator.clipboard.writeText(payload.code.content);
-              copyBtn.textContent = "Copiado";
-              setTimeout(() => {
-                copyBtn.textContent = "Copiar";
-              }, 1500);
-            } catch (err) {
-              const helper = document.createElement("textarea");
-              helper.value = payload.code.content;
-              document.body.appendChild(helper);
-              helper.select();
-              document.execCommand("copy");
-              document.body.removeChild(helper);
-              copyBtn.textContent = "Copiado";
-              setTimeout(() => {
-                copyBtn.textContent = "Copiar";
-              }, 1500);
-            }
-          });
-
-          header.appendChild(langSpan);
-          header.appendChild(copyBtn);
-
-          const pre = document.createElement("pre");
-          pre.className = "code-pre";
-          pre.textContent = payload.code.content;
-
-          card.appendChild(header);
-          card.appendChild(pre);
-          wrap.appendChild(card);
-        }
-
-        if (showExtras && payload.canvasSeed) {
-          const card = document.createElement("div");
-          card.className = "canvas-card";
-
-          const canvas = document.createElement("canvas");
-          let currentSeed = payload.canvasSeed;
-          let variation = 1;
-          drawCanvasArtwork(canvas, currentSeed);
-
-          const actions = document.createElement("div");
-          actions.className = "canvas-actions";
-
-          const refineBtn = document.createElement("button");
-          refineBtn.type = "button";
-          refineBtn.className = "btn-secondary";
-          refineBtn.textContent = "Refinar";
-          refineBtn.addEventListener("click", () => {
-            variation += 1;
-            currentSeed = payload.canvasSeed + "#" + variation;
-            drawCanvasArtwork(canvas, currentSeed);
-          });
-
-          const downloadBtn = document.createElement("button");
-          downloadBtn.type = "button";
-          downloadBtn.className = "btn-secondary";
-          downloadBtn.textContent = "Descargar PNG";
-          downloadBtn.addEventListener("click", () => {
-            const link = document.createElement("a");
-            link.download = "alex-canvas-" + variation + ".png";
-            link.href = canvas.toDataURL("image/png");
-            link.click();
-          });
-
-          actions.appendChild(refineBtn);
-          actions.appendChild(downloadBtn);
-          card.appendChild(canvas);
-          card.appendChild(actions);
-          wrap.appendChild(card);
-        }
-
-        return wrap;
-      }
-
-      function renderMessages() {
-        const chat = getActiveChat();
-        el.messages.innerHTML = "";
-
-        if (!chat || chat.messages.length === 0) {
-          const empty = document.createElement("div");
-          empty.className = "empty-state";
-
-          const title = document.createElement("div");
-          title.className = "empty-title";
-          title.textContent = "Alex";
-
-          const sub = document.createElement("div");
-          sub.className = "empty-sub";
-          sub.textContent = "Escribe o usa Voz para empezar. Cambia entre Todo y Crear cuando quieras.";
-
-          empty.appendChild(title);
-          empty.appendChild(sub);
-          el.messages.appendChild(empty);
-          return;
-        }
-
-        const inner = document.createElement("div");
-        inner.className = "messages-inner";
-
-        chat.messages.forEach((msg) => {
-          const row = document.createElement("div");
-          row.className = "msg " + msg.role;
-
-          const meta = document.createElement("div");
-          meta.className = "msg-meta";
-          meta.textContent = msg.role === "user" ? "Tú" : "Alex";
-
-          row.appendChild(meta);
-
-          if (msg.role === "user") {
-            const bubble = document.createElement("div");
-            bubble.className = "bubble";
-            bubble.textContent = msg.text;
-            row.appendChild(bubble);
-          } else {
-            row.appendChild(createAssistantBodyElement(msg.payload, false, 0));
-          }
-
-          inner.appendChild(row);
-        });
-
-        el.messages.appendChild(inner);
-        el.messages.scrollTop = el.messages.scrollHeight;
-      }
-
-      function streamAssistantMessage(chat, payload) {
-        state.isGenerating = true;
-        el.btnSend.disabled = true;
-
-        const inner = el.messages.querySelector(".messages-inner");
-        const row = document.createElement("div");
-        row.className = "msg assistant";
-
-        const meta = document.createElement("div");
-        meta.className = "msg-meta";
-        meta.textContent = "Alex";
-        row.appendChild(meta);
-
-        let bodyEl = createAssistantBodyElement({ thinking: true }, false, 0);
-        row.appendChild(bodyEl);
-
-        if (inner) {
-          inner.appendChild(row);
+      homeHero.classList.add('hidden');
+      chatStream.classList.remove('hidden');
+      chatStream.innerHTML = '';
+
+      for (const msg of chat.messages) {
+        if (msg.role === 'user') {
+          chatStream.appendChild(createUserMessageElement(msg.content || ''));
+        } else if (msg.kind === 'image') {
+          chatStream.appendChild(createAssistantMessageElement(renderImageMessageHtml(msg)));
         } else {
-          const newInner = document.createElement("div");
-          newInner.className = "messages-inner";
-          newInner.appendChild(row);
-          el.messages.innerHTML = "";
-          el.messages.appendChild(newInner);
+          chatStream.appendChild(createAssistantMessageElement(renderMarkdownBlocks(msg.content || '')));
         }
-        el.messages.scrollTop = el.messages.scrollHeight;
-
-        setTimeout(() => {
-          const totalLen = (payload.text || "").length;
-          let currentLen = 0;
-
-          const step = () => {
-            currentLen = Math.min(totalLen, currentLen + 3);
-            const nextBody = createAssistantBodyElement(payload, true, currentLen);
-            row.replaceChild(nextBody, bodyEl);
-            bodyEl = nextBody;
-            el.messages.scrollTop = el.messages.scrollHeight;
-
-            if (currentLen < totalLen) {
-              setTimeout(step, 24);
-            } else {
-              const finalBody = createAssistantBodyElement(payload, false, totalLen);
-              row.replaceChild(finalBody, bodyEl);
-              bodyEl = finalBody;
-
-              chat.messages.push({
-                id: "msg_" + Date.now().toString(36),
-                role: "assistant",
-                payload
-              });
-              saveState();
-
-              state.isGenerating = false;
-              el.btnSend.disabled = false;
-              el.messages.scrollTop = el.messages.scrollHeight;
-            }
-          };
-
-          step();
-        }, 650);
       }
 
-      function sendPrompt() {
-        if (state.isGenerating) return;
-        const rawText = el.promptInput.value;
-        const text = rawText.trim();
-        if (!text) return;
+      hydrateCanvases();
+      scrollStreamToBottom();
+    }
 
-        if (state.voiceActive) {
-          stopVoiceDictation(true);
-        }
+    // Construcción y edición del script con el nombre elegido por el usuario
+    function sanitizeHubName(rawName) {
+      return String(rawName || '')
+        .replace(/[\r\n]+/g, ' ')
+        .replace(/"/g, '')
+        .trim()
+        .slice(0, 40);
+    }
 
-        const chat = getActiveChat();
-        if (!chat) return;
+    function sanitizeSafeId(hubName) {
+      const clean = String(hubName || 'CustomHub')
+        .replace(/[^a-zA-Z0-9_]/g, '_')
+        .replace(/_+/g, '_')
+        .replace(/^_|_$/g, '');
+      return clean || 'CustomHub';
+    }
 
-        if (chat.messages.length === 0) {
-          const cleanTitle = text.length > 34 ? text.slice(0, 34).trim() + "…" : text;
-          chat.title = cleanTitle;
-          renderSidebar();
-        }
+    function buildCustomizedHubScript(session) {
+      const hubName = sanitizeHubName(session.hubName || 'CUSTOM HUB');
+      const safeId = sanitizeSafeId(hubName);
+      const extraLines = [];
 
-        chat.messages.push({
-          id: "msg_" + Date.now().toString(36),
-          role: "user",
-          text
+      if (Array.isArray(session.customOptions)) {
+        session.customOptions.forEach((optText, idx) => {
+          const safeOptTitle = optText.replace(/"/g, '\\"').slice(0, 60);
+          extraLines.push(
+            `Tabs.Inicio:Toggle({ Title = "${safeOptTitle}", Desc = "Opción agregada #${idx + 1}", Value = false, Callback = function(v) end })`
+          );
         });
-        saveState();
-
-        el.promptInput.value = "";
-        autoResizeTextarea();
-        renderMessages();
-
-        const payload = buildResponsePayload(chat, text);
-        streamAssistantMessage(chat, payload);
       }
 
-      /* Continuous non-auto-sending speech dictation */
-      function initSpeechRecognition() {
-        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (!SpeechRec) return null;
+      return BASE_HUB_LUAU
+        .replaceAll('{{HUB_NAME}}', hubName)
+        .replaceAll('{{HUB_SAFE_ID}}', safeId)
+        .replace('{{EXTRA_OPTIONS}}', extraLines.length > 0 ? '\n' + extraLines.join('\n') + '\n' : '\n');
+    }
 
-        const rec = new SpeechRec();
-        rec.lang = "es-ES";
-        rec.continuous = true;
-        rec.interimResults = true;
+    function applyHubModificationRequest(session, userText) {
+      const text = String(userText || '').trim();
+      const lower = text.toLowerCase();
 
-        let finalChunk = "";
-
-        rec.onstart = () => {
-          state.voiceActive = true;
-          el.btnVoice.classList.add("listening");
-          el.btnVoice.setAttribute("aria-pressed", "true");
-          el.voiceStatus.textContent = "Escuchando… dicta con calma y pulsa Enviar cuando termines.";
-        };
-
-        rec.onresult = (event) => {
-          let interimChunk = "";
-          for (let i = event.resultIndex; i < event.results.length; i++) {
-            const transcript = event.results[i][0].transcript;
-            if (event.results[i].isFinal) {
-              finalChunk += transcript + " ";
-            } else {
-              interimChunk += transcript;
-            }
-          }
-
-          const combined = (state.baseTranscript + " " + finalChunk + " " + interimChunk)
-            .replace(/\s+/g, " ")
-            .trimStart();
-
-          el.promptInput.value = combined;
-          autoResizeTextarea();
-        };
-
-        rec.onerror = (event) => {
-          if (event.error === "not-allowed" || event.error === "service-not-allowed") {
-            state.manualVoiceStop = true;
-            state.voiceActive = false;
-            el.btnVoice.classList.remove("listening");
-            el.btnVoice.setAttribute("aria-pressed", "false");
-            el.voiceStatus.textContent = "Permiso de micrófono no disponible en este navegador.";
-          }
-        };
-
-        rec.onend = () => {
-          if (!state.manualVoiceStop && state.voiceActive) {
-            state.baseTranscript = el.promptInput.value;
-            finalChunk = "";
-            try {
-              rec.start();
-            } catch (err) {
-              state.voiceActive = false;
-              el.btnVoice.classList.remove("listening");
-              el.btnVoice.setAttribute("aria-pressed", "false");
-              el.voiceStatus.textContent = "";
-            }
-          } else {
-            state.voiceActive = false;
-            el.btnVoice.classList.remove("listening");
-            el.btnVoice.setAttribute("aria-pressed", "false");
-            el.voiceStatus.textContent = "";
-          }
-        };
-
-        return rec;
+      // Si piden cambiar el nombre de nuevo
+      const renameMatch = text.match(/(?:cambia(?:r)?\s+(?:el\s+)?nombre(?:\s+(?:a|por))?|ponle\s+(?:de\s+)?nombre)\s+(.+)/i);
+      if (renameMatch && renameMatch[1]) {
+        const nextName = sanitizeHubName(renameMatch[1]);
+        if (nextName) {
+          session.hubName = nextName;
+        }
+      } else if (/\b(agrega|agregar|añade|añadir|pon|poner)\b/i.test(lower)) {
+        const cleanedOpt = text
+          .replace(/^.*?\b(agrega|agregar|añade|añadir|pon|poner)\b\s*(una\s+opci[oó]n\s*(de|para)?\s*|opci[oó]n\s*(de|para)?\s*)?/i, '')
+          .trim();
+        if (cleanedOpt) {
+          session.customOptions = session.customOptions || [];
+          session.customOptions.push(cleanedOpt);
+        }
+      } else if (/\b(quita|quitar|elimina|eliminar|borra|borrar)\b/i.test(lower)) {
+        const cleanedRemove = text
+          .replace(/^.*?\b(quita|quitar|elimina|eliminar|borra|borrar)\b\s*(la\s+opci[oó]n\s*(de|para)?\s*|opci[oó]n\s*(de|para)?\s*)?/i, '')
+          .trim();
+        if (cleanedRemove) {
+          session.customOptions = (session.customOptions || []).filter(
+            (item) => !item.toLowerCase().includes(cleanedRemove.toLowerCase())
+          );
+          session.removedNotes = session.removedNotes || [];
+          session.removedNotes.push(cleanedRemove);
+        }
       }
 
-      function startVoiceDictation() {
-        if (!state.recognition) {
-          state.recognition = initSpeechRecognition();
+      const scriptCode = buildCustomizedHubScript(session);
+      return [
+        '### Script actualizado: **' + escapeHtml(session.hubName) + '**',
+        'Se aplicó tu cambio conservando intactas todas las funciones principales del hub:',
+        '```luau',
+        scriptCode,
+        '```',
+        'Si quieres agregar otra opción, quitar algo o cambiar el nombre otra vez, dime qué necesitas.',
+      ].join('\n');
+    }
+
+    function detectGreeting(text) {
+      const normalized = String(text || '')
+        .toLowerCase()
+        .replace(/[¡!¿?.,;:]+/g, ' ')
+        .trim();
+      return /^(hola+|buenas|buen dia|buenos dias|buenas tardes|buenas noches|que tal|como estas|hey|hi|saludos)(\s+alex)?$/i.test(normalized);
+    }
+
+    function getGreetingText(text) {
+      if (!detectGreeting(text)) return null;
+      const lower = String(text || '').toLowerCase();
+      if (lower.includes('buenas noches')) return '¡Buenas noches! ¿En qué te ayudo hoy?';
+      if (lower.includes('buenas tardes')) return '¡Buenas tardes! ¿Qué hacemos hoy?';
+      if (lower.includes('buen día') || lower.includes('buen dia') || lower.includes('buenos días') || lower.includes('buenos dias')) {
+        return '¡Buenos días! ¿En qué te puedo ayudar hoy?';
+      }
+      return '¡Hola! ¿En qué te puedo ayudar hoy?';
+    }
+
+    function detectImageIntent(text) {
+      const lower = String(text || '').toLowerCase();
+      return /\b(crea|creame|créame|genera|generame|genérame|dibuja|dibujame|dibújame|ilustra|ilustrame|ilústrame)\b.*\b(imagen|ilustracion|ilustración|dibujo|arte|paisaje|escena|fondo|retrato)\b/i.test(lower);
+    }
+
+    function detectCodeIntent(text) {
+      const lower = String(text || '').toLowerCase();
+      const explicitCode = /\b(script|luau|lua|menu|menú|gui|ventana|botones|abrir y cerrar|toggle|delta|executor|roblox|duelo|duelos|clave|codigo|código|programa|funcion|función|componente|html|javascript|python)\b/i.test(lower);
+      if (activeMode === 'Crear') {
+        if (detectImageIntent(text)) return false;
+        const pureDefinition = /^(que es|qué es|quien es|quién es|por que|por qué|como funciona|cómo funciona|explica|define|diferencia entre)\b/i.test(lower.trim());
+        return explicitCode || !pureDefinition;
+      }
+      return /\b(script|luau|lua|delta|executor|roblox|codigo|código)\b/i.test(lower);
+    }
+
+    function craftCodeResponse(promptText) {
+      const utilityCode = [
+        '/**',
+        ' * Función modular de ejemplo con validación segura.',
+        ' */',
+        'export function executeTask(input) {',
+        '  const clean = String(input ?? "").trim();',
+        '  if (!clean) {',
+        '    return { ok: false, reason: "Entrada vacía" };',
+        '  }',
+        '  return { ok: true, result: clean };',
+        '}',
+      ].join('\n');
+
+      return [
+        '### Código listo para copiar',
+        'Estructura base limpia para **' + escapeHtml(promptText.trim()) + '**:',
+        '```javascript',
+        utilityCode,
+        '```',
+        '### Puntos clave',
+        '- Valida los datos antes de procesar.',
+        '- Mantiene la lógica desacoplada y fácil de ampliar.',
+      ].join('\n');
+    }
+
+    function craftInformationalResponse(promptText) {
+      const topic = String(promptText || '').trim();
+      return [
+        '### Qué es y cómo funciona ' + topic,
+        'Para entender **' + topic + '** con claridad, conviene revisar primero su propósito principal, cómo opera en la práctica y qué factores influyen en su comportamiento.',
+        '### Aspectos principales',
+        '- **Concepto:** Idea central y función que cumple dentro de su contexto.',
+        '- **Funcionamiento:** Pasos o mecanismos esenciales que permiten que opere de forma estable.',
+        '- **Aplicación:** Situaciones habituales donde aporta mayor utilidad y qué precauciones conviene tomar.',
+        '### Resumen',
+        '**' + topic + '** se comprende mejor observando cómo se relacionan su objetivo base y sus condiciones reales de uso.',
+      ].join('\n');
+    }
+
+    async function streamTextIntoElement(targetEl, fullText, msPerToken = 24) {
+      const parts = String(fullText ?? '').split(/(\s+)/);
+      let current = '';
+      for (let i = 0; i < parts.length; i++) {
+        current += parts[i];
+        targetEl.innerHTML = renderMarkdownBlocks(current);
+        if (parts[i].trim().length > 0) {
+          scrollStreamToBottom();
+          await delay(msPerToken);
         }
-        if (!state.recognition) {
-          el.voiceStatus.textContent = "El dictado por voz no es compatible con este navegador.";
-          return;
-        }
-        state.manualVoiceStop = false;
-        state.baseTranscript = el.promptInput.value.trim();
+      }
+      targetEl.innerHTML = renderMarkdownBlocks(fullText);
+      scrollStreamToBottom();
+    }
+
+    function syncVoiceButtonUi(active) {
+      if (!voiceBtn) return;
+      if (active) {
+        voiceBtn.className = 'h-9 sm:h-10 px-2.5 sm:px-3 rounded-xl bg-cobaltSoft/20 border border-cobaltSoft text-cobaltSoft text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition shrink-0 cursor-pointer';
+      } else {
+        voiceBtn.className = 'h-9 sm:h-10 px-2.5 sm:px-3 rounded-xl bg-graphiteRaised hover:bg-graphiteHover border border-graphiteBorder text-emeraldSoft text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition shrink-0 cursor-pointer';
+      }
+    }
+
+    function updateTextareaFromVoice() {
+      const spoken = `${voiceFinalSegments} ${voiceInterimSegment}`.replace(/\s+/g, ' ').trim();
+      const prefix = voiceCommittedPrefix.trim();
+      if (prefix && spoken) {
+        promptTextarea.value = `${prefix} ${spoken}`;
+      } else if (spoken) {
+        promptTextarea.value = spoken;
+      } else {
+        promptTextarea.value = voiceCommittedPrefix;
+      }
+      autoExpandTextarea();
+    }
+
+    function clearVoiceRestartTimer() {
+      if (voiceRestartTimer) {
+        clearTimeout(voiceRestartTimer);
+        voiceRestartTimer = null;
+      }
+    }
+
+    function stopVoiceDictation(showFeedback = false) {
+      voiceDesiredActive = false;
+      clearVoiceRestartTimer();
+      syncVoiceButtonUi(false);
+
+      if (voiceInterimSegment.trim()) {
+        voiceFinalSegments = `${voiceFinalSegments} ${voiceInterimSegment}`.replace(/\s+/g, ' ').trim();
+        voiceInterimSegment = '';
+        updateTextareaFromVoice();
+      }
+
+      if (speechRecognizer) {
         try {
-          state.recognition.start();
-        } catch (err) {
-          // already started
-        }
+          speechRecognizer.onresult = null;
+          speechRecognizer.onerror = null;
+          speechRecognizer.onend = null;
+          speechRecognizer.stop();
+        } catch (_) {}
+        speechRecognizer = null;
       }
 
-      function stopVoiceDictation(silent = false) {
-        state.manualVoiceStop = true;
-        state.voiceActive = false;
-        el.btnVoice.classList.remove("listening");
-        el.btnVoice.setAttribute("aria-pressed", "false");
-        if (!silent) {
-          el.voiceStatus.textContent = "";
+      if (showFeedback) {
+        notify('Dictado detenido; revisa el texto y toca enviar');
+      }
+    }
+
+    async function requestMicrophoneAccess() {
+      if (navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === 'function') {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          stream.getTracks().forEach((track) => track.stop());
+          return true;
+        } catch (_) {
+          notify('Permiso de micrófono denegado');
+          return false;
         }
-        if (state.recognition) {
-          try {
-            state.recognition.stop();
-          } catch (err) {
-            // ignore
+      }
+      return true;
+    }
+
+    function launchRecognizer(SpeechCtor) {
+      const rec = new SpeechCtor();
+      rec.lang = 'es-ES';
+      rec.interimResults = true;
+      rec.continuous = true;
+
+      rec.onresult = (event) => {
+        let finals = '';
+        let interim = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const transcript = event.results[i][0]?.transcript || '';
+          if (event.results[i].isFinal) {
+            finals += transcript;
+          } else {
+            interim += transcript;
           }
         }
-      }
+        if (finals.trim()) {
+          voiceFinalSegments = `${voiceFinalSegments} ${finals}`.replace(/\s+/g, ' ').trim();
+        }
+        voiceInterimSegment = interim.trim();
+        updateTextareaFromVoice();
+      };
 
-      function toggleVoiceDictation() {
-        if (state.voiceActive) {
+      rec.onerror = (event) => {
+        const err = event?.error || '';
+        if (err === 'not-allowed' || err === 'service-not-allowed' || err === 'audio-capture') {
           stopVoiceDictation(false);
-        } else {
-          startVoiceDictation();
+          notify('No se pudo acceder al micrófono');
+          return;
         }
+        if (voiceDesiredActive && !voiceRestartTimer) {
+          voiceRestartTimer = setTimeout(() => {
+            voiceRestartTimer = null;
+            if (voiceDesiredActive) {
+              try { launchRecognizer(SpeechCtor); } catch (_) { stopVoiceDictation(false); }
+            }
+          }, 220);
+        }
+      };
+
+      rec.onend = () => {
+        if (voiceInterimSegment.trim()) {
+          voiceFinalSegments = `${voiceFinalSegments} ${voiceInterimSegment}`.replace(/\s+/g, ' ').trim();
+          voiceInterimSegment = '';
+          updateTextareaFromVoice();
+        }
+        if (voiceDesiredActive && !voiceRestartTimer) {
+          voiceRestartTimer = setTimeout(() => {
+            voiceRestartTimer = null;
+            if (voiceDesiredActive) {
+              try { launchRecognizer(SpeechCtor); } catch (_) { stopVoiceDictation(false); }
+            }
+          }, 180);
+        } else if (!voiceDesiredActive) {
+          syncVoiceButtonUi(false);
+        }
+      };
+
+      speechRecognizer = rec;
+      rec.start();
+    }
+
+    async function toggleVoiceDictation() {
+      if (voiceDesiredActive) {
+        stopVoiceDictation(true);
+        promptTextarea.focus();
+        return;
       }
 
-      // Events
-      el.btnToggleSidebar.addEventListener("click", openSidebarMobile);
-      el.backdrop.addEventListener("click", closeSidebarMobile);
-      el.btnNewChat.addEventListener("click", () => {
-        if (!state.isGenerating) createNewChat(true);
+      const SpeechCtor = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechCtor) {
+        notify('El dictado por voz no está disponible en este navegador');
+        promptTextarea.focus();
+        return;
+      }
+
+      const granted = await requestMicrophoneAccess();
+      if (!granted) return;
+
+      voiceCommittedPrefix = promptTextarea.value;
+      voiceFinalSegments = '';
+      voiceInterimSegment = '';
+      voiceDesiredActive = true;
+      syncVoiceButtonUi(true);
+      notify('Escuchando... dicta y luego toca enviar');
+
+      try {
+        launchRecognizer(SpeechCtor);
+      } catch (_) {
+        stopVoiceDictation(false);
+        notify('No se pudo iniciar el dictado');
+      }
+    }
+
+    async function submitPrompt(rawText) {
+      if (isBusy) return;
+      if (voiceDesiredActive) {
+        stopVoiceDictation(false);
+      }
+
+      const text = String(rawText ?? '').trim();
+      if (!text) return;
+
+      let chat = getCurrentChat();
+      if (!chat) {
+        chat = makeNewChatItem();
+        conversations.unshift(chat);
+        activeChatId = chat.id;
+      }
+
+      if (!chat.hubSession) {
+        chat.hubSession = {
+          unlocked: false,
+          awaitingName: false,
+          hubName: '',
+          customOptions: [],
+          removedNotes: [],
+        };
+      }
+
+      if (chat.messages.length === 0 || chat.title === 'Nuevo chat') {
+        chat.title = text === SECRET_HUB_KEY ? 'Acceso Especial' : text.slice(0, 44);
+      }
+
+      chat.messages.push({
+        id: `u-${Date.now()}-${Math.floor(Math.random() * 100000)}`,
+        role: 'user',
+        kind: 'text',
+        content: text,
       });
+      chat.updatedAt = Date.now();
+      writeStoredChats();
 
-      el.modeTodo.addEventListener("click", () => setMode("Todo"));
-      el.modeCrear.addEventListener("click", () => setMode("Crear"));
+      homeHero.classList.add('hidden');
+      chatStream.classList.remove('hidden');
+      chatStream.appendChild(createUserMessageElement(text));
+      renderChatHistoryList();
 
-      el.promptInput.addEventListener("input", () => {
-        autoResizeTextarea();
-        if (state.voiceActive) {
-          state.baseTranscript = el.promptInput.value;
+      promptTextarea.value = '';
+      voiceCommittedPrefix = '';
+      voiceFinalSegments = '';
+      voiceInterimSegment = '';
+      autoExpandTextarea();
+      scrollStreamToBottom();
+
+      // 1. Validación de clave secreta: primero pregunta qué nombre quiere (no entrega el script aún)
+      if (text === SECRET_HUB_KEY) {
+        chat.hubSession.unlocked = true;
+        chat.hubSession.awaitingName = true;
+        chat.hubSession.hubName = '';
+        chat.hubSession.customOptions = [];
+        chat.hubSession.removedNotes = [];
+        writeStoredChats();
+
+        const askNameReply = 'Clave válida. Antes de darte el script, **¿qué nombre quieres ponerle?**';
+        chat.messages.push({
+          id: `a-${Date.now()}-${Math.floor(Math.random() * 100000)}`,
+          role: 'assistant',
+          kind: 'text',
+          content: askNameReply,
+        });
+        writeStoredChats();
+        chatStream.appendChild(createAssistantMessageElement(renderMarkdownBlocks(askNameReply)));
+        scrollStreamToBottom();
+        promptTextarea.focus();
+        return;
+      }
+
+      // 2. Si está esperando el nombre del script: lo aplica y entrega el script con ese nombre
+      if (chat.hubSession.unlocked && chat.hubSession.awaitingName) {
+        isBusy = true;
+        syncSendButtonState();
+        const thinkingEl = createThinkingElement();
+        chatStream.appendChild(thinkingEl);
+        scrollStreamToBottom();
+
+        try {
+          await delay(550);
+          thinkingEl.remove();
+
+          const chosenName = sanitizeHubName(text) || 'CUSTOM HUB';
+          chat.hubSession.hubName = chosenName;
+          chat.hubSession.awaitingName = false;
+          chat.updatedAt = Date.now();
+          writeStoredChats();
+
+          const customizedCode = buildCustomizedHubScript(chat.hubSession);
+          const replyText = [
+            '### Script listo: **' + escapeHtml(chosenName) + '**',
+            'Se le puso el nombre **' + escapeHtml(chosenName) + '** manteniendo intactas todas las funciones:',
+            '```luau',
+            customizedCode,
+            '```',
+            'Si quieres **agregar** o **quitar** opciones, o cambiarle el nombre después, dímelo aquí mismo.',
+          ].join('\n');
+
+          const card = createAssistantMessageElement('');
+          chatStream.appendChild(card);
+          const prose = card.querySelector('.alex-prose');
+          await streamTextIntoElement(prose, replyText, 12);
+
+          chat.messages.push({
+            id: `a-${Date.now()}-${Math.floor(Math.random() * 100000)}`,
+            role: 'assistant',
+            kind: 'text',
+            content: replyText,
+          });
+          writeStoredChats();
+        } finally {
+          isBusy = false;
+          syncSendButtonState();
+          renderChatHistoryList();
+          scrollStreamToBottom();
+          promptTextarea.focus();
         }
-      });
+        return;
+      }
 
-      el.promptInput.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" && !e.shiftKey) {
-          e.preventDefault();
-          sendPrompt();
+      // 3. Si ya generó el script en esta sesión y pide modificaciones (agregar/quitar/renombrar)
+      if (
+        chat.hubSession.unlocked &&
+        !chat.hubSession.awaitingName &&
+        chat.hubSession.hubName &&
+        /\b(agrega|agregar|añade|añadir|quita|quitar|elimina|eliminar|borra|borrar|pon|poner|cambia|cambiar|nombre|opcion|opción|script)\b/i.test(text)
+      ) {
+        isBusy = true;
+        syncSendButtonState();
+        const thinkingEl = createThinkingElement();
+        chatStream.appendChild(thinkingEl);
+        scrollStreamToBottom();
+
+        try {
+          await delay(550);
+          thinkingEl.remove();
+
+          const modReply = applyHubModificationRequest(chat.hubSession, text);
+          chat.updatedAt = Date.now();
+          writeStoredChats();
+
+          const card = createAssistantMessageElement('');
+          chatStream.appendChild(card);
+          const prose = card.querySelector('.alex-prose');
+          await streamTextIntoElement(prose, modReply, 12);
+
+          chat.messages.push({
+            id: `a-${Date.now()}-${Math.floor(Math.random() * 100000)}`,
+            role: 'assistant',
+            kind: 'text',
+            content: modReply,
+          });
+          writeStoredChats();
+        } finally {
+          isBusy = false;
+          syncSendButtonState();
+          renderChatHistoryList();
+          scrollStreamToBottom();
+          promptTextarea.focus();
         }
-      });
+        return;
+      }
 
-      el.btnVoice.addEventListener("click", toggleVoiceDictation);
-      el.btnSend.addEventListener("click", sendPrompt);
+      // 4. Saludos normales
+      const greeting = getGreetingText(text);
+      if (greeting) {
+        chat.messages.push({
+          id: `a-${Date.now()}-${Math.floor(Math.random() * 100000)}`,
+          role: 'assistant',
+          kind: 'text',
+          content: greeting,
+        });
+        chat.updatedAt = Date.now();
+        writeStoredChats();
+        chatStream.appendChild(createAssistantMessageElement(renderMarkdownBlocks(greeting)));
+        scrollStreamToBottom();
+        promptTextarea.focus();
+        return;
+      }
 
-      // Boot
-      loadState();
-      renderSidebar();
-      renderMessages();
-      autoResizeTextarea();
+      // 5. Flujo general de Alex (Canvas, Código o Respuesta informativa)
+      isBusy = true;
+      syncSendButtonState();
+
+      const thinkingEl = createThinkingElement();
+      chatStream.appendChild(thinkingEl);
+      scrollStreamToBottom();
+
+      try {
+        await delay(750 + Math.floor(Math.random() * 400));
+
+        const wantsImage = detectImageIntent(text);
+        const wantsCode = !wantsImage && detectCodeIntent(text);
+
+        thinkingEl.remove();
+
+        if (wantsImage) {
+          const msgId = `img-${Date.now()}-${Math.floor(Math.random() * 100000)}`;
+          const imageMsg = {
+            id: msgId,
+            role: 'assistant',
+            kind: 'image',
+            imagePrompt: text,
+            variant: 0,
+            content: `Ilustración generada en HTML5 Canvas: ${text}.`,
+          };
+          const card = createAssistantMessageElement(renderImageMessageHtml(imageMsg));
+          chatStream.appendChild(card);
+          hydrateCanvases();
+          scrollStreamToBottom();
+
+          chat.messages.push(imageMsg);
+          chat.updatedAt = Date.now();
+          writeStoredChats();
+        } else if (wantsCode) {
+          const codeReply = craftCodeResponse(text);
+          const card = createAssistantMessageElement('');
+          chatStream.appendChild(card);
+          const prose = card.querySelector('.alex-prose');
+          await streamTextIntoElement(prose, codeReply, 18);
+
+          chat.messages.push({
+            id: `a-${Date.now()}-${Math.floor(Math.random() * 100000)}`,
+            role: 'assistant',
+            kind: 'text',
+            content: codeReply,
+          });
+          chat.updatedAt = Date.now();
+          writeStoredChats();
+        } else {
+          const infoReply = craftInformationalResponse(text);
+          const card = createAssistantMessageElement('');
+          chatStream.appendChild(card);
+          const prose = card.querySelector('.alex-prose');
+          await streamTextIntoElement(prose, infoReply, 26);
+
+          chat.messages.push({
+            id: `a-${Date.now()}-${Math.floor(Math.random() * 100000)}`,
+            role: 'assistant',
+            kind: 'text',
+            content: infoReply,
+          });
+          chat.updatedAt = Date.now();
+          writeStoredChats();
+        }
+      } catch (_) {
+        thinkingEl.remove();
+        const fallback = 'Ocurrió un inconveniente al generar la respuesta. Intenta de nuevo.';
+        chatStream.appendChild(createAssistantMessageElement(renderMarkdownBlocks(fallback)));
+      } finally {
+        isBusy = false;
+        syncSendButtonState();
+        renderChatHistoryList();
+        scrollStreamToBottom();
+        promptTextarea.focus();
+      }
+    }
+
+    async function handleSend(event) {
+      event.preventDefault();
+      await submitPrompt(promptTextarea.value);
+    }
+
+    promptTextarea.addEventListener('input', () => {
+      if (!voiceDesiredActive) {
+        voiceCommittedPrefix = promptTextarea.value;
+        voiceFinalSegments = '';
+        voiceInterimSegment = '';
+      }
+      autoExpandTextarea();
+    });
+
+    promptTextarea.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' && !event.shiftKey) {
+        event.preventDefault();
+        submitPrompt(promptTextarea.value);
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      if (window.innerWidth >= 1024 && sidebarBackdrop) {
+        sidebarBackdrop.classList.add('hidden');
+      }
+      hydrateCanvases();
+    });
+
+    (function initAlexApp() {
+      conversations = readStoredChats();
+      if (conversations.length === 0) {
+        const initial = makeNewChatItem();
+        conversations = [initial];
+        activeChatId = initial.id;
+        writeStoredChats();
+      } else {
+        activeChatId = conversations[0].id;
+      }
+
+      setMode('Todo');
+      autoExpandTextarea();
+      renderChatHistoryList();
+      renderActiveMessages();
     })();
   </script>
 </body>
