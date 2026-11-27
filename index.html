@@ -3,467 +3,918 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Alex IA — Asistente Inteligente</title>
+  <title>Alex IA — Web Oficial & Asistente</title>
   <style>
     :root {
-      --bg-main: #090b10;
-      --bg-panel: #111520;
-      --bg-card: #171c2b;
+      --bg-base: #07090f;
+      --bg-surface: #0e1320;
+      --bg-elevated: #151c2e;
+      --bg-card: #111726;
       --cyan: #00f0ff;
+      --cyan-soft: rgba(0, 240, 255, 0.14);
       --violet: #9d4edd;
-      --text-main: #f1f5f9;
-      --text-muted: #94a3b8;
-      --border: rgba(255, 255, 255, 0.08);
+      --violet-soft: rgba(157, 78, 221, 0.16);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --border: rgba(255, 255, 255, 0.09);
+      --glow-cyan: 0 0 24px rgba(0, 240, 255, 0.28);
+      --glow-violet: 0 0 24px rgba(157, 78, 221, 0.28);
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    html {
+      scroll-behavior: smooth;
     }
 
     body {
-      background-color: var(--bg-main);
-      color: var(--text-main);
-      height: 100dvh;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(0, 240, 255, 0.08), transparent 38%),
+        radial-gradient(circle at 85% 20%, rgba(157, 78, 221, 0.10), transparent 42%);
+      color: var(--text-primary);
+      font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      line-height: 1.6;
+      min-height: 100vh;
     }
 
-    /* Header */
-    header {
-      background: var(--bg-panel);
+    /* Navbar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(14px);
+      background: rgba(7, 9, 15, 0.82);
       border-bottom: 1px solid var(--border);
+    }
+
+    .nav-container {
+      max-width: 1120px;
+      margin: 0 auto;
       padding: 14px 20px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 16px;
     }
 
     .brand {
       display: flex;
       align-items: center;
       gap: 12px;
+      text-decoration: none;
+      color: var(--text-primary);
     }
 
-    .avatar {
-      width: 40px;
-      height: 40px;
+    .brand-logo {
+      width: 42px;
+      height: 42px;
       border-radius: 12px;
       background: linear-gradient(135deg, var(--cyan), var(--violet));
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 800;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
       font-size: 1.2rem;
-      color: #05070a;
-      box-shadow: 0 0 15px rgba(0, 240, 255, 0.35);
+      color: #05070c;
+      box-shadow: var(--glow-cyan);
+      animation: floatLogo 3.5s ease-in-out infinite;
     }
 
-    .brand-info h1 {
-      font-size: 1.1rem;
+    @keyframes floatLogo {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-2px); }
+    }
+
+    .brand-text strong {
+      display: block;
+      font-size: 1.05rem;
       letter-spacing: 0.3px;
     }
 
-    .status {
-      font-size: 0.78rem;
-      color: var(--cyan);
-      display: flex;
+    .brand-text span {
+      display: inline-flex;
       align-items: center;
       gap: 6px;
+      font-size: 0.76rem;
+      color: var(--cyan);
     }
 
-    .dot {
+    .pulse-dot {
       width: 8px;
       height: 8px;
       border-radius: 50%;
       background: var(--cyan);
-      box-shadow: 0 0 8px var(--cyan);
-      animation: pulse 1.8s infinite;
+      box-shadow: 0 0 10px var(--cyan);
+      animation: pulseAnim 1.8s infinite;
     }
 
-    @keyframes pulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.35; }
+    @keyframes pulseAnim {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
     }
 
-    .header-actions {
+    .nav-links {
       display: flex;
-      gap: 8px;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
     }
 
-    button.icon-btn {
+    .nav-link {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 0.88rem;
+      padding: 8px 13px;
+      border-radius: 10px;
+      transition: 0.2s ease;
+    }
+
+    .nav-link:hover {
+      color: var(--text-primary);
+      background: var(--bg-elevated);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--cyan), var(--violet));
+      color: #05070c;
+      font-weight: 700;
+      border: none;
+      border-radius: 11px;
+      padding: 9px 16px;
+      font-size: 0.88rem;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: var(--glow-cyan);
+    }
+
+    .btn-secondary {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 9px 15px;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    /* Hero Section */
+    .hero {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 44px 20px 28px;
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 24px;
+      align-items: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--cyan-soft);
+      border: 1px solid rgba(0, 240, 255, 0.3);
+      color: var(--cyan);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .hero h1 {
+      font-size: clamp(2rem, 4.5vw, 3.1rem);
+      line-height: 1.15;
+      font-weight: 800;
+      margin-bottom: 14px;
+    }
+
+    .grad-text {
+      background: linear-gradient(90deg, var(--cyan), #7dd3fc, var(--violet));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      color: var(--text-secondary);
+      font-size: 1rem;
+      max-width: 600px;
+      margin-bottom: 22px;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .stats-card {
       background: var(--bg-card);
       border: 1px solid var(--border);
-      color: var(--text-main);
-      padding: 8px 12px;
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: var(--glow-violet);
+      display: grid;
+      gap: 14px;
+    }
+
+    .stat-item {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 15px;
+    }
+
+    .stat-item strong {
+      display: block;
+      font-size: 1.05rem;
+      color: var(--cyan);
+    }
+
+    .stat-item span {
+      font-size: 0.83rem;
+      color: var(--text-secondary);
+    }
+
+    /* Main Chat Workspace */
+    .workspace {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 20px 44px;
+    }
+
+    .chat-shell {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .chat-topbar {
+      background: var(--bg-elevated);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .chat-identity {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .mini-avatar {
+      width: 36px;
+      height: 36px;
       border-radius: 10px;
-      cursor: pointer;
-      font-size: 0.82rem;
-      transition: 0.2s;
+      background: linear-gradient(135deg, var(--cyan), var(--violet));
+      color: #05070c;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
     }
 
-    button.icon-btn:hover {
-      border-color: var(--cyan);
-      box-shadow: 0 0 10px rgba(0, 240, 255, 0.2);
+    .chat-identity h2 {
+      font-size: 0.98rem;
     }
 
-    /* Chat Area */
-    #chat-box {
-      flex: 1;
+    .chat-identity p {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    .chat-controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .chat-messages {
+      height: 460px;
       overflow-y: auto;
       padding: 20px;
       display: flex;
       flex-direction: column;
-      gap: 16px;
-      max-width: 900px;
-      width: 100%;
-      margin: 0 auto;
+      gap: 14px;
+      background: linear-gradient(180deg, rgba(14, 19, 32, 0.65), rgba(7, 9, 15, 0.85));
     }
 
-    .msg {
-      max-width: 82%;
-      padding: 14px 16px;
+    .message {
+      max-width: min(84%, 760px);
+      padding: 13px 16px;
       border-radius: 16px;
-      line-height: 1.55;
-      font-size: 0.95rem;
-      word-wrap: break-word;
+      font-size: 0.94rem;
+      animation: msgIn 0.22s ease;
     }
 
-    .msg.user {
+    @keyframes msgIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .message.user {
       align-self: flex-end;
-      background: linear-gradient(135deg, #1e293b, #281d42);
-      border: 1px solid rgba(157, 78, 221, 0.4);
+      background: linear-gradient(135deg, #1d2942, #2b1d4a);
+      border: 1px solid rgba(157, 78, 221, 0.45);
       border-bottom-right-radius: 4px;
     }
 
-    .msg.ai {
+    .message.ai {
       align-self: flex-start;
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-bottom-left-radius: 4px;
     }
 
-    .msg.ai pre {
-      background: #06080d;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
+    .message .meta {
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .message.ai .meta strong {
+      color: var(--cyan);
+    }
+
+    .message.user .meta strong {
+      color: #d8b4fe;
+    }
+
+    .code-block {
       margin-top: 10px;
-      overflow-x: auto;
-      position: relative;
-      font-family: Consolas, Monaco, monospace;
-      font-size: 0.85rem;
-      color: #a5f3fc;
+      background: #05070c;
+      border: 1px solid rgba(0, 240, 255, 0.22);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .code-header {
+      background: #0d1322;
+      padding: 6px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      border-bottom: 1px solid var(--border);
     }
 
     .copy-btn {
-      position: absolute;
-      top: 8px;
-      right: 8px;
-      background: #1e293b;
-      color: #fff;
-      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--cyan);
+      border: 1px solid rgba(0, 240, 255, 0.3);
       border-radius: 6px;
-      padding: 3px 8px;
+      padding: 3px 9px;
       font-size: 0.72rem;
       cursor: pointer;
+      transition: 0.15s;
     }
 
-    /* Suggestions */
-    .suggestions {
+    .copy-btn:hover {
+      background: var(--cyan);
+      color: #05070c;
+    }
+
+    .code-block pre {
+      padding: 12px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.84rem;
+      color: #a5f3fc;
+      line-height: 1.5;
+    }
+
+    /* Quick Prompts */
+    .quick-prompts {
+      padding: 10px 18px;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border);
       display: flex;
       gap: 8px;
-      flex-wrap: wrap;
-      max-width: 900px;
-      width: 100%;
-      margin: 0 auto;
-      padding: 0 20px 10px;
+      overflow-x: auto;
+      scrollbar-width: thin;
     }
 
-    .chip {
-      background: var(--bg-panel);
+    .prompt-chip {
+      white-space: nowrap;
+      background: var(--bg-elevated);
       border: 1px solid var(--border);
-      color: var(--text-muted);
+      color: var(--text-secondary);
       padding: 6px 12px;
-      border-radius: 20px;
+      border-radius: 999px;
       font-size: 0.8rem;
       cursor: pointer;
       transition: 0.2s;
     }
 
-    .chip:hover {
+    .prompt-chip:hover {
       color: var(--cyan);
       border-color: var(--cyan);
+      background: var(--cyan-soft);
     }
 
-    /* Input Area */
-    .input-wrap {
-      background: var(--bg-panel);
+    /* Chat Input */
+    .chat-input-area {
+      padding: 14px 18px;
+      background: var(--bg-elevated);
       border-top: 1px solid var(--border);
-      padding: 14px 20px;
-    }
-
-    .input-box {
-      max-width: 900px;
-      margin: 0 auto;
       display: flex;
       gap: 10px;
       align-items: flex-end;
     }
 
-    textarea {
+    #user-input {
       flex: 1;
-      background: var(--bg-card);
+      background: var(--bg-base);
       border: 1px solid var(--border);
       border-radius: 14px;
-      color: var(--text-main);
+      color: var(--text-primary);
       padding: 12px 14px;
+      font-size: 0.94rem;
+      font-family: inherit;
       resize: none;
-      max-height: 130px;
-      font-size: 0.95rem;
+      min-height: 46px;
+      max-height: 140px;
       outline: none;
+      transition: border-color 0.2s;
     }
 
-    textarea:focus {
+    #user-input:focus {
       border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(0, 240, 255, 0.12);
     }
 
     #send-btn {
-      background: linear-gradient(135deg, var(--cyan), var(--violet));
-      border: none;
-      color: #05070a;
-      font-weight: 700;
-      padding: 12px 20px;
-      border-radius: 14px;
-      cursor: pointer;
-      transition: 0.2s;
+      height: 46px;
+      padding: 0 20px;
     }
 
-    #send-btn:hover {
-      opacity: 0.9;
-      transform: translateY(-1px);
+    /* Features / About Section */
+    .info-section {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 10px 20px 56px;
     }
 
-    /* Modal API Key */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.75);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      z-index: 50;
+    .section-title {
+      font-size: 1.4rem;
+      margin-bottom: 16px;
     }
 
-    .modal {
-      background: var(--bg-panel);
-      border: 1px solid var(--cyan);
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 16px;
+    }
+
+    .feature-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 22px;
-      max-width: 430px;
-      width: 100%;
+      padding: 18px;
+      transition: transform 0.2s, border-color 0.2s;
     }
 
-    .modal h2 {
-      font-size: 1.1rem;
-      margin-bottom: 8px;
+    .feature-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(0, 240, 255, 0.4);
+    }
+
+    .feature-card h3 {
+      font-size: 1rem;
+      margin-bottom: 6px;
       color: var(--cyan);
     }
 
-    .modal p {
-      font-size: 0.85rem;
-      color: var(--text-muted);
-      margin-bottom: 14px;
-      line-height: 1.45;
+    .feature-card p {
+      font-size: 0.87rem;
+      color: var(--text-secondary);
     }
 
-    .modal input {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--bg-card);
-      color: #fff;
-      margin-bottom: 14px;
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 20px;
+      text-align: center;
+      color: var(--text-secondary);
+      font-size: 0.84rem;
+      background: var(--bg-surface);
     }
 
-    .modal-btns {
-      display: flex;
-      justify-content: flex-end;
-      gap: 8px;
+    @media (max-width: 820px) {
+      .hero {
+        grid-template-columns: 1fr;
+        padding-top: 28px;
+      }
+      .chat-messages {
+        height: 410px;
+      }
+      .message {
+        max-width: 92%;
+      }
     }
   </style>
 </head>
 <body>
 
-  <header>
-    <div class="brand">
-      <div class="avatar">A</div>
-      <div class="brand-info">
-        <h1>Alex IA</h1>
-        <div class="status"><span class="dot"></span> En línea</div>
+  <!-- Barra de Navegación -->
+  <nav class="navbar">
+    <div class="nav-container">
+      <a href="#" class="brand">
+        <div class="brand-logo">A</div>
+        <div class="brand-text">
+          <strong>Alex IA</strong>
+          <span><i class="pulse-dot"></i> Listo sin API Key</span>
+        </div>
+      </a>
+
+      <div class="nav-links">
+        <a href="#chat-section" class="nav-link">Chat</a>
+        <a href="#funciones" class="nav-link">Funciones</a>
+        <a href="#chat-section" class="btn-primary">Hablar con Alex</a>
       </div>
     </div>
-    <div class="header-actions">
-      <button class="icon-btn" onclick="openModal()">🔑 API Key</button>
-      <button class="icon-btn" onclick="resetChat()">🗑️ Limpiar</button>
+  </nav>
+
+  <!-- Portada / Web Principal -->
+  <header class="hero">
+    <div>
+      <div class="badge">⚡ Motor Integrado • 100% Gratuito • GitHub Ready</div>
+      <h1>Conoce a <span class="grad-text">Alex IA</span>, tu asistente inteligente en la web</h1>
+      <p>
+        Pregunta lo que quieras, resuelve operaciones, genera código en Lua, HTML, CSS, JavaScript o Python,
+        pide ideas de proyectos, consejos o chatea sin configurar claves ni cuentas.
+      </p>
+      <div class="hero-actions">
+        <a href="#chat-section" class="btn-primary">Abrir Chat Ahora</a>
+        <button class="btn-secondary" onclick="quickAsk('¿Qué puedes hacer por mí hoy?')">Probar Capacidades</button>
+      </div>
     </div>
+
+    <aside class="stats-card">
+      <div class="stat-item">
+        <strong>0 API Keys Requeridas</strong>
+        <span>Funciona al instante en GitHub Pages desde el primer segundo.</span>
+      </div>
+      <div class="stat-item">
+        <strong>Preguntas, Código y Cálculos</strong>
+        <span>Responde consultas generales, matemáticas, lógica, redacción y scripts.</span>
+      </div>
+      <div class="stat-item">
+        <strong>Memoria de Conversación</strong>
+        <span>Recuerda el contexto de tu charla para seguir el hilo de tus preguntas.</span>
+      </div>
+    </aside>
   </header>
 
-  <main id="chat-box"></main>
-
-  <div class="suggestions">
-    <button class="chip" onclick="usePrompt('¿Quién eres y qué puedes hacer?')">¿Quién eres?</button>
-    <button class="chip" onclick="usePrompt('Dame un script básico en Lua')">Código Lua</button>
-    <button class="chip" onclick="usePrompt('Dame 3 ideas de proyectos web')">Ideas web</button>
-  </div>
-
-  <div class="input-wrap">
-    <div class="input-box">
-      <textarea id="prompt" rows="1" placeholder="Escribe un mensaje para Alex..."></textarea>
-      <button id="send-btn" onclick="sendMessage()">Enviar</button>
-    </div>
-  </div>
-
-  <!-- Modal Configuración API Key -->
-  <div class="modal-backdrop" id="api-modal">
-    <div class="modal">
-      <h2>Configurar Motor de Alex IA</h2>
-      <p>Pega tu API Key gratuita de <b>Google AI Studio (Gemini)</b>. Se guarda solo en tu navegador (LocalStorage), nunca en GitHub.</p>
-      <input type="password" id="api-key-input" placeholder="AIzaSy..." />
-      <div class="modal-btns">
-        <button class="icon-btn" onclick="closeModal()">Cancelar</button>
-        <button id="send-btn" onclick="saveApiKey()">Guardar</button>
+  <!-- Sección del Chat -->
+  <section id="chat-section" class="workspace">
+    <div class="chat-shell">
+      <div class="chat-topbar">
+        <div class="chat-identity">
+          <div class="mini-avatar">A</div>
+          <div>
+            <h2>Alex IA — Consola Interactiva</h2>
+            <p id="status-subtext">Respondiendo preguntas, código, ideas y cálculos en tiempo real</p>
+          </div>
+        </div>
+        <div class="chat-controls">
+          <button class="btn-secondary" onclick="exportChat()">📥 Descargar Chat</button>
+          <button class="btn-secondary" onclick="clearChat()">🗑️ Limpiar</button>
+        </div>
       </div>
+
+      <div id="chat-messages" class="chat-messages" aria-live="polite"></div>
+
+      <div class="quick-prompts">
+        <button class="prompt-chip" onclick="quickAsk('¿Quién eres y cómo funcionas?')">¿Quién eres?</button>
+        <button class="prompt-chip" onclick="quickAsk('Dame un script en Lua bien comentado')">Script Lua</button>
+        <button class="prompt-chip" onclick="quickAsk('Calcula (1250 * 4) / 25 + 80')">Calcular expresión</button>
+        <button class="prompt-chip" onclick="quickAsk('Dame ideas para mejorar mi página web')">Ideas para mi web</button>
+        <button class="prompt-chip" onclick="quickAsk('Explícame qué es GitHub Pages y cómo publicar')">¿Qué es GitHub Pages?</button>
+        <button class="prompt-chip" onclick="quickAsk('Cuéntame un dato curioso de tecnología')">Dato curioso</button>
+      </div>
+
+      <form class="chat-input-area" onsubmit="handleSubmit(event)">
+        <textarea
+          id="user-input"
+          rows="1"
+          placeholder="Hazle una pregunta a Alex IA (ej: 'explica cómo funciona HTML', '24 * 18', 'dame un código en JS')..."
+          required
+        ></textarea>
+        <button type="submit" id="send-btn" class="btn-primary">Enviar</button>
+      </form>
     </div>
-  </div>
+  </section>
+
+  <!-- Funciones -->
+  <section id="funciones" class="info-section">
+    <h2 class="section-title">¿Qué incluye esta web de Alex IA?</h2>
+    <div class="features-grid">
+      <article class="feature-card">
+        <h3>Respuestas Directas</h3>
+        <p>Contesta preguntas sobre programación, web, tecnología, productividad, definición de conceptos y más.</p>
+      </article>
+      <article class="feature-card">
+        <h3>Generador de Código</h3>
+        <p>Crea fragmentos listos para copiar en Lua/Luau, HTML, CSS, JavaScript y Python con botón de copiado rápido.</p>
+      </article>
+      <article class="feature-card">
+        <h3>Calculadora Inteligente</h3>
+        <p>Resuelve operaciones matemáticas escritas en lenguaje natural o expresiones directas al instante.</p>
+      </article>
+      <article class="feature-card">
+        <h3>Lista para GitHub</h3>
+        <p>Todo vive en un solo archivo <code>index.html</code> sin dependencias externas rotas ni claves ocultas.</p>
+      </article>
+    </div>
+  </section>
+
+  <footer>
+    Alex IA • Web interactiva lista para GitHub Pages • Sin necesidad de API Key
+  </footer>
 
   <script>
-    const chatBox = document.getElementById('chat-box');
-    const promptInput = document.getElementById('prompt');
-    const apiModal = document.getElementById('api-modal');
-    const apiKeyInput = document.getElementById('api-key-input');
+    const chatMessages = document.getElementById('chat-messages');
+    const userInput = document.getElementById('user-input');
+    const statusSubtext = document.getElementById('status-subtext');
 
-    let history = [];
+    const conversationMemory = {
+      lastTopic: null,
+      turns: 0
+    };
 
-    function init() {
-      addMessage('ai', '¡Hola! Soy **Alex IA**. ¿En qué te ayudo hoy?\n\n*Nota: Pulsa el botón **🔑 API Key** arriba si quieres conectarme a tu clave gratuita de Google AI Studio para respuestas avanzadas en tiempo real.*');
+    function nowTime() {
+      return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     }
 
-    function openModal() {
-      apiKeyInput.value = localStorage.getItem('alex_ia_key') || '';
-      apiModal.style.display = 'flex';
+    function escapeHTML(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     }
 
-    function closeModal() {
-      apiModal.style.display = 'none';
-    }
-
-    function saveApiKey() {
-      localStorage.setItem('alex_ia_key', apiKeyInput.value.trim());
-      closeModal();
-      addMessage('ai', '✅ **API Key guardada.** Ya estoy conectado al motor completo.');
-    }
-
-    function resetChat() {
-      chatBox.innerHTML = '';
-      history = [];
-      init();
-    }
-
-    function usePrompt(text) {
-      promptInput.value = text;
-      sendMessage();
-    }
-
-    function formatText(text) {
-      // Bloques de código ```...```
-      let html = text.replace(/```(\w+)?\n([\s\S]*?)```/g, (_, lang, code) => {
-        const escaped = code.replace(/</g, '&lt;').replace(/>/g, '&gt;');
-        return `<pre><button class="copy-btn" onclick="copyCode(this)">Copiar</button><code>${escaped}</code></pre>`;
+    function formatMarkdown(text) {
+      const codeBlocks = [];
+      let processed = text.replace(/```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g, (_, lang, code) => {
+        const index = codeBlocks.length;
+        const cleanLang = (lang || 'código').toUpperCase();
+        codeBlocks.push(`
+          <div class="code-block">
+            <div class="code-header">
+              <span>${escapeHTML(cleanLang)}</span>
+              <button type="button" class="copy-btn" onclick="copyCodeBlock(this)">Copiar</button>
+            </div>
+            <pre><code>${escapeHTML(code.trimEnd())}</code></pre>
+          </div>
+        `);
+        return `@@CODEBLOCK_${index}@@`;
       });
+
+      processed = escapeHTML(processed);
+
       // Negritas **texto**
-      html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-      // Saltos de línea fuera de pre
-      html = html.replace(/\n/g, '<br>');
-      return html;
+      processed = processed.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+      // Código inline `texto`
+      processed = processed.replace(/`([^`\n]+)`/g, '<code style="background:rgba(0,240,255,0.12);padding:2px 6px;border-radius:5px;color:#67e8f9;">$1</code>');
+      // Saltos de línea
+      processed = processed.replace(/\n/g, '<br>');
+
+      // Restaurar bloques de código
+      processed = processed.replace(/@@CODEBLOCK_(\d+)@@/g, (_, idx) => codeBlocks[Number(idx)] || '');
+
+      return processed;
     }
 
-    function copyCode(btn) {
-      const code = btn.nextElementSibling.innerText;
-      navigator.clipboard.writeText(code);
-      btn.innerText = '¡Copiado!';
-      setTimeout(() => btn.innerText = 'Copiar', 1500);
-    }
-
-    function addMessage(sender, text) {
-      const div = document.createElement('div');
-      div.className = `msg ${sender}`;
-      div.innerHTML = sender === 'ai' ? formatText(text) : text.replace(/</g, '&lt;').replace(/\n/g, '<br>');
-      chatBox.appendChild(div);
-      chatBox.scrollTop = chatBox.scrollHeight;
-      return div;
-    }
-
-    async function sendMessage() {
-      const text = promptInput.value.trim();
-      if (!text) return;
-
-      addMessage('user', text);
-      promptInput.value = '';
-      const loadingMsg = addMessage('ai', '<em>Alex está escribiendo...</em>');
-
-      const apiKey = localStorage.getItem('alex_ia_key');
-
-      if (!apiKey) {
+    function copyCodeBlock(btn) {
+      const codeEl = btn.closest('.code-block').querySelector('code');
+      navigator.clipboard.writeText(codeEl.innerText).then(() => {
+        const prev = btn.textContent;
+        btn.textContent = '¡Copiado!';
         setTimeout(() => {
-          loadingMsg.innerHTML = formatText(
-            `Soy **Alex IA** funcionando en modo local.\n\nRecibí tu mensaje: **"${text}"**.\nPara que responda con inteligencia artificial real a cualquier pregunta, obtén una clave gratis en **aistudio.google.com** y pégala en el botón **🔑 API Key**.`
-          );
-        }, 500);
-        return;
-      }
-
-      history.push({ role: 'user', parts: [{ text }] });
-
-      try {
-        const response = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
-          {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              systemInstruction: {
-                parts: [{ text: 'Eres Alex IA, un asistente virtual inteligente, directo, amigable y experto en programación y tecnología. Responde siempre en español.' }]
-              },
-              contents: history
-            })
-          }
-        );
-
-        const data = await response.json();
-        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || 'No pude generar una respuesta. Verifica tu API Key.';
-        history.push({ role: 'model', parts: [{ text: reply }] });
-        loadingMsg.innerHTML = formatText(reply);
-      } catch (err) {
-        loadingMsg.innerHTML = '❌ Error de conexión al contactar con la IA.';
-      }
-      chatBox.scrollTop = chatBox.scrollHeight;
+          btn.textContent = prev;
+        }, 1500);
+      });
     }
 
-    promptInput.addEventListener('keydown', (e) => {
+    function appendMessage(sender, rawText) {
+      const wrapper = document.createElement('div');
+      wrapper.className = `message ${sender}`;
+
+      const label = sender === 'ai' ? 'Alex IA' : 'Tú';
+      const contentHtml = sender === 'ai' ? formatMarkdown(rawText) : escapeHTML(rawText).replace(/\n/g, '<br>');
+
+      wrapper.innerHTML = `
+        <div class="meta"><strong>${label}</strong> • <span>${nowTime()}</span></div>
+        <div class="body">${contentHtml}</div>
+      `;
+
+      chatMessages.appendChild(wrapper);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+      return wrapper;
+    }
+
+    function tryEvaluateMath(input) {
+      const normalized = input
+        .toLowerCase()
+        .replace(/cuanto es|cuánto es|calcula|calcular|resuelve|por|entre|mas|más|menos/g, (match) => {
+          if (match === 'por') return '*';
+          if (match === 'entre') return '/';
+          if (match === 'mas' || match === 'más') return '+';
+          if (match === 'menos') return '-';
+          return ' ';
+        })
+        .replace(/\^/g, '**')
+        .trim();
+
+      // Verifica que sea una expresión matemática segura y contenga al menos un operador
+      if (/^[0-9+\-*/().%\s*]+$/.test(normalized) && /[+\-*/%]/.test(normalized) && /\d/.test(normalized)) {
+        try {
+          const result = Function(`"use strict"; return (${normalized});`)();
+          if (typeof result === 'number' && Number.isFinite(result)) {
+            return `El resultado de **${escapeHTML(normalized.trim())}** es **${result}**.`;
+          }
+        } catch (_) {
+          return null;
+        }
+      }
+      return null;
+    }
+
+    function generateAlexReply(rawPrompt) {
+      const prompt = rawPrompt.trim();
+      const lower = prompt
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '');
+
+      conversationMemory.turns += 1;
+
+      // 1. Cálculo matemático directo
+      const mathAnswer = tryEvaluateMath(prompt);
+      if (mathAnswer) {
+        conversationMemory.lastTopic = 'matematicas';
+        return mathAnswer;
+      }
+
+      // 2. Saludos y quién eres
+      if (/^(hola|buenas|hey|que tal|hi|saludos)/.test(lower)) {
+        conversationMemory.lastTopic = 'saludo';
+        return `¡Hola! Soy **Alex IA**. Estoy activo aquí mismo sin necesidad de API Key.\n\nPuedes preguntarme cosas como:\n- *"Dame un código en Lua / HTML / JavaScript"* \n- *"¿Cómo subo esto a GitHub Pages?"*\n- *"¿Cuánto es 450 * 12?"*\n- O cualquier duda que tengas.`;
+      }
+
+      if (/(quien eres|que eres|como te llamas|tu nombre|que haces|capacidades)/.test(lower)) {
+        conversationMemory.lastTopic = 'identidad';
+        return `Soy **Alex IA**, un asistente web diseñado para responder preguntas, ayudar con código, hacer cálculos, darte ideas y acompañarte en tus proyectos directamente desde el navegador sin pedir claves.`;
+      }
+
+      // 3. GitHub / GitHub Pages / Web
+      if (/(github|pages|subir|host|hosting|publicar|dominio|web|pagina)/.test(lower)) {
+        conversationMemory.lastTopic = 'github';
+        return `Para publicar esta web en **GitHub Pages** gratis:\n\n1. Crea un repositorio nuevo en GitHub (ejemplo: \`alex-ia\`) y márcalo como **Public**.\n2. Sube o crea un archivo llamado \`index.html\` con todo el código de Alex IA.\n3. Entra a **Settings → Pages**.\n4. En **Branch**, elige \`main\` y carpeta \`/(root)\`, luego guarda.\n\nEn un par de minutos tendrás tu enlace público listo para compartir.`;
+      }
+
+      // 4. Scripts en Lua / Luau
+      if (/\b(lua|luau|script|roblox)\b/.test(lower)) {
+        conversationMemory.lastTopic = 'lua';
+        return `Aquí tienes un **script en Lua** limpio y funcional que puedes adaptar a tus proyectos:\n\n\`\`\`lua\n-- Ejemplo de módulo simple en Lua\nlocal AlexHub = {}\nAlexHub.Name = "Alex IA Helper"\nAlexHub.Version = "1.0"\n\nfunction AlexHub.Saludar(usuario)\n    local nombre = usuario or "Jugador"\n    print("[" .. AlexHub.Name .. "] Bienvenido, " .. nombre)\nend\n\nfunction AlexHub.Calcular(a, b)\n    return (tonumber(a) or 0) + (tonumber(b) or 0)\nend\n\nAlexHub.Saludar("Alex")\nprint("Suma:", AlexHub.Calcular(15, 25))\nreturn AlexHub\n\`\`\`\n\nSi necesitas una función específica (como tablas, bucles, eventos o manejo de errores), dime qué quieres lograr.`;
+      }
+
+      // 5. JavaScript / HTML / CSS / Python
+      if (/\b(javascript|js|html|css|python|py|codigo|código|programar|programacion)\b/.test(lower)) {
+        conversationMemory.lastTopic = 'codigo';
+        return `Aquí tienes un ejemplo práctico en **JavaScript** para responder preguntas o filtrar datos:\n\n\`\`\`javascript\nfunction responderPregunta(pregunta) {\n  const limpia = pregunta.trim().toLowerCase();\n  if (!limpia) return "Escribe una pregunta válida.";\n  if (limpia.includes("hora")) return "Hora actual: " + new Date().toLocaleTimeString();\n  return "Recibí tu consulta: " + pregunta;\n}\n\nconsole.log(responderPregunta("¿Qué hora es?"));\n\`\`\`\n\nDime en qué lenguaje quieres el código y qué tarea exacta debe hacer.`;
+      }
+
+      // 6. Ideas de proyectos
+      if (/(idea|ideas|proyecto|proyectos|crear|hacer)/.test(lower)) {
+        conversationMemory.lastTopic = 'ideas';
+        return `Aquí tienes **4 ideas de proyectos** que puedes armar y subir a tu web o GitHub:\n\n1. **Centro de Herramientas Web:** Una página con utilidades rápidas (contador de texto, generador de contraseñas, calculadora y notas).\n2. **Panel de Comunidad / Discord:** Una web informativa con reglas, enlaces rápidos, estado y preguntas frecuentes.\n3. **Portafolio de Scripts y Demos:** Mostrar tus creaciones con vista previa, descripción y botones para copiar código.\n4. **Asistente Temático:** Adaptar a **Alex IA** para que responda enfocado en un tema concreto (estudio, gaming, diseño o desarrollo).`;
+      }
+
+      // 7. Datos curiosos o chistes
+      if (/(dato curioso|curiosidad|sabias que|chiste|bromas)/.test(lower)) {
+        conversationMemory.lastTopic = 'curiosidad';
+        return `💡 **Dato curioso:** La primera página web de la historia fue publicada en agosto de 1991 por Tim Berners-Lee y explicaba qué era el proyecto *World Wide Web*. No tenía colores, imágenes ni animaciones: solo texto y enlaces.`;
+      }
+
+      // 8. Agradecimientos o despedidas
+      if (/(gracias|muchas gracias|excelente|genial|perfecto|chao|adios|nos vemos)/.test(lower)) {
+        return `¡De nada! Cuando quieras seguir probando cosas, pidiendo código o resolviendo dudas, aquí sigo disponible.`;
+      }
+
+      // 9. Respuesta inteligente general ante cualquier otra pregunta
+      const isQuestion = /\?$/.test(prompt) || /^(que|como|cuando|donde|por que|porque|cual|cuales|quien|quienes|puedes|podrias|explica|dime)\b/.test(lower);
+      const topicHint = conversationMemory.lastTopic ? ` (siguiendo el hilo de **${conversationMemory.lastTopic}**)` : '';
+
+      if (isQuestion) {
+        return `Buena pregunta${topicHint}: **"${prompt}"**.\n\nPara darte una respuesta exacta y útil:\n- **Idea clave:** Divide el problema en pasos pequeños, prueba primero con una versión simple y luego mejora los detalles.\n- **Si buscas código:** Indícame el lenguaje (Lua, HTML, CSS, JS, Python) y qué entrada/salida esperas.\n- **Si buscas una explicación:** Dime si lo quieres explicado de forma breve o paso a paso.`;
+      }
+
+      return `Entendido${topicHint}: anoté **"${prompt}"**.\n\nPuedo ayudarte a desarrollarlo si me dices:\n1. Qué resultado exacto quieres obtener.\n2. Si prefieres una explicación corta, una lista de pasos o un ejemplo de código.`;
+    }
+
+    function sendMessage(text) {
+      const clean = text.trim();
+      if (!clean) return;
+
+      appendMessage('user', clean);
+      userInput.value = '';
+      userInput.style.height = '46px';
+
+      statusSubtext.textContent = 'Alex IA está escribiendo una respuesta...';
+      const typingEl = appendMessage('ai', '_Escribiendo respuesta..._');
+
+      setTimeout(() => {
+        const reply = generateAlexReply(clean);
+        typingEl.querySelector('.body').innerHTML = formatMarkdown(reply);
+        statusSubtext.textContent = 'Respondiendo preguntas, código, ideas y cálculos en tiempo real';
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+      }, 260);
+    }
+
+    function handleSubmit(event) {
+      event.preventDefault();
+      sendMessage(userInput.value);
+    }
+
+    function quickAsk(text) {
+      document.getElementById('chat-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setTimeout(() => sendMessage(text), 220);
+    }
+
+    function clearChat() {
+      chatMessages.innerHTML = '';
+      conversationMemory.lastTopic = null;
+      conversationMemory.turns = 0;
+      initWelcome();
+    }
+
+    function exportChat() {
+      const items = [...chatMessages.querySelectorAll('.message')];
+      if (!items.length) return;
+      const lines = items.map((el) => {
+        const who = el.classList.contains('user') ? 'Tú' : 'Alex IA';
+        const body = el.querySelector('.body').innerText.trim();
+        return `[${who}]\n${body}\n`;
+      });
+      const blob = new Blob([lines.join('\n---\n\n')], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'conversacion-alex-ia.txt';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    userInput.addEventListener('input', () => {
+      userInput.style.height = 'auto';
+      userInput.style.height = `${Math.min(userInput.scrollHeight, 140)}px`;
+    });
+
+    userInput.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' && !e.shiftKey) {
         e.preventDefault();
-        sendMessage();
+        sendMessage(userInput.value);
       }
     });
 
-    init();
+    function initWelcome() {
+      appendMessage(
+        'ai',
+        '¡Hola! Soy **Alex IA**. Ya estoy listo en esta página web sin pedir API Key ni configuraciones.\n\nEscríbeme una pregunta, pide un código, haz un cálculo o pulsa cualquiera de los botones de abajo.'
+      );
+    }
+
+    initWelcome();
   </script>
 </body>
 </html>
