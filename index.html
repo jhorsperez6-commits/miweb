@@ -23,7 +23,7 @@
       font-size: 12px;
       line-height: 1.55;
       margin-top: 8px;
-      max-height: 540px;
+      max-height: 520px;
     }
     code {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -40,30 +40,30 @@
 </head>
 <body class="min-h-screen flex flex-col bg-[#09090b] text-zinc-100">
 
-  <!-- Cabecera superior -->
-  <header class="sticky top-0 z-20 flex items-center justify-between px-4 py-3 border-b border-zinc-800/80 bg-[#09090b]/95 backdrop-blur">
-    <div class="flex items-center gap-2">
-      <button id="openSidebarBtn" type="button" class="hidden p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-900" aria-label="Conversaciones">
+  <!-- Cabecera superior ordenada -->
+  <header class="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-2 px-3.5 py-3 border-b border-zinc-800/80 bg-[#09090b]/95 backdrop-blur">
+    <div class="flex items-center gap-2 min-w-0">
+      <button id="openSidebarBtn" type="button" class="hidden p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-900 shrink-0" aria-label="Conversaciones">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
         </svg>
       </button>
-      <span class="text-base font-semibold tracking-tight text-white">Alex</span>
-      <span id="activeUserBadge" class="hidden text-xs px-2 py-0.5 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-300"></span>
+      <span class="text-base font-semibold tracking-tight text-white truncate">Alex</span>
+      <span id="activeUserBadge" class="hidden text-[11px] px-2.5 py-0.5 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-300 truncate max-w-[110px]"></span>
     </div>
 
-    <div class="flex items-center gap-2">
-      <button id="commentsBtn" type="button" class="px-3 py-1.5 text-xs rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-200 hover:bg-zinc-800">
+    <div class="flex items-center gap-1.5 flex-wrap">
+      <button id="commentsBtn" type="button" class="px-2.5 py-1.5 text-xs rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-200 hover:bg-zinc-800">
         Comentarios
       </button>
-      <button id="accountBtn" type="button" class="px-3 py-1.5 text-xs rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-200 hover:bg-zinc-800">
+      <button id="accountBtn" type="button" class="px-2.5 py-1.5 text-xs rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-200 hover:bg-zinc-800">
         Cuenta
       </button>
-      <button id="backHomeBtn" type="button" class="hidden px-3 py-1.5 text-xs rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-300 hover:bg-zinc-800">
+      <button id="backHomeBtn" type="button" class="hidden px-2.5 py-1.5 text-xs rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-300 hover:bg-zinc-800">
         Inicio
       </button>
-      <button id="newChatBtn" type="button" class="hidden px-3 py-1.5 text-xs rounded-lg bg-white text-black font-medium hover:bg-zinc-200">
-        + Nuevo chat
+      <button id="newChatBtn" type="button" class="hidden px-2.5 py-1.5 text-xs rounded-lg bg-white text-black font-medium hover:bg-zinc-200">
+        + Chat
       </button>
     </div>
   </header>
@@ -85,8 +85,8 @@
   <!-- VISTA ACCESO / CREAR USUARIO -->
   <section id="authView" class="hidden flex-1 max-w-md w-full mx-auto px-4 py-10 flex flex-col justify-center space-y-6">
     <div class="space-y-1.5">
-      <h1 class="text-xl font-semibold text-white">Acceso a Alex</h1>
-      <p class="text-xs text-zinc-400 leading-relaxed">Inicia sesión o crea tu usuario para guardar tus scripts, conversaciones y comentarios.</p>
+      <h1 class="text-xl font-semibold text-white">Guardado de cuenta</h1>
+      <p class="text-xs text-zinc-400 leading-relaxed">Inicia sesión o crea tu usuario para guardar tus opciones, conversaciones y comentarios en tu cuenta.</p>
     </div>
 
     <div class="flex gap-2 p-1 rounded-xl bg-zinc-900 border border-zinc-800 text-xs">
@@ -97,7 +97,7 @@
     <form id="authForm" class="space-y-4 p-5 rounded-2xl bg-[#111114] border border-zinc-800">
       <div>
         <label for="authUsername" class="block text-xs text-zinc-400 mb-1.5">Usuario</label>
-        <input id="authUsername" type="text" required placeholder="Ej. JH" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-sm text-white focus:outline-none focus:border-zinc-600" />
+        <input id="authUsername" type="text" required placeholder="Ej. Alex" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-sm text-white focus:outline-none focus:border-zinc-600" />
       </div>
       <div>
         <label for="authPin" class="block text-xs text-zinc-400 mb-1.5">Clave o PIN</label>
@@ -112,22 +112,22 @@
 
   <!-- VISTA COMENTARIOS -->
   <section id="commentsView" class="hidden flex-1 max-w-3xl w-full mx-auto px-4 py-6 space-y-6">
-    <div class="flex items-center justify-between">
+    <div class="flex items-center justify-between gap-2">
       <div>
         <h1 class="text-lg font-semibold text-white">Comentarios</h1>
-        <p class="text-xs text-zinc-400 mt-0.5">Comentarios guardados para enviar luego a la aplicación externa.</p>
+        <p class="text-xs text-zinc-400 mt-0.5">Guardados en tu cuenta para conectar luego con la aplicación de comentarios.</p>
       </div>
-      <button id="closeCommentsBtn" type="button" class="px-3 py-1.5 text-xs rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-300 hover:bg-zinc-800">
+      <button id="closeCommentsBtn" type="button" class="px-3 py-1.5 text-xs rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-300 hover:bg-zinc-800 shrink-0">
         Volver
       </button>
     </div>
 
     <form id="commentForm" class="p-4 rounded-2xl bg-[#111114] border border-zinc-800 space-y-3">
-      <label for="commentTextarea" class="block text-xs text-zinc-300">Deja tu comentario</label>
-      <textarea id="commentTextarea" rows="3" placeholder="Escribe aquí tu comentario o función pendiente..." class="w-full p-3 rounded-xl bg-zinc-950 border border-zinc-800 text-sm text-white focus:outline-none focus:border-zinc-600"></textarea>
-      <div class="flex items-center justify-between">
-        <span id="commentStatus" class="text-xs text-zinc-400">Listo para guardar.</span>
-        <button type="submit" class="px-5 py-2 rounded-xl bg-white text-black text-xs font-semibold hover:bg-zinc-200">
+      <label for="commentTextarea" class="block text-xs text-zinc-300">Deja tu comentario o función pendiente</label>
+      <textarea id="commentTextarea" rows="3" placeholder="Ej. Falta agregar opción de Aimbot, Hitbox o blabla..." class="w-full p-3 rounded-xl bg-zinc-950 border border-zinc-800 text-sm text-white focus:outline-none focus:border-zinc-600"></textarea>
+      <div class="flex items-center justify-between gap-2">
+        <span id="commentStatus" class="text-xs text-zinc-400">Listo para guardar en tu cuenta.</span>
+        <button type="submit" class="px-4 py-2 rounded-xl bg-white text-black text-xs font-semibold hover:bg-zinc-200 shrink-0">
           Guardar comentario
         </button>
       </div>
@@ -136,45 +136,20 @@
     <div id="commentsList" class="space-y-2.5"></div>
   </section>
 
-  <!-- VISTA 1: INICIO -->
-  <main id="homeView" class="hidden flex-1 max-w-4xl w-full mx-auto px-4 py-6 flex flex-col justify-between space-y-6">
-    <div class="space-y-5">
-      <div>
-        <h1 class="text-lg font-semibold text-white">Opciones disponibles</h1>
-        <p class="text-xs text-zinc-400 mt-0.5">Capacidades disponibles para armar tu script según lo que indiques.</p>
+  <!-- VISTA 1: INICIO (Opciones y guardado de cuenta) -->
+  <main id="homeView" class="hidden flex-1 max-w-4xl w-full mx-auto px-4 py-5 flex flex-col justify-between space-y-6">
+    <div class="space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h1 class="text-lg font-semibold text-white">Opciones</h1>
+          <p class="text-xs text-zinc-400 mt-0.5">Lista de opciones y guardado de cuenta activo.</p>
+        </div>
+        <span id="accountSavedPill" class="text-[11px] px-2.5 py-1 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-300 shrink-0">
+          Cuenta guardada
+        </span>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-        <div class="p-4 rounded-2xl bg-[#111114] border border-zinc-800 space-y-1.5">
-          <div class="text-sm font-medium text-white">Ventanas y Pestañas</div>
-          <p class="text-xs text-zinc-400 leading-relaxed">Nombres exactos solicitados, pestañas limpias y actualización por petición.</p>
-        </div>
-
-        <div class="p-4 rounded-2xl bg-[#111114] border border-zinc-800 space-y-1.5">
-          <div class="text-sm font-medium text-white">Controles a Medida</div>
-          <p class="text-xs text-zinc-400 leading-relaxed">Botones, interruptores, deslizadores y ajustes creados según tu orden.</p>
-        </div>
-
-        <div class="p-4 rounded-2xl bg-[#111114] border border-zinc-800 space-y-1.5">
-          <div class="text-sm font-medium text-white">Movimiento y Mapa</div>
-          <p class="text-xs text-zinc-400 leading-relaxed">Fly con controles táctiles, Speed y desplazamiento bajo el mapa.</p>
-        </div>
-
-        <div class="p-4 rounded-2xl bg-[#111114] border border-zinc-800 space-y-1.5">
-          <div class="text-sm font-medium text-white">Visuales y ESP</div>
-          <p class="text-xs text-zinc-400 leading-relaxed">Resaltado de jugadores con color y transparencia configurables.</p>
-        </div>
-
-        <div class="p-4 rounded-2xl bg-[#111114] border border-zinc-800 space-y-1.5">
-          <div class="text-sm font-medium text-white">Estructuras y Avatar</div>
-          <p class="text-xs text-zinc-400 leading-relaxed">Herramienta delete con restauración y ajustes visuales del personaje.</p>
-        </div>
-
-        <div class="p-4 rounded-2xl bg-[#111114] border border-zinc-800 space-y-1.5">
-          <div class="text-sm font-medium text-white">Opciones Pendientes y Voz</div>
-          <p class="text-xs text-zinc-400 leading-relaxed">Aviso cuando falta una opción, buzón de comentarios y modo de voz continuo.</p>
-        </div>
-      </div>
+      <div id="optionsCatalogGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
     </div>
 
     <div class="pt-2 pb-4 flex justify-center">
@@ -186,7 +161,7 @@
 
   <!-- VISTA 2: CONVERSACIÓN CON ALEX -->
   <main id="chatView" class="hidden flex-1 flex-col max-w-3xl w-full mx-auto">
-    <div id="messagesList" class="flex-1 overflow-y-auto px-4 py-6 space-y-5"></div>
+    <div id="messagesList" class="flex-1 overflow-y-auto px-4 py-6 space-y-6"></div>
 
     <form id="chatForm" class="sticky bottom-0 p-3 sm:p-4 bg-[#09090b]">
       <div class="flex items-end gap-2 p-2 rounded-2xl bg-[#141417] border border-zinc-800 focus-within:border-zinc-600">
@@ -250,8 +225,20 @@
   </div>
 
   <script>
-    const USERS_KEY = "alex_v1_users";
-    const SESSION_USER_KEY = "alex_v1_active_user";
+    const USERS_KEY = "alex_v2_users";
+    const SESSION_USER_KEY = "alex_v2_active_user";
+
+    const OPTIONS_LIST = [
+      { id: "aimbot", title: "Aimbot", status: "No ingresada", desc: "Pendiente de ingreso · Deja comentario para agregar." },
+      { id: "esp", title: "ESP", status: "Disponible", desc: "Resaltado de jugadores con color y transparencia." },
+      { id: "fly", title: "Fly", status: "Disponible", desc: "Desplazamiento aéreo con velocidad configurable." },
+      { id: "speed", title: "Speed", status: "Disponible", desc: "Ajuste de velocidad de movimiento del personaje." },
+      { id: "undermap", title: "Under Map", status: "Disponible", desc: "Desplazamiento bajo el mapa con profundidad ajustable." },
+      { id: "structures", title: "Estructuras", status: "Disponible", desc: "Herramienta delete y restauración de piezas." },
+      { id: "avatar", title: "Avatar", status: "Disponible", desc: "Opciones visuales del personaje como headless." },
+      { id: "killall", title: "Kill All", status: "No ingresada", desc: "Pendiente de ingreso · Registra tu comentario." },
+      { id: "hitbox", title: "Hitbox · Blabla", status: "No ingresada", desc: "Otras opciones aún no ingresadas se guardan en Comentarios." }
+    ];
 
     let users = [];
     let activeUser = null;
@@ -275,6 +262,7 @@
     const commentsBtn = document.getElementById("commentsBtn");
     const accountBtn = document.getElementById("accountBtn");
     const activeUserBadge = document.getElementById("activeUserBadge");
+    const accountSavedPill = document.getElementById("accountSavedPill");
 
     const chatsDrawer = document.getElementById("chatsDrawer");
     const chatSessionsList = document.getElementById("chatSessionsList");
@@ -337,7 +325,7 @@
       window.speechSynthesis.speak(utter);
     }
 
-    // ===== USUARIOS, SESIONES Y COMENTARIOS =====
+    // ===== CUENTA, SESIONES Y COMENTARIOS =====
     function loadUsers() {
       try {
         users = JSON.parse(localStorage.getItem(USERS_KEY) || "[]");
@@ -351,7 +339,57 @@
     }
 
     function userDataKey(suffix) {
-      return `alex_v1_${activeUser.toLowerCase()}_${suffix}`;
+      return `alex_v2_${activeUser.toLowerCase()}_${suffix}`;
+    }
+
+    function renderOptionsCatalog() {
+      const grid = document.getElementById("optionsCatalogGrid");
+      if (!grid) return;
+      grid.innerHTML = "";
+
+      OPTIONS_LIST.forEach((opt) => {
+        const isPending = opt.status !== "Disponible";
+        const card = document.createElement("div");
+        card.className = "p-4 rounded-2xl bg-[#111114] border border-zinc-800 flex flex-col justify-between gap-2";
+
+        const top = document.createElement("div");
+        top.className = "flex items-center justify-between gap-2";
+
+        const title = document.createElement("div");
+        title.className = "text-sm font-medium text-white";
+        title.textContent = opt.title;
+
+        const badge = document.createElement("span");
+        badge.className = isPending
+          ? "text-[10px] px-2 py-0.5 rounded-full bg-zinc-900 border border-zinc-700 text-zinc-300 shrink-0"
+          : "text-[10px] px-2 py-0.5 rounded-full bg-zinc-800/90 text-zinc-200 shrink-0";
+        badge.textContent = opt.status;
+
+        top.appendChild(title);
+        top.appendChild(badge);
+
+        const desc = document.createElement("p");
+        desc.className = "text-xs text-zinc-400 leading-relaxed";
+        desc.textContent = opt.desc;
+
+        card.appendChild(top);
+        card.appendChild(desc);
+
+        if (isPending) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "mt-1 self-start text-[11px] text-zinc-300 underline hover:text-white";
+          btn.textContent = "Dejar comentario";
+          btn.addEventListener("click", () => {
+            document.getElementById("commentTextarea").value = `Opción pendiente: ${opt.title}`;
+            renderCommentsList();
+            showView("commentsView");
+          });
+          card.appendChild(btn);
+        }
+
+        grid.appendChild(card);
+      });
     }
 
     function loadUserData() {
@@ -369,6 +407,8 @@
       currentSessionId = sessions[0]?.id || null;
       activeUserBadge.textContent = activeUser;
       activeUserBadge.classList.remove("hidden");
+      accountSavedPill.textContent = `Cuenta: ${activeUser} · Guardado`;
+      renderOptionsCatalog();
     }
 
     function saveUserData() {
@@ -397,6 +437,9 @@
       commentsBtn.classList.toggle("hidden", isAuth);
       accountBtn.classList.toggle("hidden", isAuth);
 
+      if (viewId === "homeView") {
+        renderOptionsCatalog();
+      }
       if (viewId === "homeView" || viewId === "chatView") {
         previousView = viewId;
       }
@@ -435,7 +478,7 @@
       saveUserData();
       renderCommentsList();
       if (!autoNote) {
-        document.getElementById("commentStatus").textContent = "Comentario guardado.";
+        document.getElementById("commentStatus").textContent = "Guardado en tu cuenta.";
       }
     }
 
@@ -604,7 +647,7 @@
         } else {
           row.className = "flex justify-start";
           const box = document.createElement("div");
-          box.className = "w-full space-y-2 text-sm text-zinc-200";
+          box.className = "w-full p-4 rounded-2xl bg-[#111114] border border-zinc-800/90 space-y-3 text-sm text-zinc-200";
 
           const top = document.createElement("div");
           top.className = "flex items-center justify-between";
@@ -622,7 +665,7 @@
 
           if (m.analysis) {
             const an = document.createElement("div");
-            an.className = "text-xs text-zinc-400 bg-zinc-900/80 border border-zinc-800/90 rounded-xl px-3 py-2 whitespace-pre-wrap";
+            an.className = "text-xs text-zinc-400 bg-zinc-950/90 border border-zinc-800/80 rounded-xl px-3 py-2 whitespace-pre-wrap";
             an.textContent = m.analysis;
             box.appendChild(an);
           }
@@ -636,11 +679,11 @@
 
           if (m.code) {
             const wrap = document.createElement("div");
-            wrap.className = "space-y-1.5";
+            wrap.className = "space-y-1.5 pt-1";
 
             const bar = document.createElement("div");
-            bar.className = "flex items-center justify-between text-xs text-zinc-400 pt-1";
-            bar.innerHTML = `<span>Luau · V1 (${m.code.split("\n").length} líneas)</span>`;
+            bar.className = "flex items-center justify-between text-xs text-zinc-400";
+            bar.innerHTML = `<span>Luau · V2 (${m.code.split("\n").length} líneas)</span>`;
 
             const copyBtn = document.createElement("button");
             copyBtn.type = "button";
@@ -675,7 +718,7 @@
 
     // ===== MÓDULOS REGISTRADOS =====
     const REGISTERED_MODULES = {
-      fly: (winTitle) => `local FlyTab = MainSection:Tab({ Title = "Fly", Icon = "solar:rocket-bold" })
+      fly: () => `local FlyTab = MainSection:Tab({ Title = "Fly", Icon = "solar:rocket-bold" })
 local flyEnabled = false
 local flySpeed = 60
 local flyConn = nil
@@ -743,7 +786,7 @@ FlyTab:Slider({
     Callback = function(v) flySpeed = v end
 })`,
 
-      speed: (winTitle) => `local SpeedTab = MainSection:Tab({ Title = "Speed", Icon = "solar:walking-bold" })
+      speed: () => `local SpeedTab = MainSection:Tab({ Title = "Speed", Icon = "solar:walking-bold" })
 local speedEnabled = false
 local speedValue = 36
 
@@ -775,7 +818,7 @@ SpeedTab:Slider({
     Callback = function(v) speedValue = v end
 })`,
 
-      undermap: (winTitle) => `local UnderTab = MainSection:Tab({ Title = "Under Map", Icon = "solar:layers-minimalistic-bold" })
+      undermap: () => `local UnderTab = MainSection:Tab({ Title = "Under Map", Icon = "solar:layers-minimalistic-bold" })
 local underEnabled = false
 local underDepth = 45
 local baseY = nil
@@ -847,7 +890,7 @@ UnderTab:Slider({
     Callback = function(v) underDepth = v end
 })`,
 
-      esp: (winTitle) => `local EspTab = MainSection:Tab({ Title = "ESP", Icon = "solar:eye-bold" })
+      esp: () => `local EspTab = MainSection:Tab({ Title = "ESP", Icon = "solar:eye-bold" })
 local espEnabled = false
 local espColor = Color3.fromRGB(255, 255, 255)
 local espTransp = 0.85
@@ -855,10 +898,10 @@ local espTransp = 0.85
 local function syncEsp()
     for _, plr in ipairs(Players:GetPlayers()) do
         if plr ~= player and plr.Character then
-            local hl = plr.Character:FindFirstChild("AlexV1ESP")
+            local hl = plr.Character:FindFirstChild("AlexV2ESP")
             if espEnabled then
                 local h = hl or Instance.new("Highlight")
-                h.Name = "AlexV1ESP"
+                h.Name = "AlexV2ESP"
                 h.FillColor = espColor
                 h.FillTransparency = espTransp
                 h.OutlineColor = espColor
@@ -889,9 +932,9 @@ EspTab:Colorpicker({
     end
 })`,
 
-      structures: (winTitle) => `local StructTab = MainSection:Tab({ Title = "Estructuras", Icon = "solar:buildings-bold" })
-local vault = ReplicatedStorage:FindFirstChild("AlexV1Vault") or Instance.new("Folder")
-vault.Name = "AlexV1Vault"
+      structures: () => `local StructTab = MainSection:Tab({ Title = "Estructuras", Icon = "solar:buildings-bold" })
+local vault = ReplicatedStorage:FindFirstChild("AlexV2Vault") or Instance.new("Folder")
+vault.Name = "AlexV2Vault"
 vault.Parent = ReplicatedStorage
 
 StructTab:Button({
@@ -927,7 +970,7 @@ StructTab:Button({
     end
 })`,
 
-      avatar: (winTitle) => `local AvatarTab = MainSection:Tab({ Title = "Avatar", Icon = "solar:crown-star-bold" })
+      avatar: () => `local AvatarTab = MainSection:Tab({ Title = "Avatar", Icon = "solar:crown-star-bold" })
 local headless = false
 
 local function applyHeadless()
@@ -961,33 +1004,52 @@ AvatarTab:Toggle({
       return word;
     }
 
-    function detectUnregisteredOptions(q) {
+    function detectRegisteredModules(q) {
+      const list = [];
+      const add = (k) => { if (!list.includes(k)) list.push(k); };
+      if (/\bfly\b|\bvolar\b/.test(q)) add("fly");
+      if (/\bspeed\b|\bvelocidad\b/.test(q)) add("speed");
+      if (/\bunder\s*map\b|\bdebajo\b|\bmapa\b/.test(q)) add("undermap");
+      if (/\besp\b|\bvisual\b/.test(q)) add("esp");
+      if (/\bdelete\b|\bestructura\b|\bestructuras\b/.test(q)) add("structures");
+      if (/\bheadless\b|\bavatar\b/.test(q)) add("avatar");
+      return list;
+    }
+
+    function detectUnregisteredOptions(prompt, q) {
       const missing = [];
-      const checks = [
+      const addMissing = (label) => {
+        const clean = label.trim();
+        if (clean && !missing.some((x) => x.toLowerCase() === clean.toLowerCase())) {
+          missing.push(clean);
+        }
+      };
+
+      const knownPending = [
         { label: "Aimbot", terms: ["aimbot", "silent aim", "auto shoot", "fov"] },
         { label: "Kill All", terms: ["kill all", "killall"] },
         { label: "Hitbox", terms: ["hitbox"] },
         { label: "Noclip", terms: ["noclip"] },
         { label: "Teleport", terms: ["teleport", "teletransportar"] }
       ];
-      checks.forEach((c) => {
-        if (c.terms.some((t) => q.includes(t))) {
-          missing.push(c.label);
+
+      knownPending.forEach((item) => {
+        if (item.terms.some((t) => q.includes(t))) {
+          addMissing(item.label);
         }
       });
-      return missing;
-    }
 
-    function detectRegisteredModules(q) {
-      const list = [];
-      const add = (k) => { if (!list.includes(k)) list.push(k); };
-      if (q.includes("fly") || q.includes("volar")) add("fly");
-      if (q.includes("speed") || q.includes("velocidad")) add("speed");
-      if (q.includes("under") || q.includes("debajo") || q.includes("mapa")) add("undermap");
-      if (q.includes("esp") || q.includes("visual")) add("esp");
-      if (q.includes("delete") || q.includes("estructura")) add("structures");
-      if (q.includes("headless") || q.includes("avatar")) add("avatar");
-      return list;
+      const matches = [...prompt.matchAll(/(?:opci[oó]n|funcion|función|m[oó]dulo|option)\s+(?:de\s+|para\s+|llamad[oa]\s+)?["']?([A-Za-z0-9_.-]{2,24})["']?/gi)];
+      matches.forEach((m) => {
+        const candidate = m[1].trim().toLowerCase();
+        const isRegistered =
+          ["fly", "volar", "speed", "velocidad", "under", "undermap", "debajo", "mapa", "esp", "visual", "delete", "estructura", "estructuras", "headless", "avatar"].includes(candidate);
+        if (!isRegistered) {
+          addMissing(m[1].trim());
+        }
+      });
+
+      return missing;
     }
 
     function detectCustomButtons(prompt) {
@@ -1016,7 +1078,7 @@ AvatarTab:Toggle({
         st.windowTitle = exactTitle;
       }
 
-      const missing = detectUnregisteredOptions(q);
+      const missing = detectUnregisteredOptions(prompt, q);
       const foundModules = detectRegisteredModules(q);
       const foundButtons = detectCustomButtons(prompt);
 
@@ -1033,15 +1095,14 @@ AvatarTab:Toggle({
       session.projectState = st;
 
       const analysis = [
-        `Nombre asignado: "${st.windowTitle}"`,
-        `Módulos activos: ${st.modules.length > 0 ? st.modules.join(", ") : "ninguno"}`,
-        `Controles personalizados: ${st.customControls.length > 0 ? st.customControls.join(", ") : "ninguno"}`,
-        `Opciones no ingresadas detectadas: ${missing.length > 0 ? missing.join(", ") : "ninguna"}`
+        `Nombre: "${st.windowTitle}"`,
+        `Opciones activas: ${st.modules.length > 0 ? st.modules.join(", ") : "ninguna"}`,
+        `Opciones no ingresadas: ${missing.length > 0 ? missing.join(", ") : "ninguna"}`
       ].join(" · ");
 
       if (missing.length > 0 && st.modules.length === 0 && st.customControls.length === 0) {
         const missingText = missing.join(", ");
-        const msg = `Esa opción (${missingText}) todavía no ha sido ingresada. Por favor, deja tu comentario aquí o en la sección Comentarios porque luego la enviaremos a la otra aplicación.`;
+        const msg = `Esa opción (${missingText}) todavía no ha sido ingresada. Por favor, deja tu comentario aquí o en la sección Comentarios porque luego lo enviaremos a la otra aplicación.`;
         addComment(`Opción no ingresada (${missingText}) -> "${prompt}"`, true);
         return { analysis, explanation: msg, code: "" };
       }
@@ -1065,7 +1126,7 @@ local WindUI = loadstring(source)()
 local Window = WindUI:CreateWindow({
     Title = "${luaTitle}",
     Author = "Alex",
-    Folder = "Alex_V1"
+    Folder = "Alex_V2"
 })
 
 local MainSection = Window:Section({
@@ -1074,7 +1135,7 @@ local MainSection = Window:Section({
 })`;
 
       const bodyParts = st.modules
-        .map((k) => (REGISTERED_MODULES[k] ? REGISTERED_MODULES[k](luaTitle) : ""))
+        .map((k) => (REGISTERED_MODULES[k] ? REGISTERED_MODULES[k]() : ""))
         .filter(Boolean);
 
       if (st.customControls.length > 0) {
@@ -1118,7 +1179,7 @@ MainTab:Button({
       let explanation = `Listo. Armé el código con el nombre "${st.windowTitle}" y solo lo que pediste.`;
       if (missing.length > 0) {
         const missingText = missing.join(", ");
-        explanation += ` Nota: la opción (${missingText}) todavía no ha sido ingresada; deja tu comentario aquí o en Comentarios para sumarla después.`;
+        explanation += ` La opción (${missingText}) todavía no ha sido ingresada; deja tu comentario en Comentarios para sumarla después.`;
         addComment(`Opción no ingresada (${missingText}) en petición: "${prompt}"`, true);
       }
 
@@ -1148,7 +1209,7 @@ MainTab:Button({
         for (let i = 0; i < words.length; i++) {
           msg.explanation += (i > 0 ? " " : "") + words[i];
           renderMessages();
-          await new Promise((r) => setTimeout(r, 38));
+          await new Promise((r) => setTimeout(r, 35));
         }
       }
 
@@ -1158,7 +1219,7 @@ MainTab:Button({
         for (let i = 0; i < lines.length; i += chunkSize) {
           msg.code += (msg.code ? "\n" : "") + lines.slice(i, i + chunkSize).join("\n");
           renderMessages();
-          await new Promise((r) => setTimeout(r, 42));
+          await new Promise((r) => setTimeout(r, 40));
         }
       }
 
