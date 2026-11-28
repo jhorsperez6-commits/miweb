@@ -3,206 +3,255 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Alex</title>
+  <title>Alex · Hub & Comunidad</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    :root {
-      color-scheme: dark;
-    }
+    :root { color-scheme: dark; }
     body {
-      background-color: #09090b;
-      color: #f4f4f5;
+      background-color: #0b0d12;
+      color: #f1f5f9;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
     pre {
-      background: #0b0b0e;
-      border: 1px solid #27272a;
+      background: #080a0f;
+      border: 1px solid #1e2433;
       border-radius: 12px;
       padding: 14px;
       overflow-x: auto;
       font-size: 12px;
       line-height: 1.55;
       margin-top: 8px;
-      max-height: 540px;
+      max-height: 500px;
     }
-    code {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    }
-    .pulse-ring {
-      animation: pulseRing 1.6s infinite;
-    }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .pulse-ring { animation: pulseRing 1.6s infinite; }
     @keyframes pulseRing {
-      0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.35); }
-      70% { box-shadow: 0 0 0 18px rgba(255, 255, 255, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); }
+      0% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.45); }
+      70% { box-shadow: 0 0 0 18px rgba(99, 102, 241, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0); }
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col bg-[#09090b] text-zinc-100">
+<body class="min-h-screen flex flex-col bg-[#0b0d12] text-slate-100">
 
-  <!-- Cabecera superior -->
-  <header class="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-2 px-3.5 py-3 border-b border-zinc-800/80 bg-[#09090b]/95 backdrop-blur">
-    <div class="flex items-center gap-2 min-w-0">
-      <button id="openSidebarBtn" type="button" class="hidden p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-900 shrink-0" aria-label="Conversaciones">
+  <!-- Barra Superior -->
+  <header class="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-slate-800/80 bg-[#0b0d12]/95 backdrop-blur">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <button id="openSidebarBtn" type="button" class="hidden p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/70 shrink-0" aria-label="Historial">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
         </svg>
       </button>
-      <span class="text-base font-semibold tracking-tight text-white truncate">Alex</span>
-      <span id="activeUserBadge" class="hidden text-[11px] px-2.5 py-0.5 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-300 truncate max-w-[110px]"></span>
+      <div class="flex items-center gap-2">
+        <span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>
+        <span class="text-base font-bold tracking-tight text-white">Alex</span>
+      </div>
+      <div id="headerUserIdentity" class="hidden items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-900 border border-slate-800 text-xs">
+        <span id="headerUsername" class="font-medium text-slate-200 truncate max-w-[110px]"></span>
+        <span id="headerEquippedBadge" class="inline-flex items-center"></span>
+      </div>
     </div>
 
-    <div class="flex items-center gap-1.5 flex-wrap">
-      <button id="accountBtn" type="button" class="px-2.5 py-1.5 text-xs rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-200 hover:bg-zinc-800">
-        Cuenta
-      </button>
-      <button id="backHomeBtn" type="button" class="hidden px-2.5 py-1.5 text-xs rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-300 hover:bg-zinc-800">
-        Inicio
-      </button>
-      <button id="newChatBtn" type="button" class="hidden px-2.5 py-1.5 text-xs rounded-lg bg-white text-black font-medium hover:bg-zinc-200">
-        + Chat
-      </button>
-    </div>
+    <nav id="mainNavBar" class="hidden flex items-center gap-1.5 flex-wrap">
+      <button type="button" data-nav="builderView" class="nav-pill px-3 py-1.5 text-xs rounded-lg bg-indigo-600 text-white font-medium">Constructor</button>
+      <button type="button" data-nav="communityView" class="nav-pill px-3 py-1.5 text-xs rounded-lg bg-slate-900 border border-slate-800 text-slate-300 hover:bg-slate-800">Scripts Públicos</button>
+      <button type="button" data-nav="chatView" class="nav-pill px-3 py-1.5 text-xs rounded-lg bg-slate-900 border border-slate-800 text-slate-300 hover:bg-slate-800">Chat Alex</button>
+      <button type="button" data-nav="profileView" class="nav-pill px-3 py-1.5 text-xs rounded-lg bg-slate-900 border border-slate-800 text-slate-300 hover:bg-slate-800">Mi Perfil</button>
+      <button id="logoutBtn" type="button" class="px-2.5 py-1.5 text-xs rounded-lg bg-slate-900 border border-slate-800 text-rose-400 hover:bg-slate-800">Salir</button>
+    </nav>
   </header>
 
-  <!-- Panel lateral de conversaciones -->
-  <aside id="chatsDrawer" class="fixed inset-y-0 left-0 z-30 w-72 bg-[#0e0e11] border-r border-zinc-800 transform -translate-x-full transition-transform duration-200 flex flex-col">
-    <div class="flex items-center justify-between px-4 py-3.5 border-b border-zinc-800">
-      <span class="text-sm font-medium text-zinc-200">Conversaciones</span>
-      <button id="closeSidebarBtn" type="button" class="p-1.5 rounded text-zinc-400 hover:text-white hover:bg-zinc-900">✕</button>
+  <!-- Panel lateral de chats -->
+  <aside id="chatsDrawer" class="fixed inset-y-0 left-0 z-30 w-72 bg-[#0f131c] border-r border-slate-800 transform -translate-x-full transition-transform duration-200 flex flex-col">
+    <div class="flex items-center justify-between px-4 py-3.5 border-b border-slate-800">
+      <span class="text-sm font-semibold text-slate-200">Conversaciones</span>
+      <button id="closeSidebarBtn" type="button" class="p-1.5 rounded text-slate-400 hover:text-white hover:bg-slate-800">✕</button>
     </div>
-    <div class="p-3 border-b border-zinc-800/80">
-      <button id="drawerNewChatBtn" type="button" class="w-full py-2 px-3 rounded-xl bg-white text-black text-xs font-medium hover:bg-zinc-200">
+    <div class="p-3 border-b border-slate-800/80">
+      <button id="drawerNewChatBtn" type="button" class="w-full py-2 px-3 rounded-xl bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-500">
         + Nueva conversación
       </button>
     </div>
     <div id="chatSessionsList" class="flex-1 overflow-y-auto p-3 space-y-2 text-xs"></div>
   </aside>
 
-  <!-- VISTA ACCESO / CREAR USUARIO -->
+  <!-- VISTA ACCESO / REGISTRO -->
   <section id="authView" class="hidden flex-1 max-w-md w-full mx-auto px-4 py-10 flex flex-col justify-center space-y-6">
     <div class="space-y-1.5">
-      <h1 class="text-xl font-semibold text-white">Acceso a Alex</h1>
-      <p class="text-xs text-zinc-400 leading-relaxed">Inicia sesión o crea tu cuenta para guardar tus configuraciones y scripts.</p>
+      <h1 class="text-2xl font-bold text-white">Bienvenido a Alex</h1>
+      <p class="text-xs text-slate-400 leading-relaxed">Crea tu cuenta o inicia sesión para construir scripts, equipar tu insignia y publicar en la comunidad.</p>
     </div>
 
-    <div class="flex gap-2 p-1 rounded-xl bg-zinc-900 border border-zinc-800 text-xs">
-      <button id="tabLoginBtn" type="button" class="flex-1 py-2 rounded-lg bg-white text-black font-medium">Iniciar sesión</button>
-      <button id="tabRegisterBtn" type="button" class="flex-1 py-2 rounded-lg text-zinc-300 hover:text-white">Crear usuario</button>
+    <div class="flex gap-2 p-1 rounded-xl bg-slate-900 border border-slate-800 text-xs">
+      <button id="tabLoginBtn" type="button" class="flex-1 py-2 rounded-lg bg-indigo-600 text-white font-semibold">Iniciar sesión</button>
+      <button id="tabRegisterBtn" type="button" class="flex-1 py-2 rounded-lg text-slate-300 hover:text-white">Crear usuario</button>
     </div>
 
-    <form id="authForm" class="space-y-4 p-5 rounded-2xl bg-[#111114] border border-zinc-800">
+    <form id="authForm" class="space-y-4 p-5 rounded-2xl bg-[#111520] border border-slate-800">
       <div>
-        <label for="authUsername" class="block text-xs text-zinc-400 mb-1.5">Usuario</label>
-        <input id="authUsername" type="text" required placeholder="Ej. Alex" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-sm text-white focus:outline-none focus:border-zinc-600" />
+        <label for="authUsername" class="block text-xs text-slate-400 mb-1.5">Usuario</label>
+        <input id="authUsername" type="text" required placeholder="Ej. Alex" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0b0d12] border border-slate-800 text-sm text-white focus:outline-none focus:border-indigo-500" />
       </div>
       <div>
-        <label for="authPin" class="block text-xs text-zinc-400 mb-1.5">Clave o PIN</label>
-        <input id="authPin" type="password" required placeholder="Tu clave" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-sm text-white focus:outline-none focus:border-zinc-600" />
+        <label for="authPin" class="block text-xs text-slate-400 mb-1.5">Contraseña o PIN</label>
+        <input id="authPin" type="password" required placeholder="Tu clave" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0b0d12] border border-slate-800 text-sm text-white focus:outline-none focus:border-indigo-500" />
       </div>
-      <p id="authError" class="text-xs text-red-400 hidden"></p>
-      <button id="authSubmitBtn" type="submit" class="w-full py-3 rounded-xl bg-white text-black text-sm font-semibold hover:bg-zinc-200 transition">
+      <p id="authError" class="text-xs text-rose-400 hidden"></p>
+      <button id="authSubmitBtn" type="submit" class="w-full py-3 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-500 transition">
         Entrar
       </button>
     </form>
   </section>
 
-  <!-- VISTA 1: CONSTRUCTOR RÁPIDO (NOMBRE, KEY, OPCIONES Y PESTAÑAS) -->
-  <main id="homeView" class="hidden flex-1 max-w-4xl w-full mx-auto px-4 py-5 flex flex-col justify-between space-y-6">
+  <!-- VISTA 1: CONSTRUCTOR VISUAL -->
+  <main id="builderView" class="hidden flex-1 max-w-5xl w-full mx-auto px-4 py-6 flex-col justify-between space-y-6">
     <div class="space-y-5">
       <div class="flex items-start justify-between gap-3 flex-wrap">
         <div>
-          <h1 class="text-lg font-semibold text-white">Constructor Alex</h1>
-          <p class="text-xs text-zinc-400 mt-0.5">Configura el nombre, la key, las opciones y decide cuáles llevan pestaña propia.</p>
+          <h1 class="text-xl font-bold text-white">Constructor de Scripts WindUI</h1>
+          <p class="text-xs text-slate-400 mt-0.5">Elige nombre, key, módulos y decide si cada opción lleva pestaña propia o va en General.</p>
         </div>
-        <span id="accountSavedPill" class="text-[11px] px-2.5 py-1 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-300 shrink-0">
-          Cuenta guardada
-        </span>
+        <button id="goPublishFromBuilderBtn" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-600/20 border border-emerald-500/40 text-emerald-300 text-xs font-semibold hover:bg-emerald-600/30">
+          + Publicar un script
+        </button>
       </div>
 
-      <!-- Paso 1 y 2: Nombre del script + Key -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 rounded-2xl bg-[#111114] border border-zinc-800">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 rounded-2xl bg-[#111520] border border-slate-800">
         <div>
-          <label for="builderNameInput" class="block text-xs font-medium text-zinc-300 mb-1.5">1. Nombre del Hub / Ventana</label>
-          <input
-            id="builderNameInput"
-            type="text"
-            value="Alex"
-            placeholder="Ej. Alex Hub"
-            class="w-full px-3.5 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-xs text-white focus:outline-none focus:border-zinc-600"
-          />
+          <label for="builderNameInput" class="block text-xs font-medium text-slate-300 mb-1.5">1. Nombre del Hub / Ventana</label>
+          <input id="builderNameInput" type="text" value="Alex" placeholder="Ej. Alex Hub" class="w-full px-3.5 py-2 rounded-xl bg-[#0b0d12] border border-slate-800 text-xs text-white focus:outline-none focus:border-indigo-500" />
         </div>
         <div>
-          <label for="builderKeyInput" class="block text-xs font-medium text-zinc-300 mb-1.5">2. Key del script</label>
-          <input
-            id="builderKeyInput"
-            type="text"
-            placeholder="Ej. ALEX-VIP-2026"
-            class="w-full px-3.5 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-xs text-white font-mono focus:outline-none focus:border-zinc-600"
-          />
-        </div>
-      </div>
-
-      <!-- Paso 3: Selector de opciones y pestañas -->
-      <div class="space-y-3">
-        <div class="flex items-center justify-between gap-2 flex-wrap">
-          <span class="text-xs font-medium text-zinc-300">3. Selecciona opciones y tipo de pestaña</span>
-          <div class="flex items-center gap-2 text-xs">
-            <button id="selectAllOptsBtn" type="button" class="px-2.5 py-1 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-300 hover:bg-zinc-800">
-              Seleccionar todo
-            </button>
-            <button id="clearOptsBtn" type="button" class="px-2.5 py-1 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-300 hover:bg-zinc-800">
-              Limpiar
-            </button>
+          <label for="builderKeyInput" class="block text-xs font-medium text-slate-300 mb-1.5">2. Key del script (opcional)</label>
+          <div class="flex gap-2">
+            <input id="builderKeyInput" type="text" placeholder="Ej. ALEX-KEY-2026" class="flex-1 px-3.5 py-2 rounded-xl bg-[#0b0d12] border border-slate-800 text-xs text-white font-mono focus:outline-none focus:border-indigo-500" />
+            <button id="builderGenKeyBtn" type="button" class="px-3 py-2 rounded-xl bg-slate-800 text-slate-200 text-xs hover:bg-slate-700 shrink-0">Generar</button>
           </div>
         </div>
+      </div>
 
+      <div class="space-y-3">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <span class="text-xs font-semibold text-slate-300">3. Módulos y pestañas</span>
+          <div class="flex items-center gap-2 text-xs">
+            <button id="selectAllOptsBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-slate-300 hover:bg-slate-800">Seleccionar todo</button>
+            <button id="clearOptsBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-slate-300 hover:bg-slate-800">Limpiar</button>
+          </div>
+        </div>
         <div id="builderOptionsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
       </div>
     </div>
 
     <div class="pt-2 pb-4 flex flex-col sm:flex-row items-center justify-center gap-3">
-      <button id="generateVisualScriptBtn" type="button" class="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-white text-black text-sm font-semibold hover:bg-zinc-200 transition">
-        Generar script ahora
-      </button>
-      <button id="openChatOnlyBtn" type="button" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-zinc-900 border border-zinc-800 text-zinc-200 text-sm font-medium hover:bg-zinc-800 transition">
-        Abrir chat Alex
+      <button id="generateVisualScriptBtn" type="button" class="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-500 transition">
+        Generar código ahora
       </button>
     </div>
   </main>
 
-  <!-- VISTA 2: CONVERSACIÓN CON ALEX -->
+  <!-- VISTA 2: COMUNIDAD Y PUBLICACIÓN DE SCRIPTS -->
+  <main id="communityView" class="hidden flex-1 max-w-5xl w-full mx-auto px-4 py-6 flex-col space-y-6">
+    <div class="flex items-center justify-between gap-3 flex-wrap">
+      <div>
+        <h1 class="text-xl font-bold text-white">Scripts Publicados</h1>
+        <p class="text-xs text-slate-400 mt-0.5">Explora scripts de la comunidad con la insignia de su creador o publica el tuyo.</p>
+      </div>
+      <button id="togglePublishFormBtn" type="button" class="px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-500">
+        + Publicar mi script
+      </button>
+    </div>
+
+    <!-- Formulario de publicación paso a paso (Nombre -> Script -> ¿Tiene Key? Sí/No) -->
+    <form id="publishScriptForm" class="hidden p-5 rounded-2xl bg-[#111520] border border-indigo-500/40 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-bold text-white">Publicar nuevo script</h2>
+        <button id="cancelPublishBtn" type="button" class="text-xs text-slate-400 hover:text-white">Cerrar ✕</button>
+      </div>
+
+      <div>
+        <label for="pubScriptName" class="block text-xs text-slate-300 mb-1.5">1. Nombre del script</label>
+        <input id="pubScriptName" type="text" required placeholder="Ej. Alex Hub V5" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0b0d12] border border-slate-800 text-xs text-white focus:outline-none focus:border-indigo-500" />
+      </div>
+
+      <div>
+        <label for="pubScriptCode" class="block text-xs text-slate-300 mb-1.5">2. Código del script (Luau)</label>
+        <textarea id="pubScriptCode" rows="5" required placeholder="Pega aquí tu script completo..." class="w-full px-3.5 py-2.5 rounded-xl bg-[#0b0d12] border border-slate-800 text-xs text-white font-mono focus:outline-none focus:border-indigo-500"></textarea>
+      </div>
+
+      <div class="space-y-2.5">
+        <span class="block text-xs text-slate-300">3. ¿Este script lleva Key?</span>
+        <div class="flex gap-2">
+          <button id="pubKeyNoBtn" type="button" class="flex-1 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold">No (Sin Key)</button>
+          <button id="pubKeyYesBtn" type="button" class="flex-1 py-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 text-xs font-semibold hover:bg-slate-800">Sí (Con Key)</button>
+        </div>
+      </div>
+
+      <!-- Sub-panel cuando toca "Sí" -->
+      <div id="pubKeyBox" class="hidden p-4 rounded-xl bg-[#0b0d12] border border-slate-800 space-y-2.5">
+        <label for="pubKeyValue" class="block text-xs text-slate-300">Escribe la Key o genérala automáticamente</label>
+        <div class="flex gap-2 flex-col sm:flex-row">
+          <input id="pubKeyValue" type="text" placeholder="Ej. ALEX-9482-VIP" class="flex-1 px-3.5 py-2 rounded-xl bg-[#111520] border border-slate-800 text-xs text-white font-mono focus:outline-none focus:border-indigo-500" />
+          <button id="pubGenKeyBtn" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-500 shrink-0">
+            Generar Key
+          </button>
+        </div>
+      </div>
+
+      <button type="submit" class="w-full py-3 rounded-xl bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-500 transition">
+        Subir y publicar script
+      </button>
+    </form>
+
+    <div id="publishedScriptsList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+  </main>
+
+  <!-- VISTA 3: PERFIL E INSIGNIAS -->
+  <main id="profileView" class="hidden flex-1 max-w-3xl w-full mx-auto px-4 py-6 flex-col space-y-6">
+    <div class="p-5 rounded-2xl bg-[#111520] border border-slate-800 flex items-center justify-between gap-4 flex-wrap">
+      <div class="space-y-1">
+        <div class="flex items-center gap-2 text-lg font-bold text-white">
+          <span id="profileNameDisplay">Usuario</span>
+          <span id="profileEquippedLogo" class="inline-flex items-center"></span>
+        </div>
+        <p id="profileStatusText" class="text-xs text-slate-400">Sin insignia asignada</p>
+      </div>
+      <span id="profileScriptsCount" class="text-xs px-3 py-1.5 rounded-full bg-slate-900 border border-slate-800 text-slate-300">0 scripts publicados</span>
+    </div>
+
+    <div class="p-5 rounded-2xl bg-[#111520] border border-slate-800 space-y-4">
+      <div>
+        <h2 class="text-sm font-bold text-white">Tus insignias disponibles</h2>
+        <p class="text-xs text-slate-400 mt-0.5">Si tienes 1 o más insignias otorgadas, elige cuál equipar junto a tu nombre.</p>
+      </div>
+      <div id="profileBadgesGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+    </div>
+
+    <!-- Enviar comentario al panel administrador -->
+    <form id="profileCommentForm" class="p-5 rounded-2xl bg-[#111520] border border-slate-800 space-y-3">
+      <h2 class="text-sm font-bold text-white">Enviar comentario o sugerencia</h2>
+      <textarea id="profileCommentInput" rows="2" required placeholder="Escribe tu mensaje para el dueño o administradores..." class="w-full px-3.5 py-2.5 rounded-xl bg-[#0b0d12] border border-slate-800 text-xs text-white focus:outline-none focus:border-indigo-500"></textarea>
+      <div class="flex items-center justify-between gap-2">
+        <span id="commentSentFeedback" class="text-xs text-emerald-400 hidden">Comentario enviado.</span>
+        <button type="submit" class="ml-auto px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-500">Enviar comentario</button>
+      </div>
+    </form>
+  </main>
+
+  <!-- VISTA 4: CHAT CON ALEX -->
   <main id="chatView" class="hidden flex-1 flex-col max-w-3xl w-full mx-auto">
     <div id="messagesList" class="flex-1 overflow-y-auto px-4 py-6 space-y-6"></div>
 
-    <form id="chatForm" class="sticky bottom-0 p-3 sm:p-4 bg-[#09090b]">
-      <div class="flex items-end gap-2 p-2 rounded-2xl bg-[#141417] border border-zinc-800 focus-within:border-zinc-600">
-        <button
-          type="button"
-          id="dictateBtn"
-          aria-label="Hablar para escribir"
-          title="Hablar para escribir"
-          class="w-9 h-9 rounded-full text-zinc-400 hover:text-white hover:bg-zinc-800 flex items-center justify-center shrink-0 transition"
-        >
+    <form id="chatForm" class="sticky bottom-0 p-3 sm:p-4 bg-[#0b0d12]">
+      <div class="flex items-end gap-2 p-2 rounded-2xl bg-[#111520] border border-slate-800 focus-within:border-indigo-500">
+        <button type="button" id="dictateBtn" aria-label="Dictar" class="w-9 h-9 rounded-full text-slate-400 hover:text-white hover:bg-slate-800 flex items-center justify-center shrink-0 transition">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z" />
           </svg>
         </button>
 
-        <textarea
-          id="chatInput"
-          rows="1"
-          placeholder=""
-          aria-label="Escribe o dicta"
-          class="flex-1 resize-none bg-transparent px-1.5 py-2 text-sm text-white placeholder-transparent focus:outline-none max-h-36"
-        ></textarea>
+        <textarea id="chatInput" rows="1" placeholder="Pide cambios o un script..." class="flex-1 resize-none bg-transparent px-1.5 py-2 text-sm text-white placeholder-slate-500 focus:outline-none max-h-36"></textarea>
 
-        <button
-          type="button"
-          id="actionBtn"
-          aria-label="Modo voz continuo o enviar"
-          class="w-9 h-9 rounded-full bg-white text-black flex items-center justify-center shrink-0 hover:bg-zinc-200 transition"
-        >
+        <button type="button" id="actionBtn" aria-label="Voz o enviar" class="w-9 h-9 rounded-full bg-indigo-600 text-white flex items-center justify-center shrink-0 hover:bg-indigo-500 transition">
           <svg id="voiceIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9.348 14.651a3.75 3.75 0 010-5.303m5.304 0a3.75 3.75 0 010 5.303m-7.425 2.122a6.75 6.75 0 010-9.546m9.546 0a6.75 6.75 0 010 9.546M5.106 18.894c-3.808-3.808-3.808-9.98 0-13.789m13.788 0c3.808 3.808 3.808 9.981 0 13.79M12 12h.008v.007H12V12zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
           </svg>
@@ -214,37 +263,57 @@
     </form>
   </main>
 
-  <!-- MODO DE VOZ CONTINUO -->
-  <div id="voiceLiveOverlay" class="hidden fixed inset-0 z-40 bg-[#09090b] flex flex-col items-center justify-between p-6">
+  <!-- MODO VOZ CONTINUO -->
+  <div id="voiceLiveOverlay" class="hidden fixed inset-0 z-40 bg-[#0b0d12] flex flex-col items-center justify-between p-6">
     <div class="w-full flex items-center justify-between max-w-md">
-      <span class="text-sm font-semibold text-white">Alex</span>
-      <button id="closeVoiceOverlayBtn" type="button" class="px-3.5 py-1.5 text-xs rounded-lg border border-zinc-800 text-zinc-300 hover:bg-zinc-900">
-        Salir
-      </button>
+      <span class="text-sm font-bold text-white">Alex Voz</span>
+      <button id="closeVoiceOverlayBtn" type="button" class="px-3.5 py-1.5 text-xs rounded-lg border border-slate-800 text-slate-300 hover:bg-slate-800">Salir</button>
     </div>
-
     <div class="flex flex-col items-center text-center space-y-6 my-auto">
-      <div id="voiceOrb" class="w-28 h-28 rounded-full bg-white/10 border border-white/30 flex items-center justify-center pulse-ring">
-        <div class="w-14 h-14 rounded-full bg-white"></div>
+      <div class="w-28 h-28 rounded-full bg-indigo-500/15 border border-indigo-400/40 flex items-center justify-center pulse-ring">
+        <div class="w-14 h-14 rounded-full bg-indigo-500"></div>
       </div>
       <div class="space-y-2 max-w-sm">
         <p id="voiceLiveStatus" class="text-sm font-medium text-white">Escuchando...</p>
-        <p id="voiceLiveTranscript" class="text-xs text-zinc-400 min-h-[44px] leading-relaxed"></p>
+        <p id="voiceLiveTranscript" class="text-xs text-slate-400 min-h-[44px] leading-relaxed"></p>
       </div>
     </div>
-
     <div class="h-4"></div>
   </div>
 
   <script>
-    const USERS_KEY = "alex_v6_users";
-    const SESSION_USER_KEY = "alex_v6_active_user";
+    const USERS_KEY = "alex_v7_users";
+    const SESSION_USER_KEY = "alex_v7_active_user";
     const SHARED_ACCOUNTS_KEY = "alex_shared_inbox_accounts";
+    const SHARED_SCRIPTS_KEY = "alex_shared_published_scripts";
+    const SHARED_COMMENTS_KEY = "alex_shared_inbox_comments";
+
+    // Los 3 logos exclusivos (Verificado, Administrador, Dueño)
+    const BADGE_META = {
+      verified: {
+        id: "verified",
+        label: "Verificado",
+        pillClass: "bg-sky-500/15 text-sky-300 border-sky-500/40",
+        svg: `<svg class="w-3.5 h-3.5 text-sky-400 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>`
+      },
+      admin: {
+        id: "admin",
+        label: "Administrador",
+        pillClass: "bg-indigo-500/15 text-indigo-300 border-indigo-500/40",
+        svg: `<svg class="w-3.5 h-3.5 text-indigo-400 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/></svg>`
+      },
+      owner: {
+        id: "owner",
+        label: "Dueño",
+        pillClass: "bg-amber-500/15 text-amber-300 border-amber-500/40",
+        svg: `<svg class="w-3.5 h-3.5 text-amber-400 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5zm14 3c0 .6-.4 1-1 1H6c-.6 0-1-.4-1-1v-1h14v1z"/></svg>`
+      }
+    };
 
     const OPTIONS_CATALOG = [
       { id: "fly", label: "Fly", tabTitle: "Fly", icon: "solar:rocket-bold", desc: "Vuelo ajustable con velocidad." },
       { id: "speed", label: "Speed", tabTitle: "Speed", icon: "solar:walking-bold", desc: "Velocidad de movimiento." },
-      { id: "undermap", label: "Under Map", tabTitle: "Under Map", icon: "solar:layers-minimalistic-bold", desc: "Ir bajo el mapa con profundidad." },
+      { id: "undermap", label: "Under Map", tabTitle: "Under Map", icon: "solar:layers-minimalistic-bold", desc: "Desplazamiento bajo el mapa." },
       { id: "noclip", label: "Noclip", tabTitle: "Noclip", icon: "solar:ghost-bold", desc: "Atravesar colisiones." },
       { id: "teleport", label: "Teleport", tabTitle: "Teleport", icon: "solar:map-point-wave-bold", desc: "TP al puntero o jugador cercano." },
       { id: "utility", label: "Jump & Anti-AFK", tabTitle: "Utilidad", icon: "solar:shield-check-bold", desc: "Salto ajustable y Anti-AFK." },
@@ -261,50 +330,95 @@
     let voiceModeActive = false;
     let liveRecognition = null;
     let authMode = "login";
+    let publishHasKey = false;
 
     let builderState = {
       name: "Alex",
       key: "",
       selected: ["fly", "speed"],
-      separateTabs: {
-        fly: true,
-        speed: true,
-        undermap: true,
-        noclip: false,
-        teleport: true,
-        utility: false,
-        esp: true,
-        structures: false,
-        avatar: false
-      }
+      separateTabs: { fly: true, speed: true, undermap: true, noclip: false, teleport: true, utility: false, esp: true, structures: false, avatar: false }
     };
 
-    const authView = document.getElementById("authView");
-    const homeView = document.getElementById("homeView");
-    const chatView = document.getElementById("chatView");
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
 
-    const openSidebarBtn = document.getElementById("openSidebarBtn");
-    const backHomeBtn = document.getElementById("backHomeBtn");
-    const newChatBtn = document.getElementById("newChatBtn");
-    const accountBtn = document.getElementById("accountBtn");
-    const activeUserBadge = document.getElementById("activeUserBadge");
-    const accountSavedPill = document.getElementById("accountSavedPill");
+    function randomKeyString() {
+      const part1 = Math.random().toString(36).substring(2, 6).toUpperCase();
+      const part2 = Math.floor(1000 + Math.random() * 9000);
+      return `ALEX-${part1}-${part2}`;
+    }
 
-    const builderNameInput = document.getElementById("builderNameInput");
-    const builderKeyInput = document.getElementById("builderKeyInput");
-    const builderOptionsGrid = document.getElementById("builderOptionsGrid");
+    function renderBadgeInline(badgeId, withText = true) {
+      const b = BADGE_META[badgeId];
+      if (!b) return "";
+      if (!withText) return `<span title="${b.label}" class="inline-flex items-center">${b.svg}</span>`;
+      return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[10px] font-semibold ${b.pillClass}">${b.svg}<span>${b.label}</span></span>`;
+    }
 
-    const chatsDrawer = document.getElementById("chatsDrawer");
-    const chatSessionsList = document.getElementById("chatSessionsList");
-    const messagesList = document.getElementById("messagesList");
-    const chatInput = document.getElementById("chatInput");
-    const dictateBtn = document.getElementById("dictateBtn");
-    const actionBtn = document.getElementById("actionBtn");
-    const voiceIcon = document.getElementById("voiceIcon");
-    const sendIcon = document.getElementById("sendIcon");
-    const voiceLiveOverlay = document.getElementById("voiceLiveOverlay");
-    const voiceLiveStatus = document.getElementById("voiceLiveStatus");
-    const voiceLiveTranscript = document.getElementById("voiceLiveTranscript");
+    // ===== SINCRONIZACIÓN DE CUENTAS E INSIGNIAS =====
+    function getSharedAccounts() {
+      try {
+        return JSON.parse(localStorage.getItem(SHARED_ACCOUNTS_KEY) || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function saveSharedAccounts(list) {
+      localStorage.setItem(SHARED_ACCOUNTS_KEY, JSON.stringify(list));
+    }
+
+    function getAccountRecord(username) {
+      if (!username) return null;
+      const shared = getSharedAccounts();
+      const found = shared.find((u) => u.username.toLowerCase() === username.toLowerCase());
+      if (found) {
+        if (!Array.isArray(found.badges)) found.badges = [];
+        return found;
+      }
+      const localU = users.find((u) => u.username.toLowerCase() === username.toLowerCase());
+      return localU ? { username: localU.username, pin: localU.pin, key: localU.key || "", badges: [], equippedBadge: "", createdAt: localU.createdAt || "" } : null;
+    }
+
+    function syncAccountToShared(username, pin, keyVal, createdAt) {
+      const shared = getSharedAccounts();
+      const idx = shared.findIndex((u) => u.username.toLowerCase() === username.toLowerCase());
+      if (idx >= 0) {
+        shared[idx].pin = pin;
+        if (keyVal !== undefined) shared[idx].key = keyVal;
+        if (!Array.isArray(shared[idx].badges)) shared[idx].badges = [];
+      } else {
+        shared.unshift({
+          username,
+          pin,
+          key: keyVal || "",
+          badges: [],
+          equippedBadge: "",
+          createdAt
+        });
+      }
+      saveSharedAccounts(shared);
+    }
+
+    function updateHeaderIdentity() {
+      const headerBox = document.getElementById("headerUserIdentity");
+      if (!activeUser) {
+        headerBox.classList.add("hidden");
+        headerBox.classList.remove("flex");
+        return;
+      }
+      const rec = getAccountRecord(activeUser);
+      document.getElementById("headerUsername").textContent = activeUser;
+      const eq = rec && rec.equippedBadge && Array.isArray(rec.badges) && rec.badges.includes(rec.equippedBadge) ? rec.equippedBadge : "";
+      document.getElementById("headerEquippedBadge").innerHTML = eq ? renderBadgeInline(eq, true) : "";
+      headerBox.classList.remove("hidden");
+      headerBox.classList.add("flex");
+    }
 
     // ===== VOZ MASCULINA EN ESPAÑOL =====
     let selectedMaleVoice = null;
@@ -316,12 +430,10 @@
       const spanish = voices.filter((v) => v.lang.toLowerCase().startsWith("es"));
       const maleNames = ["jorge", "diego", "carlos", "alejandro", "pablo", "enrique", "alonso", "mateo", "antonio", "juan", "raul", "raúl", "javier", "andres", "andrés", "luis", "miguel", "david", "male", "hombre"];
       const femaleNames = ["sofia", "sofía", "lucia", "lucía", "camila", "valentina", "elena", "maria", "maría", "paulina", "monica", "mónica", "isabella", "laura", "sabina", "female", "mujer"];
-
       const maleMatch = spanish.find((v) => {
         const n = v.name.toLowerCase();
         return maleNames.some((m) => n.includes(m)) && !femaleNames.some((f) => n.includes(f));
       });
-
       if (maleMatch) {
         selectedMaleVoice = maleMatch;
         malePitchFallback = 0.88;
@@ -355,62 +467,72 @@
       window.speechSynthesis.speak(utter);
     }
 
-    // ===== CUENTA Y SINCRONIZACIÓN =====
+    // ===== NAVEGACIÓN =====
+    const ALL_VIEWS = ["authView", "builderView", "communityView", "profileView", "chatView"];
+
+    function showView(viewId) {
+      ALL_VIEWS.forEach((id) => {
+        const el = document.getElementById(id);
+        el.classList.add("hidden");
+        el.classList.remove("flex");
+      });
+      const target = document.getElementById(viewId);
+      target.classList.remove("hidden");
+      target.classList.add("flex");
+
+      const isAuth = viewId === "authView";
+      document.getElementById("mainNavBar").classList.toggle("hidden", isAuth);
+      document.getElementById("openSidebarBtn").classList.toggle("hidden", viewId !== "chatView");
+
+      document.querySelectorAll(".nav-pill").forEach((btn) => {
+        const active = btn.dataset.nav === viewId;
+        btn.className = active
+          ? "nav-pill px-3 py-1.5 text-xs rounded-lg bg-indigo-600 text-white font-medium"
+          : "nav-pill px-3 py-1.5 text-xs rounded-lg bg-slate-900 border border-slate-800 text-slate-300 hover:bg-slate-800";
+      });
+
+      updateHeaderIdentity();
+      if (viewId === "builderView") renderBuilderOptions();
+      if (viewId === "communityView") renderPublishedScripts();
+      if (viewId === "profileView") renderProfileView();
+    }
+
+    document.querySelectorAll(".nav-pill").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (btn.dataset.nav === "chatView") {
+          if (!currentSessionId) createNewSession();
+          renderSessionsDrawer();
+          renderMessages();
+        }
+        showView(btn.dataset.nav);
+      });
+    });
+
+    // ===== AUTENTICACIÓN =====
     function loadUsers() {
-      try {
-        users = JSON.parse(localStorage.getItem(USERS_KEY) || "[]");
-      } catch {
-        users = [];
-      }
+      try { users = JSON.parse(localStorage.getItem(USERS_KEY) || "[]"); } catch { users = []; }
     }
-
-    function saveUsers() {
-      localStorage.setItem(USERS_KEY, JSON.stringify(users));
-    }
-
-    function syncAccountToShared(username, pin, keyVal, createdAt) {
-      let shared = [];
-      try {
-        shared = JSON.parse(localStorage.getItem(SHARED_ACCOUNTS_KEY) || "[]");
-      } catch {
-        shared = [];
-      }
-      const idx = shared.findIndex((u) => u.username.toLowerCase() === username.toLowerCase());
-      const item = { username, pin, key: keyVal || "", createdAt };
-      if (idx >= 0) shared[idx] = item;
-      else shared.unshift(item);
-      localStorage.setItem(SHARED_ACCOUNTS_KEY, JSON.stringify(shared));
-    }
-
-    function userDataKey(suffix) {
-      return `alex_v6_${activeUser.toLowerCase()}_${suffix}`;
-    }
+    function saveUsers() { localStorage.setItem(USERS_KEY, JSON.stringify(users)); }
+    function userDataKey(suffix) { return `alex_v7_${activeUser.toLowerCase()}_${suffix}`; }
 
     function loadUserData() {
       if (!activeUser) return;
+      try { sessions = JSON.parse(localStorage.getItem(userDataKey("sessions")) || "[]"); } catch { sessions = []; }
       try {
-        sessions = JSON.parse(localStorage.getItem(userDataKey("sessions")) || "[]");
-      } catch {
-        sessions = [];
-      }
-      try {
-        const savedBuilder = JSON.parse(localStorage.getItem(userDataKey("builder")) || "null");
-        if (savedBuilder) {
+        const sb = JSON.parse(localStorage.getItem(userDataKey("builder")) || "null");
+        if (sb) {
           builderState = {
-            name: savedBuilder.name || "Alex",
-            key: savedBuilder.key || "",
-            selected: Array.isArray(savedBuilder.selected) ? savedBuilder.selected : ["fly", "speed"],
-            separateTabs: { ...builderState.separateTabs, ...(savedBuilder.separateTabs || {}) }
+            name: sb.name || "Alex",
+            key: sb.key || "",
+            selected: Array.isArray(sb.selected) ? sb.selected : ["fly", "speed"],
+            separateTabs: { ...builderState.separateTabs, ...(sb.separateTabs || {}) }
           };
         }
       } catch {}
-
       currentSessionId = sessions[0]?.id || null;
-      activeUserBadge.textContent = activeUser;
-      activeUserBadge.classList.remove("hidden");
-      accountSavedPill.textContent = `Cuenta: ${activeUser}`;
-      syncBuilderInputs();
-      renderBuilderOptions();
+      document.getElementById("builderNameInput").value = builderState.name;
+      document.getElementById("builderKeyInput").value = builderState.key;
+      updateHeaderIdentity();
     }
 
     function saveUserData() {
@@ -419,118 +541,6 @@
       localStorage.setItem(userDataKey("builder"), JSON.stringify(builderState));
     }
 
-    function syncBuilderInputs() {
-      builderNameInput.value = builderState.name || "Alex";
-      builderKeyInput.value = builderState.key || "";
-    }
-
-    builderNameInput.addEventListener("input", () => {
-      builderState.name = builderNameInput.value.trim() || "Alex";
-      saveUserData();
-    });
-
-    builderKeyInput.addEventListener("input", () => {
-      builderState.key = builderKeyInput.value.trim();
-      const idx = users.findIndex((u) => u.username.toLowerCase() === activeUser.toLowerCase());
-      if (idx >= 0) {
-        users[idx].key = builderState.key;
-        saveUsers();
-        syncAccountToShared(users[idx].username, users[idx].pin, builderState.key, users[idx].createdAt || new Date().toLocaleString("es-ES"));
-      }
-      saveUserData();
-    });
-
-    function renderBuilderOptions() {
-      builderOptionsGrid.innerHTML = "";
-      OPTIONS_CATALOG.forEach((opt) => {
-        const isChecked = builderState.selected.includes(opt.id);
-        const isSeparate = !!builderState.separateTabs[opt.id];
-
-        const card = document.createElement("div");
-        card.className = isChecked
-          ? "p-3.5 rounded-2xl bg-[#141418] border border-zinc-600 flex flex-col justify-between gap-3"
-          : "p-3.5 rounded-2xl bg-[#111114] border border-zinc-800 flex flex-col justify-between gap-3";
-
-        const topRow = document.createElement("label");
-        topRow.className = "flex items-start gap-2.5 cursor-pointer select-none";
-
-        const checkbox = document.createElement("input");
-        checkbox.type = "checkbox";
-        checkbox.checked = isChecked;
-        checkbox.className = "mt-0.5 accent-white w-4 h-4 rounded shrink-0";
-        checkbox.addEventListener("change", () => {
-          if (checkbox.checked) {
-            if (!builderState.selected.includes(opt.id)) builderState.selected.push(opt.id);
-          } else {
-            builderState.selected = builderState.selected.filter((x) => x !== opt.id);
-          }
-          saveUserData();
-          renderBuilderOptions();
-        });
-
-        const textWrap = document.createElement("div");
-        textWrap.innerHTML = `
-          <div class="text-xs font-semibold text-white">${opt.label}</div>
-          <p class="text-[11px] text-zinc-400 mt-0.5 leading-snug">${opt.desc}</p>
-        `;
-
-        topRow.appendChild(checkbox);
-        topRow.appendChild(textWrap);
-
-        const tabToggleBtn = document.createElement("button");
-        tabToggleBtn.type = "button";
-        tabToggleBtn.className = isSeparate
-          ? "w-full py-1.5 px-2.5 rounded-xl bg-white text-black text-[11px] font-medium hover:bg-zinc-200 transition"
-          : "w-full py-1.5 px-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-300 text-[11px] hover:bg-zinc-800 transition";
-        tabToggleBtn.textContent = isSeparate ? "Pestaña propia: Sí" : "Pestaña propia: No (General)";
-        tabToggleBtn.addEventListener("click", () => {
-          builderState.separateTabs[opt.id] = !builderState.separateTabs[opt.id];
-          saveUserData();
-          renderBuilderOptions();
-        });
-
-        card.appendChild(topRow);
-        card.appendChild(tabToggleBtn);
-        builderOptionsGrid.appendChild(card);
-      });
-    }
-
-    document.getElementById("selectAllOptsBtn").addEventListener("click", () => {
-      builderState.selected = OPTIONS_CATALOG.map((o) => o.id);
-      saveUserData();
-      renderBuilderOptions();
-    });
-
-    document.getElementById("clearOptsBtn").addEventListener("click", () => {
-      builderState.selected = [];
-      saveUserData();
-      renderBuilderOptions();
-    });
-
-    function showView(viewId) {
-      [authView, homeView, chatView].forEach((el) => {
-        el.classList.add("hidden");
-        el.classList.remove("flex");
-      });
-
-      const target = document.getElementById(viewId);
-      target.classList.remove("hidden");
-      target.classList.add("flex");
-
-      const isChat = viewId === "chatView";
-      const isAuth = viewId === "authView";
-      openSidebarBtn.classList.toggle("hidden", !isChat);
-      backHomeBtn.classList.toggle("hidden", !isChat);
-      newChatBtn.classList.toggle("hidden", !isChat);
-      accountBtn.classList.toggle("hidden", isAuth);
-
-      if (viewId === "homeView") {
-        syncBuilderInputs();
-        renderBuilderOptions();
-      }
-    }
-
-    // ===== AUTENTICACIÓN =====
     const tabLoginBtn = document.getElementById("tabLoginBtn");
     const tabRegisterBtn = document.getElementById("tabRegisterBtn");
     const authSubmitBtn = document.getElementById("authSubmitBtn");
@@ -540,12 +550,12 @@
       authMode = mode;
       authError.classList.add("hidden");
       if (mode === "login") {
-        tabLoginBtn.className = "flex-1 py-2 rounded-lg bg-white text-black font-medium";
-        tabRegisterBtn.className = "flex-1 py-2 rounded-lg text-zinc-300 hover:text-white";
+        tabLoginBtn.className = "flex-1 py-2 rounded-lg bg-indigo-600 text-white font-semibold";
+        tabRegisterBtn.className = "flex-1 py-2 rounded-lg text-slate-300 hover:text-white";
         authSubmitBtn.textContent = "Iniciar sesión";
       } else {
-        tabRegisterBtn.className = "flex-1 py-2 rounded-lg bg-white text-black font-medium";
-        tabLoginBtn.className = "flex-1 py-2 rounded-lg text-zinc-300 hover:text-white";
+        tabRegisterBtn.className = "flex-1 py-2 rounded-lg bg-indigo-600 text-white font-semibold";
+        tabLoginBtn.className = "flex-1 py-2 rounded-lg text-slate-300 hover:text-white";
         authSubmitBtn.textContent = "Crear usuario";
       }
     }
@@ -564,201 +574,376 @@
 
       if (authMode === "register") {
         if (existing) {
-          authError.textContent = "Ese usuario ya existe. Cambia de nombre o inicia sesión.";
+          authError.textContent = "Ese usuario ya existe. Inicia sesión o usa otro nombre.";
           authError.classList.remove("hidden");
           return;
         }
-        users.push({ username, pin, key: builderState.key || "", createdAt: nowStr });
+        users.push({ username, pin, key: "", createdAt: nowStr });
         saveUsers();
-        syncAccountToShared(username, pin, builderState.key || "", nowStr);
+        syncAccountToShared(username, pin, "", nowStr);
         activeUser = username;
         localStorage.setItem(SESSION_USER_KEY, activeUser);
         loadUserData();
         createNewSession();
-        showView("homeView");
+        showView("builderView");
       } else {
         if (!existing || existing.pin !== pin) {
           authError.textContent = "Usuario o clave incorrectos.";
           authError.classList.remove("hidden");
           return;
         }
-        syncAccountToShared(existing.username, existing.pin, existing.key || builderState.key || "", existing.createdAt || nowStr);
+        syncAccountToShared(existing.username, existing.pin, existing.key || "", existing.createdAt || nowStr);
         activeUser = existing.username;
         localStorage.setItem(SESSION_USER_KEY, activeUser);
         loadUserData();
         if (sessions.length === 0) createNewSession();
-        showView("homeView");
+        showView("builderView");
       }
     });
 
-    accountBtn.addEventListener("click", () => {
+    document.getElementById("logoutBtn").addEventListener("click", () => {
       activeUser = null;
       localStorage.removeItem(SESSION_USER_KEY);
-      activeUserBadge.classList.add("hidden");
+      updateHeaderIdentity();
       showView("authView");
     });
 
-    // ===== CONVERSACIONES =====
-    function getCurrentSession() {
-      return sessions.find((s) => s.id === currentSessionId) || null;
-    }
+    // ===== CONSTRUCTOR VISUAL =====
+    const builderNameInput = document.getElementById("builderNameInput");
+    const builderKeyInput = document.getElementById("builderKeyInput");
+    const builderOptionsGrid = document.getElementById("builderOptionsGrid");
 
-    function createNewSession() {
-      const id = "chat_" + Date.now();
-      const session = {
-        id,
-        title: "Nueva conversación",
-        updatedAt: Date.now(),
-        version: 0,
-        projectState: {
-          windowTitle: builderState.name || "Alex",
-          modules: [...builderState.selected],
-          separateTabs: { ...builderState.separateTabs }
-        },
-        messages: []
-      };
-      sessions.unshift(session);
-      currentSessionId = id;
+    builderNameInput.addEventListener("input", () => {
+      builderState.name = builderNameInput.value.trim() || "Alex";
       saveUserData();
-      renderSessionsDrawer();
-      renderMessages();
-    }
+    });
 
-    function renderSessionsDrawer() {
-      chatSessionsList.innerHTML = "";
-      sessions.forEach((s) => {
-        const active = s.id === currentSessionId;
-        const row = document.createElement("div");
-        row.className = active
-          ? "flex items-center justify-between gap-2 p-2.5 rounded-xl bg-zinc-800 text-white"
-          : "flex items-center justify-between gap-2 p-2.5 rounded-xl bg-zinc-900/70 text-zinc-300 hover:bg-zinc-900 cursor-pointer";
+    builderKeyInput.addEventListener("input", () => {
+      builderState.key = builderKeyInput.value.trim();
+      const idx = users.findIndex((u) => u.username.toLowerCase() === activeUser.toLowerCase());
+      if (idx >= 0) {
+        users[idx].key = builderState.key;
+        saveUsers();
+        syncAccountToShared(users[idx].username, users[idx].pin, builderState.key, users[idx].createdAt || "");
+      }
+      saveUserData();
+    });
 
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "flex-1 text-left truncate";
-        btn.textContent = s.title;
-        btn.addEventListener("click", () => {
-          currentSessionId = s.id;
-          renderSessionsDrawer();
-          renderMessages();
-          chatsDrawer.classList.add("-translate-x-full");
-        });
+    document.getElementById("builderGenKeyBtn").addEventListener("click", () => {
+      builderKeyInput.value = randomKeyString();
+      builderKeyInput.dispatchEvent(new Event("input"));
+    });
 
-        const del = document.createElement("button");
-        del.type = "button";
-        del.className = "text-zinc-500 hover:text-red-400 px-1";
-        del.textContent = "✕";
-        del.addEventListener("click", (e) => {
-          e.stopPropagation();
-          sessions = sessions.filter((x) => x.id !== s.id);
-          if (currentSessionId === s.id) {
-            currentSessionId = sessions[0]?.id || null;
-            if (!currentSessionId) createNewSession();
+    function renderBuilderOptions() {
+      builderOptionsGrid.innerHTML = "";
+      OPTIONS_CATALOG.forEach((opt) => {
+        const isChecked = builderState.selected.includes(opt.id);
+        const isSeparate = !!builderState.separateTabs[opt.id];
+
+        const card = document.createElement("div");
+        card.className = isChecked
+          ? "p-3.5 rounded-2xl bg-[#151b2b] border border-indigo-500/60 flex flex-col justify-between gap-3"
+          : "p-3.5 rounded-2xl bg-[#111520] border border-slate-800 flex flex-col justify-between gap-3";
+
+        const topRow = document.createElement("label");
+        topRow.className = "flex items-start gap-2.5 cursor-pointer select-none";
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = isChecked;
+        checkbox.className = "mt-0.5 accent-indigo-500 w-4 h-4 rounded shrink-0";
+        checkbox.addEventListener("change", () => {
+          if (checkbox.checked) {
+            if (!builderState.selected.includes(opt.id)) builderState.selected.push(opt.id);
+          } else {
+            builderState.selected = builderState.selected.filter((x) => x !== opt.id);
           }
           saveUserData();
-          renderSessionsDrawer();
-          renderMessages();
+          renderBuilderOptions();
         });
 
-        row.appendChild(btn);
-        row.appendChild(del);
-        chatSessionsList.appendChild(row);
+        const textWrap = document.createElement("div");
+        textWrap.innerHTML = `
+          <div class="text-xs font-semibold text-white">${opt.label}</div>
+          <p class="text-[11px] text-slate-400 mt-0.5 leading-snug">${opt.desc}</p>
+        `;
+        topRow.appendChild(checkbox);
+        topRow.appendChild(textWrap);
+
+        const tabBtn = document.createElement("button");
+        tabBtn.type = "button";
+        tabBtn.className = isSeparate
+          ? "w-full py-1.5 px-2.5 rounded-xl bg-indigo-600 text-white text-[11px] font-semibold hover:bg-indigo-500 transition"
+          : "w-full py-1.5 px-2.5 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 text-[11px] hover:bg-slate-800 transition";
+        tabBtn.textContent = isSeparate ? "Pestaña propia: Sí" : "Pestaña propia: No (General)";
+        tabBtn.addEventListener("click", () => {
+          builderState.separateTabs[opt.id] = !builderState.separateTabs[opt.id];
+          saveUserData();
+          renderBuilderOptions();
+        });
+
+        card.appendChild(topRow);
+        card.appendChild(tabBtn);
+        builderOptionsGrid.appendChild(card);
       });
     }
 
-    function renderMessages() {
-      const session = getCurrentSession();
-      messagesList.innerHTML = "";
-      if (!session) return;
+    document.getElementById("selectAllOptsBtn").addEventListener("click", () => {
+      builderState.selected = OPTIONS_CATALOG.map((o) => o.id);
+      saveUserData();
+      renderBuilderOptions();
+    });
 
-      session.messages.forEach((m) => {
-        const row = document.createElement("div");
-        if (m.role === "user") {
-          row.className = "flex justify-end";
-          const b = document.createElement("div");
-          b.className = "max-w-[85%] px-4 py-2.5 rounded-2xl bg-zinc-800 text-sm text-white whitespace-pre-wrap";
-          b.textContent = m.text;
-          row.appendChild(b);
-        } else {
-          row.className = "flex justify-start";
-          const box = document.createElement("div");
-          box.className = "w-full p-4 rounded-2xl bg-[#111114] border border-zinc-800/90 space-y-3 text-sm text-zinc-200";
+    document.getElementById("clearOptsBtn").addEventListener("click", () => {
+      builderState.selected = [];
+      saveUserData();
+      renderBuilderOptions();
+    });
 
-          const top = document.createElement("div");
-          top.className = "flex items-center justify-between";
-          top.innerHTML = `<span class="text-xs font-medium text-zinc-400">Alex</span>`;
+    document.getElementById("goPublishFromBuilderBtn").addEventListener("click", () => {
+      showView("communityView");
+      document.getElementById("publishScriptForm").classList.remove("hidden");
+      document.getElementById("pubScriptName").value = builderState.name || "";
+    });
 
-          if (m.explanation) {
-            const spk = document.createElement("button");
-            spk.type = "button";
-            spk.className = "text-[11px] text-zinc-400 hover:text-white";
-            spk.textContent = "Escuchar";
-            spk.addEventListener("click", () => speakMale(m.explanation));
-            top.appendChild(spk);
-          }
-          box.appendChild(top);
+    // ===== PUBLICACIÓN DE SCRIPTS (NOMBRE -> SCRIPT -> ¿TIENE KEY? SÍ/NO) =====
+    function getPublishedScripts() {
+      try { return JSON.parse(localStorage.getItem(SHARED_SCRIPTS_KEY) || "[]"); } catch { return []; }
+    }
+    function savePublishedScripts(list) {
+      localStorage.setItem(SHARED_SCRIPTS_KEY, JSON.stringify(list));
+    }
 
-          if (m.analysis) {
-            const an = document.createElement("div");
-            an.className = "text-xs text-zinc-400 bg-zinc-950/90 border border-zinc-800/80 rounded-xl px-3 py-2 whitespace-pre-wrap";
-            an.textContent = m.analysis;
-            box.appendChild(an);
-          }
+    const publishScriptForm = document.getElementById("publishScriptForm");
+    const pubKeyNoBtn = document.getElementById("pubKeyNoBtn");
+    const pubKeyYesBtn = document.getElementById("pubKeyYesBtn");
+    const pubKeyBox = document.getElementById("pubKeyBox");
 
-          if (m.explanation) {
-            const p = document.createElement("p");
-            p.className = "leading-relaxed whitespace-pre-wrap";
-            p.textContent = m.explanation;
-            box.appendChild(p);
-          }
+    function setPublishHasKey(hasKey) {
+      publishHasKey = hasKey;
+      if (hasKey) {
+        pubKeyYesBtn.className = "flex-1 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold";
+        pubKeyNoBtn.className = "flex-1 py-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 text-xs font-semibold hover:bg-slate-800";
+        pubKeyBox.classList.remove("hidden");
+      } else {
+        pubKeyNoBtn.className = "flex-1 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold";
+        pubKeyYesBtn.className = "flex-1 py-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 text-xs font-semibold hover:bg-slate-800";
+        pubKeyBox.classList.add("hidden");
+      }
+    }
 
-          if (m.code) {
-            const wrap = document.createElement("div");
-            wrap.className = "space-y-1.5 pt-1";
+    pubKeyNoBtn.addEventListener("click", () => setPublishHasKey(false));
+    pubKeyYesBtn.addEventListener("click", () => setPublishHasKey(true));
 
-            const bar = document.createElement("div");
-            bar.className = "flex items-center justify-between text-xs text-zinc-400";
-            const verLabel = m.version ? `V${m.version}` : "V1";
-            bar.innerHTML = `<span>Luau · ${verLabel} (${m.code.split("\n").length} líneas)</span>`;
+    document.getElementById("pubGenKeyBtn").addEventListener("click", () => {
+      document.getElementById("pubKeyValue").value = randomKeyString();
+    });
 
-            const copyBtn = document.createElement("button");
-            copyBtn.type = "button";
-            copyBtn.className = "px-2.5 py-1 rounded-lg bg-white text-black font-medium text-xs hover:bg-zinc-200";
-            copyBtn.textContent = "Copiar código";
-            copyBtn.addEventListener("click", async () => {
-              try {
-                await navigator.clipboard.writeText(m.code);
-                copyBtn.textContent = "Copiado";
-                setTimeout(() => (copyBtn.textContent = "Copiar código"), 1600);
-              } catch {}
-            });
-            bar.appendChild(copyBtn);
+    document.getElementById("togglePublishFormBtn").addEventListener("click", () => {
+      publishScriptForm.classList.toggle("hidden");
+    });
 
-            const pre = document.createElement("pre");
-            const codeEl = document.createElement("code");
-            codeEl.textContent = m.code;
-            pre.appendChild(codeEl);
+    document.getElementById("cancelPublishBtn").addEventListener("click", () => {
+      publishScriptForm.classList.add("hidden");
+    });
 
-            wrap.appendChild(bar);
-            wrap.appendChild(pre);
-            box.appendChild(wrap);
-          }
+    publishScriptForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const title = document.getElementById("pubScriptName").value.trim();
+      const code = document.getElementById("pubScriptCode").value.trim();
+      const keyVal = publishHasKey ? document.getElementById("pubKeyValue").value.trim() : "";
+      if (!title || !code) return;
+      if (publishHasKey && !keyVal) {
+        document.getElementById("pubKeyValue").value = randomKeyString();
+      }
 
-          row.appendChild(box);
+      const finalKey = publishHasKey ? document.getElementById("pubKeyValue").value.trim() : "";
+      const list = getPublishedScripts();
+      list.unshift({
+        id: "scr_" + Date.now(),
+        title,
+        code,
+        hasKey: publishHasKey,
+        key: finalKey,
+        author: activeUser || "Anónimo",
+        date: new Date().toLocaleString("es-ES")
+      });
+      savePublishedScripts(list);
+
+      publishScriptForm.reset();
+      setPublishHasKey(false);
+      publishScriptForm.classList.add("hidden");
+      renderPublishedScripts();
+    });
+
+    function renderPublishedScripts() {
+      const container = document.getElementById("publishedScriptsList");
+      const list = getPublishedScripts();
+      container.innerHTML = "";
+
+      if (list.length === 0) {
+        container.innerHTML = `<div class="p-6 rounded-2xl bg-[#111520] border border-slate-800 text-xs text-slate-400 col-span-full">Aún no hay scripts publicados. Usa "+ Publicar mi script" para subir el primero.</div>`;
+        return;
+      }
+
+      list.forEach((item) => {
+        const authorRec = getAccountRecord(item.author);
+        const eqBadge = authorRec && authorRec.equippedBadge && Array.isArray(authorRec.badges) && authorRec.badges.includes(authorRec.equippedBadge)
+          ? authorRec.equippedBadge
+          : "";
+
+        const card = document.createElement("div");
+        card.className = "p-4 rounded-2xl bg-[#111520] border border-slate-800 flex flex-col justify-between gap-3";
+
+        const keyBadge = item.hasKey
+          ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-300 font-semibold">Con Key</span>`
+          : `<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 font-semibold">Libre (Sin Key)</span>`;
+
+        const keyRowHtml = item.hasKey && item.key
+          ? `<div class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-[#0b0d12] border border-slate-800 text-xs font-mono">
+               <span class="text-slate-300 truncate">Key: ${escapeHtml(item.key)}</span>
+               <button type="button" data-copy-key="${escapeHtml(item.key)}" class="copy-pub-key px-2 py-0.5 rounded bg-slate-800 text-slate-200 font-sans text-[11px] hover:bg-slate-700 shrink-0">Copiar Key</button>
+             </div>`
+          : "";
+
+        card.innerHTML = `
+          <div class="space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <h3 class="text-sm font-bold text-white">${escapeHtml(item.title)}</h3>
+              ${keyBadge}
+            </div>
+            <div class="flex items-center gap-1.5 text-xs text-slate-400">
+              <span>Por</span>
+              <span class="font-semibold text-slate-200">${escapeHtml(item.author)}</span>
+              ${eqBadge ? renderBadgeInline(eqBadge, true) : ""}
+              <span class="ml-auto text-[10px] text-slate-500">${escapeHtml(item.date || "")}</span>
+            </div>
+            ${keyRowHtml}
+          </div>
+          <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
+            <span class="text-[11px] text-slate-500">${item.code.split("\n").length} líneas</span>
+            <button type="button" class="copy-pub-code px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-500">Copiar Script</button>
+          </div>
+        `;
+
+        card.querySelector(".copy-pub-code").addEventListener("click", async (e) => {
+          try {
+            await navigator.clipboard.writeText(item.code);
+            e.target.textContent = "Copiado";
+            setTimeout(() => (e.target.textContent = "Copiar Script"), 1500);
+          } catch {}
+        });
+
+        const keyBtn = card.querySelector(".copy-pub-key");
+        if (keyBtn) {
+          keyBtn.addEventListener("click", async () => {
+            try {
+              await navigator.clipboard.writeText(item.key);
+              keyBtn.textContent = "Copiada";
+              setTimeout(() => (keyBtn.textContent = "Copiar Key"), 1500);
+            } catch {}
+          });
         }
-        messagesList.appendChild(row);
-      });
 
-      messagesList.scrollTop = messagesList.scrollHeight;
+        container.appendChild(card);
+      });
     }
 
-    // ===== GENERADOR LUAU CON PESTAÑA PROPIA O AGRUPADA =====
+    // ===== PERFIL DE USUARIO Y EQUIPO DE LOGOS =====
+    function renderProfileView() {
+      if (!activeUser) return;
+      const rec = getAccountRecord(activeUser) || { username: activeUser, badges: [], equippedBadge: "" };
+      const owned = Array.isArray(rec.badges) ? rec.badges : [];
+      const equipped = owned.includes(rec.equippedBadge) ? rec.equippedBadge : "";
+
+      document.getElementById("profileNameDisplay").textContent = activeUser;
+      document.getElementById("profileEquippedLogo").innerHTML = equipped ? renderBadgeInline(equipped, true) : "";
+      document.getElementById("profileStatusText").textContent =
+        owned.length === 0
+          ? "Sin logo asignado todavía (se otorga desde el panel administrador)."
+          : `Tienes ${owned.length} insignia(s) desbloqueada(s). Equipa 1 para mostrarla junto a tu nombre.`;
+
+      const myScripts = getPublishedScripts().filter((s) => s.author.toLowerCase() === activeUser.toLowerCase());
+      document.getElementById("profileScriptsCount").textContent = `${myScripts.length} script(s) publicado(s)`;
+
+      const grid = document.getElementById("profileBadgesGrid");
+      grid.innerHTML = "";
+
+      Object.values(BADGE_META).forEach((b) => {
+        const unlocked = owned.includes(b.id);
+        const isEquipped = equipped === b.id;
+
+        const card = document.createElement("div");
+        card.className = unlocked
+          ? "p-4 rounded-2xl bg-[#0b0d12] border border-slate-700 flex flex-col justify-between gap-3"
+          : "p-4 rounded-2xl bg-[#0b0d12]/60 border border-slate-800/70 opacity-60 flex flex-col justify-between gap-3";
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 text-xs font-bold text-white">${b.svg}<span>${b.label}</span></div>
+            <span class="text-[10px] px-2 py-0.5 rounded-full ${unlocked ? "bg-emerald-500/15 text-emerald-300" : "bg-slate-800 text-slate-400"}">
+              ${unlocked ? "Desbloqueado" : "Bloqueado"}
+            </span>
+          </div>
+        `;
+
+        const action = document.createElement("button");
+        action.type = "button";
+        if (!unlocked) {
+          action.disabled = true;
+          action.className = "w-full py-1.5 rounded-xl bg-slate-900 text-slate-500 text-xs cursor-not-allowed";
+          action.textContent = "No disponible";
+        } else if (isEquipped) {
+          action.className = "w-full py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-500";
+          action.textContent = "Equipado (Quitar)";
+          action.addEventListener("click", () => setEquippedBadge(""));
+        } else {
+          action.className = "w-full py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-500";
+          action.textContent = "Equipar junto al nombre";
+          action.addEventListener("click", () => setEquippedBadge(b.id));
+        }
+
+        card.appendChild(action);
+        grid.appendChild(card);
+      });
+    }
+
+    function setEquippedBadge(badgeId) {
+      if (!activeUser) return;
+      const shared = getSharedAccounts();
+      const idx = shared.findIndex((u) => u.username.toLowerCase() === activeUser.toLowerCase());
+      if (idx >= 0) {
+        shared[idx].equippedBadge = badgeId;
+        saveSharedAccounts(shared);
+      }
+      updateHeaderIdentity();
+      renderProfileView();
+    }
+
+    document.getElementById("profileCommentForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const input = document.getElementById("profileCommentInput");
+      const text = input.value.trim();
+      if (!text) return;
+
+      let comments = [];
+      try { comments = JSON.parse(localStorage.getItem(SHARED_COMMENTS_KEY) || "[]"); } catch { comments = []; }
+      comments.unshift({
+        user: activeUser || "Anónimo",
+        text,
+        date: new Date().toLocaleString("es-ES")
+      });
+      localStorage.setItem(SHARED_COMMENTS_KEY, JSON.stringify(comments));
+      input.value = "";
+      const fb = document.getElementById("commentSentFeedback");
+      fb.classList.remove("hidden");
+      setTimeout(() => fb.classList.add("hidden"), 2000);
+    });
+
+    // ===== GENERADOR DE CÓDIGO LUAU (WINDUI) =====
     function renderModuleCode(modId, targetTabVar) {
       if (modId === "fly") {
-        return `local flyEnabled = false
-local flySpeed = 60
-local flyConn = nil
-
+        return `local flyEnabled, flySpeed, flyConn = false, 60, nil
 local function stopFly()
     flyEnabled = false
     if flyConn then flyConn:Disconnect(); flyConn = nil end
@@ -768,7 +953,6 @@ local function stopFly()
     if hum then pcall(function() hum.PlatformStand = false end) end
     if hrp then hrp.AssemblyLinearVelocity = Vector3.zero end
 end
-
 local function startFly()
     if flyEnabled then return end
     local char = player.Character
@@ -784,26 +968,17 @@ local function startFly()
         local r = c and c:FindFirstChild("HumanoidRootPart")
         if not h or not r or h.Health <= 0 then stopFly(); return end
         local dir = Vector3.zero
-        if h.MoveDirection.Magnitude > 0.05 then
-            dir = Vector3.new(h.MoveDirection.X, 0, h.MoveDirection.Z).Unit
-        end
+        if h.MoveDirection.Magnitude > 0.05 then dir = Vector3.new(h.MoveDirection.X, 0, h.MoveDirection.Z).Unit end
         if UserInputService:IsKeyDown(Enum.KeyCode.Space) then dir = dir + Vector3.new(0, 0.85, 0) end
         if UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) then dir = dir - Vector3.new(0, 0.85, 0) end
-        if dir.Magnitude > 0.01 then
-            r.CFrame = r.CFrame + (dir.Unit * flySpeed * dt)
-            r.AssemblyLinearVelocity = Vector3.zero
-        end
+        if dir.Magnitude > 0.01 then r.CFrame = r.CFrame + (dir.Unit * flySpeed * dt); r.AssemblyLinearVelocity = Vector3.zero end
     end)
 end
-
 ${targetTabVar}:Toggle({ Title = "Activar Fly", Value = false, Callback = function(v) if v then startFly() else stopFly() end end })
 ${targetTabVar}:Slider({ Title = "Velocidad Fly", Step = 1, Value = { Min = 15, Max = 300, Default = 60 }, Callback = function(v) flySpeed = v end })`;
       }
-
       if (modId === "speed") {
-        return `local speedEnabled = false
-local speedValue = 36
-
+        return `local speedEnabled, speedValue = false, 36
 RunService.Heartbeat:Connect(function(dt)
     if not speedEnabled then return end
     local char = player.Character
@@ -816,17 +991,11 @@ RunService.Heartbeat:Connect(function(dt)
         if extra > 0 then hrp.CFrame = hrp.CFrame + (flat * extra * dt) end
     end
 end)
-
 ${targetTabVar}:Toggle({ Title = "Activar Speed", Value = false, Callback = function(v) speedEnabled = v end })
 ${targetTabVar}:Slider({ Title = "Velocidad", Step = 1, Value = { Min = 16, Max = 150, Default = 36 }, Callback = function(v) speedValue = v end })`;
       }
-
       if (modId === "undermap") {
-        return `local underEnabled = false
-local underDepth = 45
-local baseY = nil
-local underConn = nil
-
+        return `local underEnabled, underDepth, baseY, underConn = false, 45, nil, nil
 local function stopUnder()
     underEnabled = false
     if underConn then underConn:Disconnect(); underConn = nil end
@@ -834,12 +1003,8 @@ local function stopUnder()
     local hrp = char and char:FindFirstChild("HumanoidRootPart")
     local hum = char and char:FindFirstChildOfClass("Humanoid")
     if hum then pcall(function() hum.PlatformStand = false end) end
-    if hrp and baseY then
-        hrp.CFrame = CFrame.new(hrp.Position.X, baseY + 4, hrp.Position.Z)
-        hrp.AssemblyLinearVelocity = Vector3.zero
-    end
+    if hrp and baseY then hrp.CFrame = CFrame.new(hrp.Position.X, baseY + 4, hrp.Position.Z); hrp.AssemblyLinearVelocity = Vector3.zero end
 end
-
 local function startUnder()
     if underEnabled then return end
     local char = player.Character
@@ -860,58 +1025,41 @@ local function startUnder()
         local r = c and c:FindFirstChild("HumanoidRootPart")
         local h = c and c:FindFirstChildOfClass("Humanoid")
         if not r or not h or not baseY then stopUnder(); return end
-        local move = Vector3.zero
-        if h.MoveDirection.Magnitude > 0.1 then
-            move = Vector3.new(h.MoveDirection.X, 0, h.MoveDirection.Z).Unit * 40 * dt
-        end
+        local move = h.MoveDirection.Magnitude > 0.1 and Vector3.new(h.MoveDirection.X, 0, h.MoveDirection.Z).Unit * 40 * dt or Vector3.zero
         r.CFrame = CFrame.new(r.Position.X + move.X, baseY - underDepth, r.Position.Z + move.Z)
         r.AssemblyLinearVelocity = Vector3.zero
     end)
 end
-
 ${targetTabVar}:Toggle({ Title = "Activar Under Map", Value = false, Callback = function(v) if v then startUnder() else stopUnder() end end })
 ${targetTabVar}:Slider({ Title = "Profundidad", Step = 5, Value = { Min = 5, Max = 400, Default = 45 }, Callback = function(v) underDepth = v end })`;
       }
-
       if (modId === "noclip") {
-        return `local noclipEnabled = false
-local noclipConn = nil
-
+        return `local noclipEnabled, noclipConn = false, nil
 local function setPartsCollide(state)
     local char = player.Character
     if not char then return end
-    for _, part in ipairs(char:GetDescendants()) do
-        if part:IsA("BasePart") then part.CanCollide = state end
-    end
+    for _, part in ipairs(char:GetDescendants()) do if part:IsA("BasePart") then part.CanCollide = state end end
 end
-
 ${targetTabVar}:Toggle({
     Title = "Activar Noclip",
     Value = false,
     Callback = function(v)
         noclipEnabled = v
         if noclipConn then noclipConn:Disconnect(); noclipConn = nil end
-        if noclipEnabled then
-            noclipConn = RunService.Stepped:Connect(function() if noclipEnabled then setPartsCollide(false) end end)
-        else
-            setPartsCollide(true)
-        end
+        if noclipEnabled then noclipConn = RunService.Stepped:Connect(function() if noclipEnabled then setPartsCollide(false) end end)
+        else setPartsCollide(true) end
     end
 })`;
       }
-
       if (modId === "teleport") {
         return `${targetTabVar}:Button({
     Title = "TP al Puntero",
     Callback = function()
         local hrp = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
         local mouse = player:GetMouse()
-        if hrp and mouse and mouse.Hit then
-            hrp.CFrame = mouse.Hit + Vector3.new(0, 3, 0)
-        end
+        if hrp and mouse and mouse.Hit then hrp.CFrame = mouse.Hit + Vector3.new(0, 3, 0) end
     end
 })
-
 ${targetTabVar}:Button({
     Title = "TP a Jugador Cercano",
     Callback = function()
@@ -931,12 +1079,8 @@ ${targetTabVar}:Button({
     end
 })`;
       }
-
       if (modId === "utility") {
-        return `local antiAfkConn = nil
-local customJump = 50
-local jumpBoostEnabled = false
-
+        return `local antiAfkConn, customJump, jumpBoostEnabled = nil, 50, false
 ${targetTabVar}:Toggle({
     Title = "Salto Ajustable",
     Value = false,
@@ -946,7 +1090,6 @@ ${targetTabVar}:Toggle({
         if hum then hum.UseJumpPower = true; hum.JumpPower = jumpBoostEnabled and customJump or 50 end
     end
 })
-
 ${targetTabVar}:Slider({
     Title = "Potencia de Salto",
     Step = 2,
@@ -959,7 +1102,6 @@ ${targetTabVar}:Slider({
         end
     end
 })
-
 ${targetTabVar}:Toggle({
     Title = "Anti-AFK",
     Value = false,
@@ -974,11 +1116,8 @@ ${targetTabVar}:Toggle({
     end
 })`;
       }
-
       if (modId === "esp") {
-        return `local espEnabled = false
-local espColor = Color3.fromRGB(255, 255, 255)
-
+        return `local espEnabled, espColor = false, Color3.fromRGB(99, 102, 241)
 local function syncEsp()
     for _, plr in ipairs(Players:GetPlayers()) do
         if plr ~= player and plr.Character then
@@ -995,16 +1134,13 @@ local function syncEsp()
         end
     end
 end
-
 ${targetTabVar}:Toggle({ Title = "Activar ESP", Value = false, Callback = function(v) espEnabled = v; syncEsp() end })
-${targetTabVar}:Colorpicker({ Title = "Color ESP", Default = Color3.fromRGB(255, 255, 255), Callback = function(c) espColor = c; syncEsp() end })`;
+${targetTabVar}:Colorpicker({ Title = "Color ESP", Default = Color3.fromRGB(99, 102, 241), Callback = function(c) espColor = c; syncEsp() end })`;
       }
-
       if (modId === "structures") {
         return `local vault = ReplicatedStorage:FindFirstChild("AlexVault") or Instance.new("Folder")
 vault.Name = "AlexVault"
 vault.Parent = ReplicatedStorage
-
 ${targetTabVar}:Button({
     Title = "Dar Herramienta Delete",
     Callback = function()
@@ -1026,30 +1162,21 @@ ${targetTabVar}:Button({
         tool.Parent = bp
     end
 })
-
 ${targetTabVar}:Button({
     Title = "Restaurar Estructuras",
-    Callback = function()
-        for _, item in ipairs(vault:GetChildren()) do item.Parent = workspace end
-    end
+    Callback = function() for _, item in ipairs(vault:GetChildren()) do item.Parent = workspace end end
 })`;
       }
-
       if (modId === "avatar") {
         return `local headless = false
-
 local function applyHeadless()
     local head = player.Character and player.Character:FindFirstChild("Head")
     if not head then return end
     head.Transparency = headless and 1 or 0
-    for _, d in ipairs(head:GetChildren()) do
-        if d:IsA("Decal") then d.Transparency = headless and 1 or 0 end
-    end
+    for _, d in ipairs(head:GetChildren()) do if d:IsA("Decal") then d.Transparency = headless and 1 or 0 end end
 end
-
 ${targetTabVar}:Toggle({ Title = "Headless Visual", Value = false, Callback = function(v) headless = v; applyHeadless() end })`;
       }
-
       return "";
     }
 
@@ -1061,12 +1188,7 @@ ${targetTabVar}:Toggle({ Title = "Headless Visual", Value = false, Callback = fu
       const sepMap = config.separateTabs || {};
 
       const keySection = safeKey
-        ? `local RequiredKey = "${safeKey}"
-local EnteredKey = "${safeKey}"
-if EnteredKey ~= RequiredKey then
-    return
-end
-`
+        ? `local RequiredKey = "${safeKey}"\nlocal EnteredKey = "${safeKey}"\nif EnteredKey ~= RequiredKey then return end\n\n`
         : "";
 
       const header = `${keySection}local Players = game:GetService("Players")
@@ -1086,7 +1208,7 @@ if not ok or type(source) ~= "string" then return end
 local WindUI = loadstring(source)()
 local Window = WindUI:CreateWindow({
     Title = "${winTitle}",
-    Author = "Alex",
+    Author = "${(activeUser || "Alex").replace(/"/g, '\\"')}",
     Folder = "Alex_Hub"
 })
 
@@ -1122,35 +1244,179 @@ local MainSection = Window:Section({
 MainTab:Button({
     Title = "${winTitle}",
     Callback = function()
-        pcall(function()
-            StarterGui:SetCore("SendNotification", { Title = "${winTitle}", Text = "Listo", Duration = 4 })
-        end)
+        pcall(function() StarterGui:SetCore("SendNotification", { Title = "${winTitle}", Text = "Listo", Duration = 4 }) end)
     end
 })`);
       }
 
       const fullCode = [header, ...blocks].join("\n\n");
       session.version = (session.version || 0) + 1;
-
       const sepCount = selected.filter((id) => !!sepMap[id]).length;
-      const genCount = sharedIds.length;
 
       return {
-        analysis: `Nombre: "${config.windowTitle}" · Key: ${keyVal ? "activa" : "sin key"} · Pestañas propias: ${sepCount} · En General: ${genCount}`,
-        explanation: `Listo. Generé "${config.windowTitle}" con ${selected.length} opción(es) configurada(s).`,
+        analysis: `Nombre: "${config.windowTitle}" · Key: ${keyVal ? "activa" : "sin key"} · Pestañas propias: ${sepCount} · En General: ${sharedIds.length}`,
+        explanation: `Listo. Generé "${config.windowTitle}" con ${selected.length} opción(es).`,
         code: fullCode,
         version: session.version
       };
     }
 
+    // ===== CHAT Y SESIONES =====
+    const chatsDrawer = document.getElementById("chatsDrawer");
+    const chatSessionsList = document.getElementById("chatSessionsList");
+    const messagesList = document.getElementById("messagesList");
+    const chatInput = document.getElementById("chatInput");
+    const dictateBtn = document.getElementById("dictateBtn");
+    const actionBtn = document.getElementById("actionBtn");
+    const voiceIcon = document.getElementById("voiceIcon");
+    const sendIcon = document.getElementById("sendIcon");
+
+    function getCurrentSession() { return sessions.find((s) => s.id === currentSessionId) || null; }
+
+    function createNewSession() {
+      const id = "chat_" + Date.now();
+      sessions.unshift({
+        id,
+        title: "Nueva conversación",
+        updatedAt: Date.now(),
+        version: 0,
+        projectState: { windowTitle: builderState.name || "Alex", modules: [...builderState.selected], separateTabs: { ...builderState.separateTabs } },
+        messages: []
+      });
+      currentSessionId = id;
+      saveUserData();
+      renderSessionsDrawer();
+      renderMessages();
+    }
+
+    function renderSessionsDrawer() {
+      chatSessionsList.innerHTML = "";
+      sessions.forEach((s) => {
+        const active = s.id === currentSessionId;
+        const row = document.createElement("div");
+        row.className = active
+          ? "flex items-center justify-between gap-2 p-2.5 rounded-xl bg-indigo-600/20 border border-indigo-500/40 text-white"
+          : "flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-900/80 text-slate-300 hover:bg-slate-900 cursor-pointer";
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "flex-1 text-left truncate";
+        btn.textContent = s.title;
+        btn.addEventListener("click", () => {
+          currentSessionId = s.id;
+          renderSessionsDrawer();
+          renderMessages();
+          chatsDrawer.classList.add("-translate-x-full");
+        });
+
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "text-slate-500 hover:text-rose-400 px-1";
+        del.textContent = "✕";
+        del.addEventListener("click", (e) => {
+          e.stopPropagation();
+          sessions = sessions.filter((x) => x.id !== s.id);
+          if (currentSessionId === s.id) {
+            currentSessionId = sessions[0]?.id || null;
+            if (!currentSessionId) createNewSession();
+          }
+          saveUserData();
+          renderSessionsDrawer();
+          renderMessages();
+        });
+
+        row.appendChild(btn);
+        row.appendChild(del);
+        chatSessionsList.appendChild(row);
+      });
+    }
+
+    function renderMessages() {
+      const session = getCurrentSession();
+      messagesList.innerHTML = "";
+      if (!session) return;
+
+      session.messages.forEach((m) => {
+        const row = document.createElement("div");
+        if (m.role === "user") {
+          row.className = "flex justify-end";
+          const b = document.createElement("div");
+          b.className = "max-w-[85%] px-4 py-2.5 rounded-2xl bg-indigo-600 text-sm text-white whitespace-pre-wrap";
+          b.textContent = m.text;
+          row.appendChild(b);
+        } else {
+          row.className = "flex justify-start";
+          const box = document.createElement("div");
+          box.className = "w-full p-4 rounded-2xl bg-[#111520] border border-slate-800 space-y-3 text-sm text-slate-200";
+
+          const top = document.createElement("div");
+          top.className = "flex items-center justify-between";
+          top.innerHTML = `<span class="text-xs font-semibold text-indigo-400">Alex</span>`;
+          if (m.explanation) {
+            const spk = document.createElement("button");
+            spk.type = "button";
+            spk.className = "text-[11px] text-slate-400 hover:text-white";
+            spk.textContent = "Escuchar";
+            spk.addEventListener("click", () => speakMale(m.explanation));
+            top.appendChild(spk);
+          }
+          box.appendChild(top);
+
+          if (m.analysis) {
+            const an = document.createElement("div");
+            an.className = "text-xs text-slate-400 bg-[#0b0d12] border border-slate-800 rounded-xl px-3 py-2";
+            an.textContent = m.analysis;
+            box.appendChild(an);
+          }
+
+          if (m.explanation) {
+            const p = document.createElement("p");
+            p.className = "leading-relaxed whitespace-pre-wrap";
+            p.textContent = m.explanation;
+            box.appendChild(p);
+          }
+
+          if (m.code) {
+            const wrap = document.createElement("div");
+            wrap.className = "space-y-1.5 pt-1";
+
+            const bar = document.createElement("div");
+            bar.className = "flex items-center justify-between text-xs text-slate-400";
+            bar.innerHTML = `<span>Luau · V${m.version || 1} (${m.code.split("\n").length} líneas)</span>`;
+
+            const copyBtn = document.createElement("button");
+            copyBtn.type = "button";
+            copyBtn.className = "px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-semibold text-xs hover:bg-indigo-500";
+            copyBtn.textContent = "Copiar código";
+            copyBtn.addEventListener("click", async () => {
+              try {
+                await navigator.clipboard.writeText(m.code);
+                copyBtn.textContent = "Copiado";
+                setTimeout(() => (copyBtn.textContent = "Copiar código"), 1600);
+              } catch {}
+            });
+            bar.appendChild(copyBtn);
+
+            const pre = document.createElement("pre");
+            const codeEl = document.createElement("code");
+            codeEl.textContent = m.code;
+            pre.appendChild(codeEl);
+
+            wrap.appendChild(bar);
+            wrap.appendChild(pre);
+            box.appendChild(wrap);
+          }
+
+          row.appendChild(box);
+        }
+        messagesList.appendChild(row);
+      });
+      messagesList.scrollTop = messagesList.scrollHeight;
+    }
+
     function parsePromptIntoConfig(prompt, session) {
       const q = prompt.toLowerCase();
-      const st = session.projectState || {
-        windowTitle: builderState.name || "Alex",
-        modules: [...builderState.selected],
-        separateTabs: { ...builderState.separateTabs }
-      };
-
+      const st = session.projectState || { windowTitle: builderState.name || "Alex", modules: [...builderState.selected], separateTabs: { ...builderState.separateTabs } };
       const nameMatch = prompt.match(/(?:nombre|llamad[oa]|window|ventana|hub|menu|menú)\s+(?:de\s+|con\s+nombre\s+)?["']?([A-Za-z0-9 _-]{1,24})["']?/i);
       if (nameMatch && nameMatch[1]) {
         const w = nameMatch[1].trim();
@@ -1159,11 +1425,8 @@ MainTab:Button({
           builderState.name = w;
         }
       }
-
       const keyMatch = prompt.match(/key\s*[:=]?\s*["']?([A-Za-z0-9_.-]{2,32})["']?/i);
-      if (keyMatch && keyMatch[1]) {
-        builderState.key = keyMatch[1].trim();
-      }
+      if (keyMatch && keyMatch[1]) builderState.key = keyMatch[1].trim();
 
       const found = [];
       const add = (id) => { if (!found.includes(id)) found.push(id); };
@@ -1182,38 +1445,21 @@ MainTab:Button({
         st.modules = additive ? Array.from(new Set([...st.modules, ...found])) : found;
         builderState.selected = [...st.modules];
       }
-
-      if (/\buna\s+sola\s+pesta[ñn]a\b|\btodo\s+en\s+general\b|\bsin\s+pesta[ñn]as\s+separadas\b/.test(q)) {
+      if (/\buna\s+sola\s+pesta[ñn]a\b|\btodo\s+en\s+general\b/.test(q)) {
         Object.keys(st.separateTabs).forEach((k) => { st.separateTabs[k] = false; });
-      } else if (/\bpesta[ñn]a\s+diferente\b|\bpesta[ñn]a\s+aparte\b|\bpesta[ñn]a\s+propia\b|\bcada\s+uno\s+su\s+pesta[ñn]a\b/.test(q)) {
+      } else if (/\bpesta[ñn]a\s+diferente\b|\bpesta[ñn]a\s+aparte\b|\bpesta[ñn]a\s+propia\b/.test(q)) {
         st.modules.forEach((k) => { st.separateTabs[k] = true; });
       }
-
       builderState.separateTabs = { ...st.separateTabs };
       session.projectState = st;
       saveUserData();
 
-      return generateFromConfig(
-        {
-          windowTitle: st.windowTitle,
-          key: builderState.key,
-          modules: st.modules,
-          separateTabs: st.separateTabs
-        },
-        session
-      );
+      return generateFromConfig({ windowTitle: st.windowTitle, key: builderState.key, modules: st.modules, separateTabs: st.separateTabs }, session);
     }
 
-    // ===== ESCRITURA GRADUAL =====
     async function streamReply(session, reply, speakAfter) {
       isGenerating = true;
-      const msg = {
-        role: "assistant",
-        analysis: reply.analysis || "",
-        explanation: "",
-        code: "",
-        version: reply.version || session.version || 1
-      };
+      const msg = { role: "assistant", analysis: reply.analysis || "", explanation: "", code: "", version: reply.version || session.version || 1 };
       session.messages.push(msg);
       renderMessages();
 
@@ -1222,29 +1468,24 @@ MainTab:Button({
         for (let i = 0; i < words.length; i++) {
           msg.explanation += (i > 0 ? " " : "") + words[i];
           renderMessages();
-          await new Promise((r) => setTimeout(r, 28));
+          await new Promise((r) => setTimeout(r, 25));
         }
       }
-
       if (reply.code) {
         const lines = reply.code.split("\n");
-        const chunkSize = 6;
-        for (let i = 0; i < lines.length; i += chunkSize) {
-          msg.code += (msg.code ? "\n" : "") + lines.slice(i, i + chunkSize).join("\n");
+        for (let i = 0; i < lines.length; i += 6) {
+          msg.code += (msg.code ? "\n" : "") + lines.slice(i, i + 6).join("\n");
           renderMessages();
-          await new Promise((r) => setTimeout(r, 32));
+          await new Promise((r) => setTimeout(r, 30));
         }
       }
-
       session.updatedAt = Date.now();
       saveUserData();
       renderSessionsDrawer();
       isGenerating = false;
 
       if (speakAfter && reply.explanation) {
-        return new Promise((resolve) => {
-          speakMale(reply.explanation, resolve);
-        });
+        return new Promise((resolve) => speakMale(reply.explanation, resolve));
       }
     }
 
@@ -1253,13 +1494,11 @@ MainTab:Button({
       if (!clean || isGenerating) return;
       const session = getCurrentSession();
       if (!session) return;
-
       if (session.messages.length === 0) session.title = clean.slice(0, 32);
       session.messages.push({ role: "user", text: clean });
       saveUserData();
       renderSessionsDrawer();
       renderMessages();
-
       const reply = parsePromptIntoConfig(clean, session);
       await streamReply(session, reply, fromVoice);
     }
@@ -1267,11 +1506,7 @@ MainTab:Button({
     document.getElementById("generateVisualScriptBtn").addEventListener("click", async () => {
       if (!currentSessionId) createNewSession();
       const session = getCurrentSession();
-      session.projectState = {
-        windowTitle: builderState.name || "Alex",
-        modules: [...builderState.selected],
-        separateTabs: { ...builderState.separateTabs }
-      };
+      session.projectState = { windowTitle: builderState.name || "Alex", modules: [...builderState.selected], separateTabs: { ...builderState.separateTabs } };
       const summaryText = `Generar "${session.projectState.windowTitle}" (${session.projectState.modules.length} opciones)`;
       if (session.messages.length === 0) session.title = summaryText.slice(0, 32);
       session.messages.push({ role: "user", text: summaryText });
@@ -1279,20 +1514,10 @@ MainTab:Button({
       renderSessionsDrawer();
       renderMessages();
       showView("chatView");
-
-      const reply = generateFromConfig(
-        {
-          windowTitle: session.projectState.windowTitle,
-          key: builderState.key,
-          modules: session.projectState.modules,
-          separateTabs: session.projectState.separateTabs
-        },
-        session
-      );
+      const reply = generateFromConfig({ windowTitle: session.projectState.windowTitle, key: builderState.key, modules: session.projectState.modules, separateTabs: session.projectState.separateTabs }, session);
       await streamReply(session, reply, false);
     });
 
-    // ===== BARRA INFERIOR Y VOZ CONTINUA =====
     function updateActionIcon() {
       const hasText = chatInput.value.trim().length > 0;
       voiceIcon.classList.toggle("hidden", hasText);
@@ -1329,38 +1554,35 @@ MainTab:Button({
     });
 
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-
     dictateBtn.addEventListener("click", () => {
       if (!SpeechRecognition) return;
       const rec = new SpeechRecognition();
       rec.lang = "es-ES";
       rec.interimResults = false;
-      dictateBtn.classList.add("text-red-400");
+      dictateBtn.classList.add("text-rose-400");
       rec.onresult = (e) => {
-        const spoken = e.results[0][0].transcript;
-        chatInput.value = (chatInput.value ? chatInput.value + " " : "") + spoken;
+        chatInput.value = (chatInput.value ? chatInput.value + " " : "") + e.results[0][0].transcript;
         chatInput.dispatchEvent(new Event("input"));
       };
-      rec.onend = () => dictateBtn.classList.remove("text-red-400");
-      rec.onerror = () => dictateBtn.classList.remove("text-red-400");
+      rec.onend = () => dictateBtn.classList.remove("text-rose-400");
+      rec.onerror = () => dictateBtn.classList.remove("text-rose-400");
       rec.start();
     });
 
+    const voiceLiveOverlay = document.getElementById("voiceLiveOverlay");
+    const voiceLiveStatus = document.getElementById("voiceLiveStatus");
+    const voiceLiveTranscript = document.getElementById("voiceLiveTranscript");
+
     function listenContinuousTurn() {
       if (!voiceModeActive || !SpeechRecognition) return;
-      if (liveRecognition) {
-        try { liveRecognition.abort(); } catch {}
-      }
+      if (liveRecognition) { try { liveRecognition.abort(); } catch {} }
       const rec = new SpeechRecognition();
       liveRecognition = rec;
       rec.lang = "es-ES";
       rec.interimResults = true;
       voiceLiveStatus.textContent = "Escuchando...";
       voiceLiveTranscript.textContent = "";
-
-      let finalText = "";
-      let done = false;
-
+      let finalText = "", done = false;
       rec.onresult = (e) => {
         let interim = "";
         for (let i = e.resultIndex; i < e.results.length; i++) {
@@ -1369,7 +1591,6 @@ MainTab:Button({
         }
         voiceLiveTranscript.textContent = finalText || interim;
       };
-
       rec.onend = async () => {
         if (!voiceModeActive || done) return;
         done = true;
@@ -1379,16 +1600,8 @@ MainTab:Button({
         await sendPrompt(spoken, true);
         if (voiceModeActive) listenContinuousTurn();
       };
-
-      rec.onerror = () => {
-        if (!voiceModeActive || done) return;
-        done = true;
-        setTimeout(() => { if (voiceModeActive) listenContinuousTurn(); }, 450);
-      };
-
-      try { rec.start(); } catch {
-        setTimeout(() => { if (voiceModeActive) listenContinuousTurn(); }, 450);
-      }
+      rec.onerror = () => { if (!voiceModeActive || done) return; done = true; setTimeout(() => { if (voiceModeActive) listenContinuousTurn(); }, 450); };
+      try { rec.start(); } catch { setTimeout(() => { if (voiceModeActive) listenContinuousTurn(); }, 450); }
     }
 
     function startVoiceLoop() {
@@ -1396,52 +1609,37 @@ MainTab:Button({
       voiceLiveOverlay.classList.remove("hidden");
       voiceLiveStatus.textContent = "Escuchando...";
       voiceLiveTranscript.textContent = "";
-      speakMale("Te escucho.", () => {
-        if (voiceModeActive) listenContinuousTurn();
-      });
+      speakMale("Te escucho.", () => { if (voiceModeActive) listenContinuousTurn(); });
     }
 
     function stopVoiceLoop() {
       voiceModeActive = false;
       voiceLiveOverlay.classList.add("hidden");
-      if (liveRecognition) {
-        try { liveRecognition.abort(); } catch {}
-        liveRecognition = null;
-      }
+      if (liveRecognition) { try { liveRecognition.abort(); } catch {} liveRecognition = null; }
       if ("speechSynthesis" in window) window.speechSynthesis.cancel();
     }
 
     document.getElementById("closeVoiceOverlayBtn").addEventListener("click", stopVoiceLoop);
-
-    // ===== NAVEGACIÓN =====
-    document.getElementById("openChatOnlyBtn").addEventListener("click", () => {
-      if (!currentSessionId) createNewSession();
-      renderSessionsDrawer();
-      renderMessages();
-      showView("chatView");
-    });
-
-    backHomeBtn.addEventListener("click", () => showView("homeView"));
-    newChatBtn.addEventListener("click", createNewSession);
-    document.getElementById("drawerNewChatBtn").addEventListener("click", () => {
-      createNewSession();
-      chatsDrawer.classList.add("-translate-x-full");
-    });
-    openSidebarBtn.addEventListener("click", () => chatsDrawer.classList.remove("-translate-x-full"));
+    document.getElementById("drawerNewChatBtn").addEventListener("click", () => { createNewSession(); chatsDrawer.classList.add("-translate-x-full"); });
+    document.getElementById("openSidebarBtn").addEventListener("click", () => chatsDrawer.classList.remove("-translate-x-full"));
     document.getElementById("closeSidebarBtn").addEventListener("click", () => chatsDrawer.classList.add("-translate-x-full"));
 
-    // ===== ARRANQUE =====
+    window.addEventListener("storage", () => {
+      updateHeaderIdentity();
+      renderPublishedScripts();
+      renderProfileView();
+    });
+
+    // Arranque
     loadUsers();
     const savedUser = localStorage.getItem(SESSION_USER_KEY);
     if (savedUser && users.some((u) => u.username === savedUser)) {
       activeUser = savedUser;
       const uObj = users.find((u) => u.username === savedUser);
-      if (uObj) {
-        syncAccountToShared(uObj.username, uObj.pin, uObj.key || builderState.key || "", uObj.createdAt || new Date().toLocaleString("es-ES"));
-      }
+      if (uObj) syncAccountToShared(uObj.username, uObj.pin, uObj.key || "", uObj.createdAt || new Date().toLocaleString("es-ES"));
       loadUserData();
       if (sessions.length === 0) createNewSession();
-      showView("homeView");
+      showView("builderView");
     } else {
       showView("authView");
     }
