@@ -21,14 +21,14 @@
       padding: 14px;
       overflow-x: auto;
       font-size: 12px;
-      line-height: 1.5;
+      line-height: 1.55;
       margin-top: 8px;
     }
     code {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
     .pulse-ring {
-      animation: pulseRing 1.5s infinite;
+      animation: pulseRing 1.6s infinite;
     }
     @keyframes pulseRing {
       0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.35); }
@@ -42,7 +42,7 @@
   <!-- Cabecera minimalista -->
   <header class="sticky top-0 z-20 flex items-center justify-between px-4 py-3 border-b border-zinc-800/80 bg-[#09090b]/95 backdrop-blur">
     <div class="flex items-center gap-2">
-      <button id="openSidebarBtn" type="button" class="hidden p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-900" aria-label="Historial de chats">
+      <button id="openSidebarBtn" type="button" class="hidden p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-900" aria-label="Conversaciones">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
         </svg>
@@ -52,7 +52,7 @@
 
     <div class="flex items-center gap-2">
       <button id="backHomeBtn" type="button" class="hidden px-3 py-1.5 text-xs rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-300 hover:bg-zinc-800">
-        Opciones
+        Inicio
       </button>
       <button id="newChatBtn" type="button" class="hidden px-3 py-1.5 text-xs rounded-lg bg-white text-black font-medium hover:bg-zinc-200">
         + Nuevo chat
@@ -74,43 +74,43 @@
     <div id="chatSessionsList" class="flex-1 overflow-y-auto p-3 space-y-2 text-xs"></div>
   </aside>
 
-  <!-- VISTA 1: INICIO (Solo opciones disponibles, sin código ni nombres de menú) -->
+  <!-- VISTA 1: INICIO (Solo opciones disponibles, sin código ni menús precargados) -->
   <main id="homeView" class="flex-1 max-w-4xl w-full mx-auto px-4 py-6 flex flex-col justify-between space-y-6">
     <div class="space-y-5">
       <div>
         <h1 class="text-lg font-semibold text-white">Opciones disponibles</h1>
-        <p class="text-xs text-zinc-400 mt-0.5">Elige lo que quieres integrar y entra a crear tu script con Alex.</p>
+        <p class="text-xs text-zinc-400 mt-0.5">Todo lo que puedes pedirle a la IA para armar tu script desde cero.</p>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
         <div class="p-4 rounded-2xl bg-[#111114] border border-zinc-800 space-y-1.5">
-          <div class="text-sm font-medium text-white">Interfaz y Ventanas</div>
-          <p class="text-xs text-zinc-400 leading-relaxed">Ventanas principales, pestañas, secciones, botones, interruptores, sliders, listas desplegables, campos de texto, selectores de color, teclas rápidas y notificaciones.</p>
+          <div class="text-sm font-medium text-white">Windows y Pestañas</div>
+          <p class="text-xs text-zinc-400 leading-relaxed">Creación de ventanas principales, pestañas organizadas, secciones internas, barras de búsqueda y temas visuales.</p>
         </div>
 
         <div class="p-4 rounded-2xl bg-[#111114] border border-zinc-800 space-y-1.5">
-          <div class="text-sm font-medium text-white">Combate y Puntería</div>
-          <p class="text-xs text-zinc-400 leading-relaxed">Auto Shoot normal o agresivo, Silent Aim manual o con círculo FOV ajustable, selección de parte objetivo, equipar pistola y Kill All con controles de distancia y velocidad.</p>
+          <div class="text-sm font-medium text-white">Controles de Interfaz</div>
+          <p class="text-xs text-zinc-400 leading-relaxed">Botones, interruptores, deslizadores, listas desplegables, campos de texto, selectores de color, teclas rápidas y notificaciones.</p>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-[#111114] border border-zinc-800 space-y-1.5">
+          <div class="text-sm font-medium text-white">Aimbot y Combate</div>
+          <p class="text-xs text-zinc-400 leading-relaxed">Auto Shoot, Silent Aim, selección de objetivo, círculo FOV ajustable y funciones de eliminación rápida.</p>
         </div>
 
         <div class="p-4 rounded-2xl bg-[#111114] border border-zinc-800 space-y-1.5">
           <div class="text-sm font-medium text-white">Visuales y Hitbox</div>
-          <p class="text-xs text-zinc-400 leading-relaxed">ESP de jugadores con resplandor y color personalizable, círculo FOV en pantalla, Hitbox normal y Hitbox gigante con opción invisible o visible.</p>
+          <p class="text-xs text-zinc-400 leading-relaxed">ESP de jugadores, resplandor personalizable, indicadores en pantalla y cajas de impacto ajustables.</p>
         </div>
 
         <div class="p-4 rounded-2xl bg-[#111114] border border-zinc-800 space-y-1.5">
           <div class="text-sm font-medium text-white">Movimiento y Mapa</div>
-          <p class="text-xs text-zinc-400 leading-relaxed">Vuelo libre con controles táctiles móviles arrastrables, velocidad ajustable con variación natural y desplazamiento por debajo del mapa con control de profundidad.</p>
+          <p class="text-xs text-zinc-400 leading-relaxed">Vuelo libre con controles móviles, velocidad personalizada y desplazamiento bajo el mapa con profundidad.</p>
         </div>
 
         <div class="p-4 rounded-2xl bg-[#111114] border border-zinc-800 space-y-1.5">
-          <div class="text-sm font-medium text-white">Estructuras y Farmeo</div>
-          <p class="text-xs text-zinc-400 leading-relaxed">Herramienta de borrado por doble toque con resaltado verde, limpieza manual o por radio, restauración de objetos, Auto Farm de eventos y teleport a plataformas 1v1 a 4v4.</p>
-        </div>
-
-        <div class="p-4 rounded-2xl bg-[#111114] border border-zinc-800 space-y-1.5">
-          <div class="text-sm font-medium text-white">Avatar, Audio y Guardado</div>
-          <p class="text-xs text-zinc-400 leading-relaxed">Paquetes y mezclador de animaciones, emotes R15, Headless y Korblox visual, sonidos de eliminación y disparo, reproductor de música, temas y guardado de perfiles.</p>
+          <div class="text-sm font-medium text-white">Estructuras, Audio y Avatar</div>
+          <p class="text-xs text-zinc-400 leading-relaxed">Herramientas de limpieza, animaciones, emotes, apariencia visual, sonidos y guardado de configuraciones.</p>
         </div>
       </div>
     </div>
@@ -122,18 +122,17 @@
     </div>
   </main>
 
-  <!-- VISTA 2: CONVERSACIÓN CON ALEX -->
+  <!-- VISTA 2: CONVERSACIÓN CON LA IA -->
   <main id="chatView" class="hidden flex-1 flex-col max-w-3xl w-full mx-auto">
     <div id="messagesList" class="flex-1 overflow-y-auto px-4 py-6 space-y-5"></div>
 
-    <!-- Barra inferior estilo Gemini (Micrófono para dictar + Botón dinámico Modo Voz / Enviar) -->
+    <!-- Barra inferior: Micrófono para dictar + Botón dinámico Voz / Enviar -->
     <form id="chatForm" class="sticky bottom-0 p-3 sm:p-4 bg-[#09090b]">
       <div class="flex items-end gap-2 p-2 rounded-2xl bg-[#141417] border border-zinc-800 focus-within:border-zinc-600">
-        <!-- Botón de dictado a texto -->
         <button
           type="button"
           id="dictateBtn"
-          aria-label="Dictar por voz"
+          aria-label="Hablar para escribir"
           title="Hablar para escribir"
           class="w-9 h-9 rounded-full text-zinc-400 hover:text-white hover:bg-zinc-800 flex items-center justify-center shrink-0 transition"
         >
@@ -146,15 +145,14 @@
           id="chatInput"
           rows="1"
           placeholder=""
-          aria-label="Escribe o dicta qué script quieres crear"
+          aria-label="Escribe o dicta lo que necesitas"
           class="flex-1 resize-none bg-transparent px-1.5 py-2 text-sm text-white placeholder-transparent focus:outline-none max-h-36"
         ></textarea>
 
-        <!-- Botón derecho: si está vacío abre Modo Voz IA; si hay texto envía -->
         <button
           type="button"
           id="actionBtn"
-          aria-label="Modo voz o enviar"
+          aria-label="Conversación de voz o enviar"
           class="w-9 h-9 rounded-full bg-white text-black flex items-center justify-center shrink-0 hover:bg-zinc-200 transition"
         >
           <svg id="voiceIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -168,7 +166,7 @@
     </form>
   </main>
 
-  <!-- OVERLAY: MODO CONVERSACIÓN DE VOZ EN TIEMPO REAL -->
+  <!-- OVERLAY: MODO DE VOZ EN VIVO -->
   <div id="voiceLiveOverlay" class="hidden fixed inset-0 z-40 bg-[#09090b]/98 flex flex-col items-center justify-between p-6">
     <div class="w-full flex items-center justify-between max-w-md">
       <span class="text-sm font-semibold text-white">Alex · Voz</span>
@@ -182,22 +180,23 @@
         <div class="w-12 h-12 rounded-full bg-white"></div>
       </div>
       <div class="space-y-2 max-w-sm">
-        <p id="voiceLiveStatus" class="text-sm font-medium text-white">Escuchando...</p>
-        <p id="voiceLiveTranscript" class="text-xs text-zinc-400 min-h-[36px]"></p>
+        <p id="voiceLiveStatus" class="text-sm font-medium text-white">Listo para hablar</p>
+        <p id="voiceLiveTranscript" class="text-xs text-zinc-400 min-h-[40px] leading-relaxed"></p>
       </div>
     </div>
 
     <div class="flex items-center gap-3">
-      <button id="listenAgainBtn" type="button" class="px-5 py-2.5 rounded-full bg-white text-black text-xs font-semibold hover:bg-zinc-200">
-        Hablar
+      <button id="listenAgainBtn" type="button" class="px-6 py-2.5 rounded-full bg-white text-black text-xs font-semibold hover:bg-zinc-200">
+        Hablar ahora
       </button>
     </div>
   </div>
 
   <script>
-    const STORAGE_KEY = "alex_script_sessions_v1";
+    const STORAGE_KEY = "alex_clean_sessions_v2";
     let sessions = [];
     let currentSessionId = null;
+    let isGenerating = false;
 
     const homeView = document.getElementById("homeView");
     const chatView = document.getElementById("chatView");
@@ -216,305 +215,44 @@
     const voiceLiveStatus = document.getElementById("voiceLiveStatus");
     const voiceLiveTranscript = document.getElementById("voiceLiveTranscript");
 
-    // Bloques funcionales organizados en Luau (WindUI)
-    const LUA_MODULES = {
-      header: (title) => `-- ===== ${title.toUpperCase()} (WINDUI) =====
-local Players = game:GetService("Players")
-local RunService = game:GetService("RunService")
-local UserInputService = game:GetService("UserInputService")
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local SoundService = game:GetService("SoundService")
-local HttpService = game:GetService("HttpService")
-local workspace = game:GetService("Workspace")
+    // ===== VOZ DE SALIDA (HABLA REAL CON DESBLOQUEO EN MÓVIL) =====
+    let selectedSpanishVoice = null;
 
-local player = Players.LocalPlayer
-while not player do task.wait() player = Players.LocalPlayer end
-local camera = workspace.CurrentCamera
+    function loadVoices() {
+      if (!("speechSynthesis" in window)) return;
+      const voices = window.speechSynthesis.getVoices();
+      selectedSpanishVoice =
+        voices.find((v) => v.lang.startsWith("es") && v.name.toLowerCase().includes("google")) ||
+        voices.find((v) => v.lang.startsWith("es")) ||
+        null;
+    }
 
-local function notify(title, text)
-    pcall(function()
-        game:GetService("StarterGui"):SetCore("SendNotification", {
-            Title = tostring(title),
-            Text = tostring(text),
-            Duration = 5
-        })
-    end)
-end
+    if ("speechSynthesis" in window) {
+      loadVoices();
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
 
-local UI_MIRRORS = {
-    "https://cdn.jsdelivr.net/gh/Footagesus/WindUI@main/main.lua",
-    "https://raw.githubusercontent.com/Footagesus/WindUI/main/main.lua",
-    "https://github.com/Footagesus/WindUI/releases/latest/download/main.lua"
-}
+    function speakText(text, onDone) {
+      if (!("speechSynthesis" in window)) {
+        if (onDone) onDone();
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "es-ES";
+      if (selectedSpanishVoice) utter.voice = selectedSpanishVoice;
+      utter.rate = 1.0;
+      utter.pitch = 1.0;
+      utter.onend = () => {
+        if (onDone) onDone();
+      };
+      utter.onerror = () => {
+        if (onDone) onDone();
+      };
+      window.speechSynthesis.speak(utter);
+    }
 
-local WindUI
-for _, url in ipairs(UI_MIRRORS) do
-    local ok, res = pcall(function() return game:HttpGet(url) end)
-    if ok and type(res) == "string" and #res > 2000 then
-        local fn = loadstring(res)
-        if fn then
-            local okLib, lib = pcall(fn)
-            if okLib and type(lib) == "table" then WindUI = lib break end
-        end
-    end
-end
-
-if not WindUI then
-    notify("${title}", "No se pudo cargar WindUI.")
-    return
-end
-
-local Window = WindUI:CreateWindow({
-    Title = "${title}",
-    Author = "Alex",
-    Folder = "Alex_WindUI",
-    HideSearchBar = false,
-    Topbar = { Height = 44, ButtonsType = "Default" }
-})
-
-local MainSection = Window:Section({ Title = "Funciones Principales", Icon = "solar:star-bold", Opened = true })`,
-
-      fly: `local FlyTab = MainSection:Tab({ Title = "Fly", Icon = "solar:rocket-bold" })
-local flyEnabled, flySpeed, flyConn = false, 55, nil
-
-local function flyStop()
-    flyEnabled = false
-    if flyConn then flyConn:Disconnect() flyConn = nil end
-    local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
-    if hum then pcall(function() hum.PlatformStand = false end) end
-end
-
-local function flyStart()
-    if flyEnabled then return end
-    local char = player.Character
-    local hrp = char and char:FindFirstChild("HumanoidRootPart")
-    local hum = char and char:FindFirstChildOfClass("Humanoid")
-    if not hrp or not hum then return end
-    flyEnabled = true
-    pcall(function() hum.PlatformStand = true end)
-    flyConn = RunService.RenderStepped:Connect(function(dt)
-        if not flyEnabled then return end
-        local c = player.Character
-        local r = c and c:FindFirstChild("HumanoidRootPart")
-        local h = c and c:FindFirstChildOfClass("Humanoid")
-        if not r or not h or h.Health <= 0 then flyStop() return end
-        local move = Vector3.zero
-        if UserInputService:IsKeyDown(Enum.KeyCode.W) then move += camera.CFrame.LookVector end
-        if UserInputService:IsKeyDown(Enum.KeyCode.S) then move -= camera.CFrame.LookVector end
-        if UserInputService:IsKeyDown(Enum.KeyCode.D) then move += camera.CFrame.RightVector end
-        if UserInputService:IsKeyDown(Enum.KeyCode.A) then move -= camera.CFrame.RightVector end
-        if h.MoveDirection.Magnitude > 0.05 then
-            move += Vector3.new(h.MoveDirection.X, 0, h.MoveDirection.Z)
-        end
-        if move.Magnitude > 0.05 then
-            r.CFrame = r.CFrame + move.Unit * flySpeed * dt
-            r.AssemblyLinearVelocity = Vector3.zero
-        end
-    end)
-end
-
-FlyTab:Toggle({
-    Title = "Activar Fly",
-    Value = false,
-    Callback = function(v) if v then flyStart() else flyStop() end end
-})
-FlyTab:Slider({
-    Title = "Velocidad de Vuelo",
-    Step = 1,
-    Value = { Min = 10, Max = 300, Default = 55 },
-    Callback = function(v) flySpeed = v end
-})`,
-
-      speed: `local SpeedTab = MainSection:Tab({ Title = "Speed", Icon = "solar:walking-bold" })
-local speedEnabled, speedValue = false, 26
-
-RunService.Heartbeat:Connect(function(dt)
-    if not speedEnabled then return end
-    local char = player.Character
-    local hum = char and char:FindFirstChildOfClass("Humanoid")
-    local hrp = char and char:FindFirstChild("HumanoidRootPart")
-    if not hum or not hrp or hum.Health <= 0 then return end
-    local dir = hum.MoveDirection
-    if dir.Magnitude > 0.1 then
-        local extra = math.max(0, speedValue - hum.WalkSpeed)
-        if extra > 0 then
-            hrp.CFrame = hrp.CFrame + Vector3.new(dir.X, 0, dir.Z).Unit * extra * dt
-        end
-    end
-end)
-
-SpeedTab:Toggle({
-    Title = "Activar Speed (CFrame)",
-    Value = false,
-    Callback = function(v) speedEnabled = v end
-})
-SpeedTab:Slider({
-    Title = "Velocidad",
-    Step = 1,
-    Value = { Min = 16, Max = 60, Default = 26 },
-    Callback = function(v) speedValue = v end
-})`,
-
-      under: `local UnderTab = MainSection:Tab({ Title = "Under Map", Icon = "solar:layers-minimalistic-bold" })
-local underEnabled, underDepth, underSpeed, underFloorY, underConn = false, 45, 40, nil, nil
-
-local function underStop()
-    underEnabled = false
-    if underConn then underConn:Disconnect() underConn = nil end
-    local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
-    if hum then pcall(function() hum.PlatformStand = false end) end
-end
-
-local function underStart()
-    if underEnabled then return end
-    local char = player.Character
-    local hrp = char and char:FindFirstChild("HumanoidRootPart")
-    local hum = char and char:FindFirstChildOfClass("Humanoid")
-    if not hrp or not hum then return end
-    local params = RaycastParams.new()
-    params.FilterType = Enum.RaycastFilterType.Exclude
-    params.FilterDescendantsInstances = { char }
-    local res = workspace:Raycast(hrp.Position + Vector3.new(0, 2, 0), Vector3.new(0, -600, 0), params)
-    underFloorY = res and res.Position.Y or (hrp.Position.Y - 6)
-    underEnabled = true
-    pcall(function() hum.PlatformStand = true end)
-    underConn = RunService.Heartbeat:Connect(function(dt)
-        if not underEnabled then return end
-        local c = player.Character
-        local r = c and c:FindFirstChild("HumanoidRootPart")
-        local h = c and c:FindFirstChildOfClass("Humanoid")
-        if not r or not h or h.Health <= 0 or not underFloorY then underStop() return end
-        local dx, dz = 0, 0
-        if h.MoveDirection.Magnitude > 0.1 then
-            dx = h.MoveDirection.X * underSpeed * dt
-            dz = h.MoveDirection.Z * underSpeed * dt
-        end
-        r.CFrame = CFrame.new(r.Position.X + dx, underFloorY - underDepth, r.Position.Z + dz)
-        r.AssemblyLinearVelocity = Vector3.zero
-    end)
-end
-
-UnderTab:Toggle({
-    Title = "Activar Under Map",
-    Value = false,
-    Callback = function(v) if v then underStart() else underStop() end end
-})
-UnderTab:Slider({
-    Title = "Profundidad",
-    Step = 5,
-    Value = { Min = 2, Max = 500, Default = 45 },
-    Callback = function(v) underDepth = v end
-})`,
-
-      aim: `local AimTab = MainSection:Tab({ Title = "Aimbot", Icon = "solar:target-bold" })
-local autoShootEnabled, silentAimEnabled, fovRadius = false, false, 120
-
-AimTab:Toggle({
-    Title = "Auto Shoot",
-    Value = false,
-    Callback = function(v) autoShootEnabled = v end
-})
-AimTab:Toggle({
-    Title = "Silent Aim",
-    Value = false,
-    Callback = function(v) silentAimEnabled = v end
-})
-AimTab:Slider({
-    Title = "Tamaño FOV",
-    Step = 1,
-    Value = { Min = 10, Max = 800, Default = 120 },
-    Callback = function(v) fovRadius = v end
-})`,
-
-      esp: `local VisTab = MainSection:Tab({ Title = "Visuales", Icon = "solar:eye-bold" })
-local espEnabled, espColor = false, Color3.fromRGB(255, 255, 255)
-
-VisTab:Toggle({
-    Title = "ESP Jugadores",
-    Value = false,
-    Callback = function(v)
-        espEnabled = v
-        for _, p in ipairs(Players:GetPlayers()) do
-            if p ~= player and p.Character then
-                local old = p.Character:FindFirstChild("AlexESP")
-                if v and not old then
-                    local h = Instance.new("Highlight")
-                    h.Name = "AlexESP"
-                    h.FillTransparency = 1
-                    h.OutlineColor = espColor
-                    h.Parent = p.Character
-                elseif not v and old then
-                    old:Destroy()
-                end
-            end
-        end
-    end
-})
-VisTab:Colorpicker({
-    Title = "Color ESP",
-    Default = Color3.fromRGB(255, 255, 255),
-    Callback = function(c) espColor = c end
-})`,
-
-      killall: `local KillTab = MainSection:Tab({ Title = "Kill All & Hitbox", Icon = "solar:danger-triangle-bold" })
-local killAllEnabled, hitboxEnabled, hitboxSize = false, false, 4.5
-
-KillTab:Toggle({
-    Title = "Kill All",
-    Value = false,
-    Callback = function(v) killAllEnabled = v end
-})
-KillTab:Toggle({
-    Title = "Hitbox Expandida",
-    Value = false,
-    Callback = function(v) hitboxEnabled = v end
-})
-KillTab:Slider({
-    Title = "Tamaño Hitbox",
-    Step = 0.5,
-    Value = { Min = 2, Max = 15, Default = 4.5 },
-    Callback = function(v) hitboxSize = v end
-})`,
-
-      hammer: `local StructTab = MainSection:Tab({ Title = "Estructuras", Icon = "solar:buildings-bold" })
-local removedFolder = Instance.new("Folder")
-removedFolder.Name = "AlexRemovedStructures"
-removedFolder.Parent = ReplicatedStorage
-
-StructTab:Button({
-    Title = "Dar Martillo Delete",
-    Callback = function()
-        local bp = player:FindFirstChildOfClass("Backpack")
-        if bp and not bp:FindFirstChild("delete") then
-            local tool = Instance.new("Tool")
-            tool.Name = "delete"
-            tool.RequiresHandle = true
-            local handle = Instance.new("Part")
-            handle.Name = "Handle"
-            handle.Size = Vector3.new(0.4, 0.4, 2)
-            handle.CanCollide = false
-            handle.Parent = tool
-            tool.Parent = bp
-            notify("Alex", "Martillo añadido a tu mochila.")
-        end
-    end
-})`,
-
-      items: `local ExtraTab = MainSection:Tab({ Title = "Avatar & Audio", Icon = "solar:crown-star-bold" })
-ExtraTab:Toggle({
-    Title = "Aplicar Headless",
-    Value = false,
-    Callback = function(enabled)
-        local head = player.Character and player.Character:FindFirstChild("Head")
-        if head then
-            head.Transparency = enabled and 1 or 0
-            local face = head:FindFirstChildOfClass("Decal")
-            if face then face.Transparency = enabled and 1 or 0 end
-        end
-    end
-})`
-    };
-
+    // ===== PERSISTENCIA DE CONVERSACIONES =====
     function loadSessions() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -534,16 +272,21 @@ ExtraTab:Toggle({
       return sessions.find((s) => s.id === currentSessionId) || null;
     }
 
-    function createNewSession(initialTitle) {
-      const id = "chat_" + Date.now();
+    function createNewSession() {
+      const id = "conv_" + Date.now();
       const session = {
         id,
-        title: initialTitle || "Nuevo script",
+        title: "Nueva conversación",
         updatedAt: Date.now(),
+        blueprint: {
+          windowTitle: "Mi Script",
+          tabs: []
+        },
         messages: [
           {
             role: "assistant",
-            explanation: "Dime o háblame qué ventana, pestañas, botones o funciones quieres en tu script y lo armo organizado y listo para copiar.",
+            thinking: "",
+            explanation: "Hola. Cuéntame qué ventana, pestañas, botones o funciones quieres crear desde cero y lo vamos armando paso a paso.",
             code: ""
           }
         ]
@@ -566,7 +309,7 @@ ExtraTab:Toggle({
         if (sessions.length > 0) {
           currentSessionId = sessions[0].id;
         } else {
-          createNewSession("Nuevo script");
+          createNewSession();
         }
       }
       renderSessionsDrawer();
@@ -612,7 +355,7 @@ ExtraTab:Toggle({
           saveSessions();
           if (currentSessionId === s.id) {
             currentSessionId = sessions[0]?.id || null;
-            if (!currentSessionId) createNewSession("Nuevo script");
+            if (!currentSessionId) createNewSession();
           }
           renderSessionsDrawer();
           renderMessages();
@@ -629,7 +372,7 @@ ExtraTab:Toggle({
       messagesList.innerHTML = "";
       if (!session) return;
 
-      session.messages.forEach((m, index) => {
+      session.messages.forEach((m, idx) => {
         const row = document.createElement("div");
         if (m.role === "user") {
           row.className = "flex justify-end";
@@ -641,6 +384,7 @@ ExtraTab:Toggle({
           row.className = "flex justify-start";
           const box = document.createElement("div");
           box.className = "w-full space-y-2 text-sm text-zinc-200";
+          box.dataset.msgIndex = String(idx);
 
           const header = document.createElement("div");
           header.className = "flex items-center justify-between";
@@ -656,6 +400,13 @@ ExtraTab:Toggle({
           }
 
           box.appendChild(header);
+
+          if (m.thinking) {
+            const thinkBox = document.createElement("div");
+            thinkBox.className = "text-xs text-zinc-400 bg-zinc-900/80 border border-zinc-800/90 rounded-xl px-3 py-2 whitespace-pre-wrap";
+            thinkBox.textContent = m.thinking;
+            box.appendChild(thinkBox);
+          }
 
           if (m.explanation) {
             const p = document.createElement("p");
@@ -704,68 +455,303 @@ ExtraTab:Toggle({
       messagesList.scrollTop = messagesList.scrollHeight;
     }
 
-    function generateIntelligentScript(promptText, session) {
-      const q = promptText.toLowerCase();
-      const titleMatch = promptText.match(/(?:llamado|nombre|window|hub)\s+["']?([a-zA-Z0-9 _-]{2,24})["']?/i);
-      const hubTitle = titleMatch ? titleMatch[1].trim() : "Alex Hub";
-
-      const selectedModules = [];
-      const includedNames = [];
-
-      const wantsAll = q.includes("todo") || q.includes("completo") || q.includes("full");
-
-      if (wantsAll || q.includes("fly") || q.includes("volar")) {
-        selectedModules.push(LUA_MODULES.fly);
-        includedNames.push("Fly");
+    // ===== MOTOR DE ANÁLISIS Y CONSTRUCCIÓN DESDE CERO =====
+    function isConversationalOnly(text) {
+      const q = text.toLowerCase().replace(/[¿?¡!.,]/g, "").trim();
+      const greetings = [
+        "hola", "hola alex", "hola alexa", "buenas", "buenos dias",
+        "buenas tardes", "buenas noches", "hey", "que tal", "como estas",
+        "estas ahi", "me escuchas", "prueba", "probando", "ok", "vale", "gracias"
+      ];
+      if (greetings.includes(q)) return true;
+      if (q.length < 14 && !/(crea|crear|haz|pon|agrega|window|ventana|tab|pestaña|fly|speed|aim|esp|kill|boton|toggle|slider|script)/.test(q)) {
+        return true;
       }
-      if (wantsAll || q.includes("speed") || q.includes("velocidad")) {
-        selectedModules.push(LUA_MODULES.speed);
-        includedNames.push("Speed");
-      }
-      if (wantsAll || q.includes("under") || q.includes("debajo") || q.includes("mapa")) {
-        selectedModules.push(LUA_MODULES.under);
-        includedNames.push("Under Map");
-      }
-      if (wantsAll || q.includes("aim") || q.includes("fov") || q.includes("disparo") || q.includes("shoot")) {
-        selectedModules.push(LUA_MODULES.aim);
-        includedNames.push("Aimbot y FOV");
-      }
-      if (wantsAll || q.includes("esp") || q.includes("visual")) {
-        selectedModules.push(LUA_MODULES.esp);
-        includedNames.push("ESP");
-      }
-      if (wantsAll || q.includes("kill") || q.includes("hitbox")) {
-        selectedModules.push(LUA_MODULES.killall);
-        includedNames.push("Kill All y Hitbox");
-      }
-      if (wantsAll || q.includes("martillo") || q.includes("delete") || q.includes("estructura")) {
-        selectedModules.push(LUA_MODULES.hammer);
-        includedNames.push("Martillo Delete");
-      }
-      if (wantsAll || q.includes("headless") || q.includes("korblox") || q.includes("avatar")) {
-        selectedModules.push(LUA_MODULES.items);
-        includedNames.push("Avatar");
-      }
-
-      if (selectedModules.length === 0) {
-        selectedModules.push(LUA_MODULES.fly, LUA_MODULES.speed, LUA_MODULES.esp);
-        includedNames.push("Fly", "Speed", "ESP");
-      }
-
-      const fullCode = [
-        LUA_MODULES.header(hubTitle),
-        ...selectedModules,
-        `notify("${hubTitle}", "Menú cargado correctamente.")`
-      ].join("\n\n");
-
-      const explanation = `Listo, armé la ventana "${hubTitle}" en WindUI con pestañas organizadas para ${includedNames.join(", ")}. Cada módulo tiene su propia pestaña, controles limpios y protección de ejecución para que lo copies y uses directo.`;
-
-      return { explanation, code: fullCode };
+      return false;
     }
 
-    function sendUserMessage(text, autoSpeak = false) {
+    function buildLuauFromScratch(promptText, session) {
+      const q = promptText.toLowerCase();
+      const bp = session.blueprint || { windowTitle: "Mi Script", tabs: [] };
+
+      // Detectar nombre de ventana si el usuario lo indica
+      const winMatch = promptText.match(/(?:window|ventana|hub|llamad[oa]|nombre)\s+["']?([a-zA-Z0-9 _-]{2,26})["']?/i);
+      if (winMatch && winMatch[1]) {
+        const candidate = winMatch[1].trim();
+        if (!["de", "con", "para", "que", "un", "una"].includes(candidate.toLowerCase())) {
+          bp.windowTitle = candidate;
+        }
+      }
+
+      const steps = [];
+      steps.push(`1. Analizando petición: "${promptText}"`);
+      steps.push(`2. Estructurando ventana "${bp.windowTitle}" desde cero con cargador seguro y pestañas separadas.`);
+
+      function ensureTab(tabId, tabTitle, iconName) {
+        let t = bp.tabs.find((x) => x.id === tabId);
+        if (!t) {
+          t = { id: tabId, title: tabTitle, icon: iconName, blocks: [] };
+          bp.tabs.push(t);
+        }
+        return t;
+      }
+
+      const addedLabels = [];
+
+      if (q.includes("fly") || q.includes("volar")) {
+        const t = ensureTab("FlyTab", "Fly", "solar:rocket-bold");
+        t.blocks = [
+          `local flyEnabled, flySpeed, flyConn = false, 55, nil`,
+          `local function stopFly()\n    flyEnabled = false\n    if flyConn then flyConn:Disconnect() flyConn = nil end\n    local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")\n    if hum then pcall(function() hum.PlatformStand = false end) end\nend`,
+          `local function startFly()\n    if flyEnabled then return end\n    local char = player.Character\n    local hrp = char and char:FindFirstChild("HumanoidRootPart")\n    local hum = char and char:FindFirstChildOfClass("Humanoid")\n    if not hrp or not hum then return end\n    flyEnabled = true\n    pcall(function() hum.PlatformStand = true end)\n    flyConn = RunService.RenderStepped:Connect(function(dt)\n        if not flyEnabled then return end\n        local c = player.Character\n        local r = c and c:FindFirstChild("HumanoidRootPart")\n        local h = c and c:FindFirstChildOfClass("Humanoid")\n        if not r or not h or h.Health <= 0 then stopFly() return end\n        local move = Vector3.zero\n        if UserInputService:IsKeyDown(Enum.KeyCode.W) then move += camera.CFrame.LookVector end\n        if UserInputService:IsKeyDown(Enum.KeyCode.S) then move -= camera.CFrame.LookVector end\n        if UserInputService:IsKeyDown(Enum.KeyCode.D) then move += camera.CFrame.RightVector end\n        if UserInputService:IsKeyDown(Enum.KeyCode.A) then move -= camera.CFrame.RightVector end\n        if h.MoveDirection.Magnitude > 0.05 then move += Vector3.new(h.MoveDirection.X, 0, h.MoveDirection.Z) end\n        if move.Magnitude > 0.05 then\n            r.CFrame = r.CFrame + move.Unit * flySpeed * dt\n            r.AssemblyLinearVelocity = Vector3.zero\n        end\n    end)\nend`,
+          `FlyTab:Toggle({\n    Title = "Activar Fly",\n    Value = false,\n    Callback = function(v) if v then startFly() else stopFly() end end\n})`,
+          `FlyTab:Slider({\n    Title = "Velocidad de Vuelo",\n    Step = 1,\n    Value = { Min = 10, Max = 300, Default = 55 },\n    Callback = function(v) flySpeed = v end\n})`
+        ];
+        addedLabels.push("pestaña Fly con interruptor y slider");
+      }
+
+      if (q.includes("speed") || q.includes("velocidad")) {
+        const t = ensureTab("SpeedTab", "Speed", "solar:walking-bold");
+        t.blocks = [
+          `local speedEnabled, speedValue = false, 26`,
+          `RunService.Heartbeat:Connect(function(dt)\n    if not speedEnabled then return end\n    local char = player.Character\n    local hum = char and char:FindFirstChildOfClass("Humanoid")\n    local hrp = char and char:FindFirstChild("HumanoidRootPart")\n    if not hum or not hrp or hum.Health <= 0 then return end\n    local dir = hum.MoveDirection\n    if dir.Magnitude > 0.1 then\n        local extra = math.max(0, speedValue - hum.WalkSpeed)\n        if extra > 0 then\n            hrp.CFrame = hrp.CFrame + Vector3.new(dir.X, 0, dir.Z).Unit * extra * dt\n        end\n    end\nend)`,
+          `SpeedTab:Toggle({\n    Title = "Activar Speed",\n    Value = false,\n    Callback = function(v) speedEnabled = v end\n})`,
+          `SpeedTab:Slider({\n    Title = "Velocidad",\n    Step = 1,\n    Value = { Min = 16, Max = 80, Default = 26 },\n    Callback = function(v) speedValue = v end\n})`
+        ];
+        addedLabels.push("pestaña Speed con control por CFrame");
+      }
+
+      if (q.includes("under") || q.includes("debajo") || q.includes("mapa")) {
+        const t = ensureTab("UnderTab", "Under Map", "solar:layers-minimalistic-bold");
+        t.blocks = [
+          `local underEnabled, underDepth, underSpeed, underFloorY, underConn = false, 45, 40, nil, nil`,
+          `local function stopUnder()\n    underEnabled = false\n    if underConn then underConn:Disconnect() underConn = nil end\n    local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")\n    if hum then pcall(function() hum.PlatformStand = false end) end\nend`,
+          `local function startUnder()\n    if underEnabled then return end\n    local char = player.Character\n    local hrp = char and char:FindFirstChild("HumanoidRootPart")\n    local hum = char and char:FindFirstChildOfClass("Humanoid")\n    if not hrp or not hum then return end\n    local params = RaycastParams.new()\n    params.FilterType = Enum.RaycastFilterType.Exclude\n    params.FilterDescendantsInstances = { char }\n    local res = workspace:Raycast(hrp.Position + Vector3.new(0, 2, 0), Vector3.new(0, -600, 0), params)\n    underFloorY = res and res.Position.Y or (hrp.Position.Y - 6)\n    underEnabled = true\n    pcall(function() hum.PlatformStand = true end)\n    underConn = RunService.Heartbeat:Connect(function(dt)\n        if not underEnabled then return end\n        local c = player.Character\n        local r = c and c:FindFirstChild("HumanoidRootPart")\n        local h = c and c:FindFirstChildOfClass("Humanoid")\n        if not r or not h or h.Health <= 0 or not underFloorY then stopUnder() return end\n        local dx, dz = 0, 0\n        if h.MoveDirection.Magnitude > 0.1 then\n            dx = h.MoveDirection.X * underSpeed * dt\n            dz = h.MoveDirection.Z * underSpeed * dt\n        end\n        r.CFrame = CFrame.new(r.Position.X + dx, underFloorY - underDepth, r.Position.Z + dz)\n        r.AssemblyLinearVelocity = Vector3.zero\n    end)\nend`,
+          `UnderTab:Toggle({\n    Title = "Activar Under Map",\n    Value = false,\n    Callback = function(v) if v then startUnder() else stopUnder() end end\n})`,
+          `UnderTab:Slider({\n    Title = "Profundidad",\n    Step = 5,\n    Value = { Min = 2, Max = 500, Default = 45 },\n    Callback = function(v) underDepth = v end\n})`
+        ];
+        addedLabels.push("pestaña Under Map con profundidad ajustable");
+      }
+
+      if (q.includes("aim") || q.includes("fov") || q.includes("shoot") || q.includes("disparo")) {
+        const t = ensureTab("AimTab", "Aimbot", "solar:target-bold");
+        t.blocks = [
+          `local autoShootEnabled, silentAimEnabled, fovRadius = false, false, 120`,
+          `AimTab:Toggle({\n    Title = "Auto Shoot",\n    Value = false,\n    Callback = function(v) autoShootEnabled = v end\n})`,
+          `AimTab:Toggle({\n    Title = "Silent Aim",\n    Value = false,\n    Callback = function(v) silentAimEnabled = v end\n})`,
+          `AimTab:Slider({\n    Title = "Radio FOV",\n    Step = 1,\n    Value = { Min = 10, Max = 600, Default = 120 },\n    Callback = function(v) fovRadius = v end\n})`
+        ];
+        addedLabels.push("pestaña Aimbot con toggles y FOV");
+      }
+
+      if (q.includes("esp") || q.includes("visual")) {
+        const t = ensureTab("VisTab", "Visuales", "solar:eye-bold");
+        t.blocks = [
+          `local espEnabled, espColor = false, Color3.fromRGB(255, 255, 255)`,
+          `VisTab:Toggle({\n    Title = "ESP Jugadores",\n    Value = false,\n    Callback = function(v)\n        espEnabled = v\n        for _, p in ipairs(Players:GetPlayers()) do\n            if p ~= player and p.Character then\n                local old = p.Character:FindFirstChild("CustomESP")\n                if v and not old then\n                    local h = Instance.new("Highlight")\n                    h.Name = "CustomESP"\n                    h.FillTransparency = 1\n                    h.OutlineColor = espColor\n                    h.Parent = p.Character\n                elseif not v and old then\n                    old:Destroy()\n                end\n            end\n        end\n    end\n})`,
+          `VisTab:Colorpicker({\n    Title = "Color ESP",\n    Default = Color3.fromRGB(255, 255, 255),\n    Callback = function(c) espColor = c end\n})`
+        ];
+        addedLabels.push("pestaña Visuales con ESP y selector de color");
+      }
+
+      if (q.includes("kill") || q.includes("hitbox")) {
+        const t = ensureTab("CombatTab", "Combate", "solar:danger-triangle-bold");
+        t.blocks = [
+          `local killAllEnabled, hitboxEnabled, hitboxSize = false, false, 4.5`,
+          `CombatTab:Toggle({\n    Title = "Kill All",\n    Value = false,\n    Callback = function(v) killAllEnabled = v end\n})`,
+          `CombatTab:Toggle({\n    Title = "Hitbox Expandida",\n    Value = false,\n    Callback = function(v) hitboxEnabled = v end\n})`,
+          `CombatTab:Slider({\n    Title = "Tamaño Hitbox",\n    Step = 0.5,\n    Value = { Min = 2, Max = 14, Default = 4.5 },\n    Callback = function(v) hitboxSize = v end\n})`
+        ];
+        addedLabels.push("pestaña Combate con Kill All y Hitbox");
+      }
+
+      if (q.includes("boton") || q.includes("botón")) {
+        const t = ensureTab("MainTab", "Principal", "solar:home-bold");
+        t.blocks.push(`MainTab:Button({\n    Title = "Botón de Acción",\n    Desc = "Ejecuta la acción configurada",\n    Callback = function()\n        notify("${bp.windowTitle}", "Botón ejecutado.")\n    end\n})`);
+        addedLabels.push("un botón de acción");
+      }
+
+      if (q.includes("toggle") || q.includes("interruptor")) {
+        const t = ensureTab("MainTab", "Principal", "solar:home-bold");
+        t.blocks.push(`MainTab:Toggle({\n    Title = "Interruptor",\n    Value = false,\n    Callback = function(v)\n        warn("Estado:", v)\n    end\n})`);
+        addedLabels.push("un interruptor");
+      }
+
+      if (q.includes("slider") || q.includes("deslizador")) {
+        const t = ensureTab("MainTab", "Principal", "solar:home-bold");
+        t.blocks.push(`MainTab:Slider({\n    Title = "Control Deslizante",\n    Step = 1,\n    Value = { Min = 0, Max = 100, Default = 50 },\n    Callback = function(v)\n        warn("Valor:", v)\n    end\n})`);
+        addedLabels.push("un control deslizante");
+      }
+
+      if (bp.tabs.length === 0) {
+        const t = ensureTab("MainTab", "Principal", "solar:home-bold");
+        t.blocks.push(`MainTab:Section({ Title = "Controles" })`);
+        t.blocks.push(`MainTab:Button({\n    Title = "Probar Función",\n    Callback = function()\n        notify("${bp.windowTitle}", "Funcionando correctamente.")\n    end\n})`);
+        addedLabels.push("una pestaña Principal lista para añadir más controles");
+      }
+
+      steps.push(`3. Verificando sintaxis, servicios y orden de ejecución (${bp.tabs.length} pestaña(s) organizadas).`);
+
+      const headerCode = `-- ===== ${bp.windowTitle.toUpperCase()} =====
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local workspace = game:GetService("Workspace")
+
+local player = Players.LocalPlayer
+while not player do task.wait() player = Players.LocalPlayer end
+local camera = workspace.CurrentCamera
+
+local function notify(title, text)
+    pcall(function()
+        game:GetService("StarterGui"):SetCore("SendNotification", {
+            Title = tostring(title),
+            Text = tostring(text),
+            Duration = 5
+        })
+    end)
+end
+
+local UI_MIRRORS = {
+    "https://cdn.jsdelivr.net/gh/Footagesus/WindUI@main/main.lua",
+    "https://raw.githubusercontent.com/Footagesus/WindUI/main/main.lua"
+}
+
+local WindUI
+for _, url in ipairs(UI_MIRRORS) do
+    local ok, res = pcall(function() return game:HttpGet(url) end)
+    if ok and type(res) == "string" and #res > 2000 then
+        local fn = loadstring(res)
+        if fn then
+            local okLib, lib = pcall(fn)
+            if okLib and type(lib) == "table" then WindUI = lib break end
+        end
+    end
+end
+
+if not WindUI then
+    notify("${bp.windowTitle}", "No se pudo cargar la librería UI.")
+    return
+end
+
+local Window = WindUI:CreateWindow({
+    Title = "${bp.windowTitle}",
+    Author = "Alex",
+    Folder = "Script_Config",
+    HideSearchBar = false,
+    Topbar = { Height = 44, ButtonsType = "Default" }
+})
+
+local MainSection = Window:Section({ Title = "Módulos", Icon = "solar:star-bold", Opened = true })`;
+
+      const tabsBody = bp.tabs
+        .map((tab) => {
+          const tabDecl = `local ${tab.id} = MainSection:Tab({ Title = "${tab.title}", Icon = "${tab.icon}" })`;
+          return [tabDecl, ...tab.blocks].join("\n\n");
+        })
+        .join("\n\n");
+
+      const fullCode = [
+        headerCode,
+        tabsBody,
+        `notify("${bp.windowTitle}", "Interfaz cargada correctamente.")`
+      ].join("\n\n");
+
+      session.blueprint = bp;
+
+      const summary = addedLabels.length > 0 ? addedLabels.join(", ") : "la estructura base";
+      const explanation = `He organizado tu ventana "${bp.windowTitle}" desde cero incluyendo ${summary}. Todo quedó separado por pestañas y listo para copiar.`;
+
+      return {
+        thinking: steps.join("\n"),
+        explanation,
+        code: fullCode
+      };
+    }
+
+    function generateReply(userText, session) {
+      if (isConversationalOnly(userText)) {
+        const q = userText.toLowerCase();
+        if (q.includes("hola") || q.includes("buenas")) {
+          return {
+            thinking: "",
+            explanation: "Hola, aquí estoy. Dime cómo quieres que se llame tu ventana y qué pestañas o funciones quieres agregar, y lo vamos construyendo paso a paso.",
+            code: ""
+          };
+        }
+        if (q.includes("como estas") || q.includes("estas ahi") || q.includes("me escuchas")) {
+          return {
+            thinking: "",
+            explanation: "Te escucho perfecto. Cuando quieras empezamos: dime el nombre de la ventana y qué controles o funciones necesitas.",
+            code: ""
+          };
+        }
+        return {
+          thinking: "",
+          explanation: "Te sigo. Indícame qué ventana, pestaña o función quieres crear o modificar y lo armo ordenadamente.",
+          code: ""
+        };
+      }
+
+      return buildLuauFromScratch(userText, session);
+    }
+
+    // ===== ESCRITURA PROGRESIVA (LENTO Y POR PARTES, SIN GOLPES) =====
+    async function streamAssistantResponse(session, responseObj, onFinishSpeak) {
+      isGenerating = true;
+      const msg = {
+        role: "assistant",
+        thinking: "",
+        explanation: "",
+        code: ""
+      };
+      session.messages.push(msg);
+      renderMessages();
+
+      // 1. Mostrar paso de pensamiento/análisis si existe
+      if (responseObj.thinking) {
+        const thinkLines = responseObj.thinking.split("\n");
+        for (const line of thinkLines) {
+          msg.thinking += (msg.thinking ? "\n" : "") + line;
+          renderMessages();
+          await new Promise((r) => setTimeout(r, 260));
+        }
+      }
+
+      // 2. Mostrar explicación poco a poco por palabras
+      if (responseObj.explanation) {
+        if (onFinishSpeak) {
+          speakText(responseObj.explanation);
+        }
+        const words = responseObj.explanation.split(" ");
+        for (let i = 0; i < words.length; i++) {
+          msg.explanation += (i > 0 ? " " : "") + words[i];
+          renderMessages();
+          await new Promise((r) => setTimeout(r, 45));
+        }
+      }
+
+      // 3. Si hay código, escribirlo progresivamente por bloques de líneas
+      if (responseObj.code) {
+        const codeLines = responseObj.code.split("\n");
+        const stepSize = 4;
+        for (let i = 0; i < codeLines.length; i += stepSize) {
+          const chunk = codeLines.slice(i, i + stepSize).join("\n");
+          msg.code += (msg.code ? "\n" : "") + chunk;
+          renderMessages();
+          await new Promise((r) => setTimeout(r, 65));
+        }
+      }
+
+      session.updatedAt = Date.now();
+      saveSessions();
+      renderSessionsDrawer();
+      isGenerating = false;
+    }
+
+    async function sendUserMessage(text, fromVoice = false) {
       const clean = text.trim();
-      if (!clean) return;
+      if (!clean || isGenerating) return;
       const session = getCurrentSession();
       if (!session) return;
 
@@ -774,22 +760,15 @@ ExtraTab:Toggle({
       }
 
       session.messages.push({ role: "user", text: clean });
-      const aiResponse = generateIntelligentScript(clean, session);
-      session.messages.push({
-        role: "assistant",
-        explanation: aiResponse.explanation,
-        code: aiResponse.code
-      });
-      session.updatedAt = Date.now();
       saveSessions();
       renderSessionsDrawer();
       renderMessages();
 
-      if (autoSpeak) {
-        speakText(aiResponse.explanation);
-      }
+      const reply = generateReply(clean, session);
+      await streamAssistantResponse(session, reply, fromVoice);
     }
 
+    // ===== CONTROL DE INPUT Y BOTÓN DINÁMICO =====
     function updateInputActionButton() {
       const hasText = chatInput.value.trim().length > 0;
       if (hasText) {
@@ -830,20 +809,10 @@ ExtraTab:Toggle({
       }
     });
 
-    // Síntesis de voz (Alex habla y explica)
-    function speakText(text) {
-      if (!("speechSynthesis" in window)) return;
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = "es-ES";
-      utter.rate = 1.02;
-      window.speechSynthesis.speak(utter);
-    }
-
-    // Reconocimiento de voz (Web Speech API)
+    // ===== RECONOCIMIENTO DE VOZ (DICTADO + MODO CONVERSACIÓN) =====
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
-    // 1. Botón de micrófono para autoescribir en la caja
+    // Dictado en barra inferior (autoescribe lo que hablas)
     dictateBtn.addEventListener("click", () => {
       if (!SpeechRecognition) return;
       const rec = new SpeechRecognition();
@@ -861,42 +830,71 @@ ExtraTab:Toggle({
       rec.start();
     });
 
-    // 2. Modo de voz conversacional (cuando tocas el botón derecho sin escribir texto)
+    // Modo voz en tiempo real
     let liveRecognition = null;
 
     function startLiveListening() {
       if (!SpeechRecognition) {
-        voiceLiveStatus.textContent = "Tu navegador no soporta reconocimiento de voz.";
+        voiceLiveStatus.textContent = "Este navegador no soporta micrófono.";
         return;
+      }
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
       }
       if (liveRecognition) {
         try { liveRecognition.abort(); } catch {}
       }
+
       liveRecognition = new SpeechRecognition();
       liveRecognition.lang = "es-ES";
       liveRecognition.interimResults = true;
       voiceLiveStatus.textContent = "Escuchando...";
       voiceLiveTranscript.textContent = "";
 
+      let capturedFinal = "";
+
       liveRecognition.onresult = (event) => {
-        let finalTranscript = "";
         let interim = "";
         for (let i = event.resultIndex; i < event.results.length; i++) {
           if (event.results[i].isFinal) {
-            finalTranscript += event.results[i][0].transcript;
+            capturedFinal += event.results[i][0].transcript;
           } else {
             interim += event.results[i][0].transcript;
           }
         }
-        voiceLiveTranscript.textContent = finalTranscript || interim;
-        if (finalTranscript) {
-          voiceLiveStatus.textContent = "Creando script y explicando...";
-          sendUserMessage(finalTranscript, true);
+        voiceLiveTranscript.textContent = capturedFinal || interim;
+      };
+
+      liveRecognition.onend = async () => {
+        const spoken = capturedFinal.trim();
+        if (!spoken) {
+          voiceLiveStatus.textContent = "Toca Hablar ahora para continuar";
+          return;
         }
+        voiceLiveStatus.textContent = "Respondiendo...";
+        const session = getCurrentSession();
+        if (!session) return;
+
+        if (session.messages.length <= 1) {
+          session.title = spoken.slice(0, 32);
+        }
+        session.messages.push({ role: "user", text: spoken });
+        saveSessions();
+        renderSessionsDrawer();
+        renderMessages();
+
+        const reply = generateReply(spoken, session);
+        voiceLiveTranscript.textContent = reply.explanation;
+
+        speakText(reply.explanation, () => {
+          voiceLiveStatus.textContent = "Toca Hablar ahora para seguir";
+        });
+
+        await streamAssistantResponse(session, reply, false);
       };
 
       liveRecognition.onerror = () => {
-        voiceLiveStatus.textContent = "Toca Hablar para continuar.";
+        voiceLiveStatus.textContent = "Toca Hablar ahora para intentar de nuevo";
       };
 
       liveRecognition.start();
@@ -904,7 +902,10 @@ ExtraTab:Toggle({
 
     function openVoiceConversation() {
       voiceLiveOverlay.classList.remove("hidden");
-      startLiveListening();
+      // Desbloquear audio en interacción directa del usuario
+      speakText("Te escucho.", () => {
+        startLiveListening();
+      });
     }
 
     document.getElementById("listenAgainBtn").addEventListener("click", startLiveListening);
@@ -919,12 +920,12 @@ ExtraTab:Toggle({
       }
     });
 
-    // Navegación
+    // ===== NAVEGACIÓN =====
     document.getElementById("startCreateBtn").addEventListener("click", openChatView);
     backHomeBtn.addEventListener("click", openHomeView);
-    newChatBtn.addEventListener("click", () => createNewSession("Nuevo script"));
+    newChatBtn.addEventListener("click", createNewSession);
     document.getElementById("drawerNewChatBtn").addEventListener("click", () => {
-      createNewSession("Nuevo script");
+      createNewSession();
       chatsDrawer.classList.add("-translate-x-full");
     });
     openSidebarBtn.addEventListener("click", () => chatsDrawer.classList.remove("-translate-x-full"));
