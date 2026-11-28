@@ -40,7 +40,7 @@
 </head>
 <body class="min-h-screen flex flex-col bg-[#09090b] text-zinc-100">
 
-  <!-- Cabecera -->
+  <!-- Cabecera superior -->
   <header class="sticky top-0 z-20 flex items-center justify-between px-4 py-3 border-b border-zinc-800/80 bg-[#09090b]/95 backdrop-blur">
     <div class="flex items-center gap-2">
       <button id="openSidebarBtn" type="button" class="hidden p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-900" aria-label="Conversaciones">
@@ -49,9 +49,16 @@
         </svg>
       </button>
       <span class="text-base font-semibold tracking-tight text-white">Alex</span>
+      <span id="activeUserBadge" class="hidden text-xs px-2 py-0.5 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-300"></span>
     </div>
 
     <div class="flex items-center gap-2">
+      <button id="commentsBtn" type="button" class="px-3 py-1.5 text-xs rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-200 hover:bg-zinc-800">
+        Comentarios
+      </button>
+      <button id="accountBtn" type="button" class="px-3 py-1.5 text-xs rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-200 hover:bg-zinc-800">
+        Cuenta
+      </button>
       <button id="backHomeBtn" type="button" class="hidden px-3 py-1.5 text-xs rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-300 hover:bg-zinc-800">
         Inicio
       </button>
@@ -75,43 +82,97 @@
     <div id="chatSessionsList" class="flex-1 overflow-y-auto p-3 space-y-2 text-xs"></div>
   </aside>
 
-  <!-- VISTA 1: INICIO (Solo opciones disponibles, sin código ni menús precargados) -->
-  <main id="homeView" class="flex-1 max-w-4xl w-full mx-auto px-4 py-6 flex flex-col justify-between space-y-6">
+  <!-- VISTA ACCESO / CREAR USUARIO -->
+  <section id="authView" class="hidden flex-1 max-w-md w-full mx-auto px-4 py-10 flex flex-col justify-center space-y-6">
+    <div class="space-y-1.5">
+      <h1 class="text-xl font-semibold text-white">Acceso a Alex</h1>
+      <p class="text-xs text-zinc-400 leading-relaxed">Inicia sesión o crea tu usuario para guardar tus scripts, conversaciones y comentarios.</p>
+    </div>
+
+    <div class="flex gap-2 p-1 rounded-xl bg-zinc-900 border border-zinc-800 text-xs">
+      <button id="tabLoginBtn" type="button" class="flex-1 py-2 rounded-lg bg-white text-black font-medium">Iniciar sesión</button>
+      <button id="tabRegisterBtn" type="button" class="flex-1 py-2 rounded-lg text-zinc-300 hover:text-white">Crear usuario</button>
+    </div>
+
+    <form id="authForm" class="space-y-4 p-5 rounded-2xl bg-[#111114] border border-zinc-800">
+      <div>
+        <label for="authUsername" class="block text-xs text-zinc-400 mb-1.5">Usuario</label>
+        <input id="authUsername" type="text" required placeholder="Ej. JH" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-sm text-white focus:outline-none focus:border-zinc-600" />
+      </div>
+      <div>
+        <label for="authPin" class="block text-xs text-zinc-400 mb-1.5">Clave o PIN</label>
+        <input id="authPin" type="password" required placeholder="Tu clave" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-sm text-white focus:outline-none focus:border-zinc-600" />
+      </div>
+      <p id="authError" class="text-xs text-red-400 hidden"></p>
+      <button id="authSubmitBtn" type="submit" class="w-full py-3 rounded-xl bg-white text-black text-sm font-semibold hover:bg-zinc-200 transition">
+        Entrar
+      </button>
+    </form>
+  </section>
+
+  <!-- VISTA COMENTARIOS -->
+  <section id="commentsView" class="hidden flex-1 max-w-3xl w-full mx-auto px-4 py-6 space-y-6">
+    <div class="flex items-center justify-between">
+      <div>
+        <h1 class="text-lg font-semibold text-white">Comentarios</h1>
+        <p class="text-xs text-zinc-400 mt-0.5">Comentarios guardados para enviar luego a la aplicación externa.</p>
+      </div>
+      <button id="closeCommentsBtn" type="button" class="px-3 py-1.5 text-xs rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-300 hover:bg-zinc-800">
+        Volver
+      </button>
+    </div>
+
+    <form id="commentForm" class="p-4 rounded-2xl bg-[#111114] border border-zinc-800 space-y-3">
+      <label for="commentTextarea" class="block text-xs text-zinc-300">Deja tu comentario</label>
+      <textarea id="commentTextarea" rows="3" placeholder="Escribe aquí tu comentario o función pendiente..." class="w-full p-3 rounded-xl bg-zinc-950 border border-zinc-800 text-sm text-white focus:outline-none focus:border-zinc-600"></textarea>
+      <div class="flex items-center justify-between">
+        <span id="commentStatus" class="text-xs text-zinc-400">Listo para guardar.</span>
+        <button type="submit" class="px-5 py-2 rounded-xl bg-white text-black text-xs font-semibold hover:bg-zinc-200">
+          Guardar comentario
+        </button>
+      </div>
+    </form>
+
+    <div id="commentsList" class="space-y-2.5"></div>
+  </section>
+
+  <!-- VISTA 1: INICIO -->
+  <main id="homeView" class="hidden flex-1 max-w-4xl w-full mx-auto px-4 py-6 flex flex-col justify-between space-y-6">
     <div class="space-y-5">
       <div>
         <h1 class="text-lg font-semibold text-white">Opciones disponibles</h1>
-        <p class="text-xs text-zinc-400 mt-0.5">Capacidades disponibles para armar y ampliar tu script según lo que indiques.</p>
+        <p class="text-xs text-zinc-400 mt-0.5">Capacidades disponibles para armar tu script según lo que indiques.</p>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
         <div class="p-4 rounded-2xl bg-[#111114] border border-zinc-800 space-y-1.5">
           <div class="text-sm font-medium text-white">Ventanas y Pestañas</div>
-          <p class="text-xs text-zinc-400 leading-relaxed">Nombres personalizados, pestañas a medida, secciones, búsqueda, notificaciones y actualización progresiva.</p>
+          <p class="text-xs text-zinc-400 leading-relaxed">Nombres exactos solicitados, pestañas limpias y actualización por petición.</p>
         </div>
 
         <div class="p-4 rounded-2xl bg-[#111114] border border-zinc-800 space-y-1.5">
           <div class="text-sm font-medium text-white">Controles a Medida</div>
-          <p class="text-xs text-zinc-400 leading-relaxed">Botones, interruptores, deslizadores, desplegables, campos de texto, selectores de color y teclas rápidas.</p>
-        </div>
-
-        <div class="p-4 rounded-2xl bg-[#111114] border border-zinc-800 space-y-1.5">
-          <div class="text-sm font-medium text-white">Aimbot y Combate</div>
-          <p class="text-xs text-zinc-400 leading-relaxed">Auto Shoot, Silent Aim, selección de parte objetivo, círculo FOV ajustable, Kill All y Hitbox.</p>
-        </div>
-
-        <div class="p-4 rounded-2xl bg-[#111114] border border-zinc-800 space-y-1.5">
-          <div class="text-sm font-medium text-white">Visuales y ESP</div>
-          <p class="text-xs text-zinc-400 leading-relaxed">Resaltado de jugadores, color y transparencia configurables, limpieza automática y indicadores visuales.</p>
+          <p class="text-xs text-zinc-400 leading-relaxed">Botones, interruptores, deslizadores y ajustes creados según tu orden.</p>
         </div>
 
         <div class="p-4 rounded-2xl bg-[#111114] border border-zinc-800 space-y-1.5">
           <div class="text-sm font-medium text-white">Movimiento y Mapa</div>
-          <p class="text-xs text-zinc-400 leading-relaxed">Fly con controles táctiles, velocidad ajustable y desplazamiento bajo el mapa con recuperación limpia.</p>
+          <p class="text-xs text-zinc-400 leading-relaxed">Fly con controles táctiles, Speed y desplazamiento bajo el mapa.</p>
         </div>
 
         <div class="p-4 rounded-2xl bg-[#111114] border border-zinc-800 space-y-1.5">
-          <div class="text-sm font-medium text-white">Estructuras, Avatar y Audio</div>
-          <p class="text-xs text-zinc-400 leading-relaxed">Herramienta delete con restauración de piezas, ajustes visuales del personaje y reproducción de sonido.</p>
+          <div class="text-sm font-medium text-white">Visuales y ESP</div>
+          <p class="text-xs text-zinc-400 leading-relaxed">Resaltado de jugadores con color y transparencia configurables.</p>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-[#111114] border border-zinc-800 space-y-1.5">
+          <div class="text-sm font-medium text-white">Estructuras y Avatar</div>
+          <p class="text-xs text-zinc-400 leading-relaxed">Herramienta delete con restauración y ajustes visuales del personaje.</p>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-[#111114] border border-zinc-800 space-y-1.5">
+          <div class="text-sm font-medium text-white">Opciones Pendientes y Voz</div>
+          <p class="text-xs text-zinc-400 leading-relaxed">Aviso cuando falta una opción, buzón de comentarios y modo de voz continuo.</p>
         </div>
       </div>
     </div>
@@ -127,7 +188,6 @@
   <main id="chatView" class="hidden flex-1 flex-col max-w-3xl w-full mx-auto">
     <div id="messagesList" class="flex-1 overflow-y-auto px-4 py-6 space-y-5"></div>
 
-    <!-- Barra inferior: Dictado + Botón dinámico Modo Voz / Enviar -->
     <form id="chatForm" class="sticky bottom-0 p-3 sm:p-4 bg-[#09090b]">
       <div class="flex items-end gap-2 p-2 rounded-2xl bg-[#141417] border border-zinc-800 focus-within:border-zinc-600">
         <button
@@ -167,7 +227,7 @@
     </form>
   </main>
 
-  <!-- MODO DE VOZ CONTINUO (Sin cuadro de escribir; continúa escuchando automáticamente) -->
+  <!-- MODO DE VOZ CONTINUO -->
   <div id="voiceLiveOverlay" class="hidden fixed inset-0 z-40 bg-[#09090b] flex flex-col items-center justify-between p-6">
     <div class="w-full flex items-center justify-between max-w-md">
       <span class="text-sm font-semibold text-white">Alex</span>
@@ -190,18 +250,32 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "alex_v1_refined_state";
+    const USERS_KEY = "alex_v1_users";
+    const SESSION_USER_KEY = "alex_v1_active_user";
+
+    let users = [];
+    let activeUser = null;
     let sessions = [];
     let currentSessionId = null;
+    let comments = [];
     let isGenerating = false;
     let voiceModeActive = false;
     let liveRecognition = null;
+    let authMode = "login";
+    let previousView = "homeView";
 
+    const authView = document.getElementById("authView");
+    const commentsView = document.getElementById("commentsView");
     const homeView = document.getElementById("homeView");
     const chatView = document.getElementById("chatView");
+
     const openSidebarBtn = document.getElementById("openSidebarBtn");
     const backHomeBtn = document.getElementById("backHomeBtn");
     const newChatBtn = document.getElementById("newChatBtn");
+    const commentsBtn = document.getElementById("commentsBtn");
+    const accountBtn = document.getElementById("accountBtn");
+    const activeUserBadge = document.getElementById("activeUserBadge");
+
     const chatsDrawer = document.getElementById("chatsDrawer");
     const chatSessionsList = document.getElementById("chatSessionsList");
     const messagesList = document.getElementById("messagesList");
@@ -216,39 +290,29 @@
 
     // ===== VOZ MASCULINA EN ESPAÑOL =====
     let selectedMaleVoice = null;
-    let malePitchFallback = 0.78;
+    let malePitchFallback = 0.76;
 
     function pickMaleSpanishVoice() {
       if (!("speechSynthesis" in window)) return;
       const voices = window.speechSynthesis.getVoices();
-      const spanishVoices = voices.filter((v) => v.lang.toLowerCase().startsWith("es"));
+      const spanish = voices.filter((v) => v.lang.toLowerCase().startsWith("es"));
+      const maleNames = ["jorge", "diego", "carlos", "alejandro", "pablo", "enrique", "alonso", "mateo", "antonio", "juan", "raul", "raúl", "javier", "andres", "andrés", "luis", "miguel", "david", "male", "hombre"];
+      const femaleNames = ["sofia", "sofía", "lucia", "lucía", "camila", "valentina", "elena", "maria", "maría", "paulina", "monica", "mónica", "isabella", "laura", "sabina", "female", "mujer"];
 
-      const maleHints = [
-        "jorge", "diego", "carlos", "alejandro", "pablo", "enrique",
-        "alonso", "mateo", "antonio", "juan", "raul", "raúl", "javier",
-        "andres", "andrés", "luis", "miguel", "david", "male", "hombre", "man"
-      ];
-      const femaleHints = [
-        "sofia", "sofía", "lucia", "lucía", "camila", "valentina",
-        "elena", "maria", "maría", "paulina", "monica", "mónica",
-        "isabella", "laura", "sabina", "female", "mujer", "woman"
-      ];
-
-      const explicitMale = spanishVoices.find((v) => {
-        const name = v.name.toLowerCase();
-        return maleHints.some((k) => name.includes(k)) && !femaleHints.some((f) => name.includes(f));
+      const maleMatch = spanish.find((v) => {
+        const n = v.name.toLowerCase();
+        return maleNames.some((m) => n.includes(m)) && !femaleNames.some((f) => n.includes(f));
       });
 
-      if (explicitMale) {
-        selectedMaleVoice = explicitMale;
+      if (maleMatch) {
+        selectedMaleVoice = maleMatch;
         malePitchFallback = 0.88;
-      } else if (spanishVoices.length > 0) {
-        const nonFemale = spanishVoices.find((v) => !femaleHints.some((f) => v.name.toLowerCase().includes(f)));
-        selectedMaleVoice = nonFemale || spanishVoices[spanishVoices.length - 1];
-        malePitchFallback = 0.75;
+      } else if (spanish.length > 0) {
+        selectedMaleVoice = spanish.find((v) => !femaleNames.some((f) => v.name.toLowerCase().includes(f))) || spanish[spanish.length - 1];
+        malePitchFallback = 0.74;
       } else {
         selectedMaleVoice = voices[0] || null;
-        malePitchFallback = 0.75;
+        malePitchFallback = 0.74;
       }
     }
 
@@ -258,7 +322,7 @@
     }
 
     function speakMale(text, onDone) {
-      if (!("speechSynthesis" in window)) {
+      if (!("speechSynthesis" in window) || !text) {
         if (onDone) onDone();
         return;
       }
@@ -268,37 +332,202 @@
       if (selectedMaleVoice) utter.voice = selectedMaleVoice;
       utter.pitch = malePitchFallback;
       utter.rate = 1.02;
-      utter.onend = () => {
-        if (onDone) onDone();
-      };
-      utter.onerror = () => {
-        if (onDone) onDone();
-      };
+      utter.onend = () => onDone && onDone();
+      utter.onerror = () => onDone && onDone();
       window.speechSynthesis.speak(utter);
     }
 
-    // ===== PERSISTENCIA DE CONVERSACIONES Y ESTADO DEL PROYECTO =====
-    function loadSessions() {
+    // ===== USUARIOS, SESIONES Y COMENTARIOS =====
+    function loadUsers() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        sessions = raw ? JSON.parse(raw) : [];
+        users = JSON.parse(localStorage.getItem(USERS_KEY) || "[]");
       } catch {
-        sessions = [];
+        users = [];
       }
     }
 
-    function saveSessions() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(sessions));
-      } catch {}
+    function saveUsers() {
+      localStorage.setItem(USERS_KEY, JSON.stringify(users));
     }
 
+    function userDataKey(suffix) {
+      return `alex_v1_${activeUser.toLowerCase()}_${suffix}`;
+    }
+
+    function loadUserData() {
+      if (!activeUser) return;
+      try {
+        sessions = JSON.parse(localStorage.getItem(userDataKey("sessions")) || "[]");
+      } catch {
+        sessions = [];
+      }
+      try {
+        comments = JSON.parse(localStorage.getItem(userDataKey("comments")) || "[]");
+      } catch {
+        comments = [];
+      }
+      currentSessionId = sessions[0]?.id || null;
+      activeUserBadge.textContent = activeUser;
+      activeUserBadge.classList.remove("hidden");
+    }
+
+    function saveUserData() {
+      if (!activeUser) return;
+      localStorage.setItem(userDataKey("sessions"), JSON.stringify(sessions));
+      localStorage.setItem(userDataKey("comments"), JSON.stringify(comments));
+    }
+
+    function showView(viewId) {
+      [authView, commentsView, homeView, chatView].forEach((el) => {
+        el.classList.add("hidden");
+        el.classList.remove("flex");
+      });
+
+      const target = document.getElementById(viewId);
+      target.classList.remove("hidden");
+      if (viewId === "homeView" || viewId === "chatView" || viewId === "authView") {
+        target.classList.add("flex");
+      }
+
+      const isChat = viewId === "chatView";
+      const isAuth = viewId === "authView";
+      openSidebarBtn.classList.toggle("hidden", !isChat);
+      backHomeBtn.classList.toggle("hidden", !isChat);
+      newChatBtn.classList.toggle("hidden", !isChat);
+      commentsBtn.classList.toggle("hidden", isAuth);
+      accountBtn.classList.toggle("hidden", isAuth);
+
+      if (viewId === "homeView" || viewId === "chatView") {
+        previousView = viewId;
+      }
+    }
+
+    function renderCommentsList() {
+      const list = document.getElementById("commentsList");
+      list.innerHTML = "";
+      if (comments.length === 0) {
+        list.innerHTML = `<p class="text-xs text-zinc-500">Aún no hay comentarios guardados.</p>`;
+        return;
+      }
+      comments.forEach((c) => {
+        const card = document.createElement("div");
+        card.className = "p-3.5 rounded-xl bg-[#111114] border border-zinc-800 space-y-1";
+        card.innerHTML = `
+          <div class="flex items-center justify-between text-[11px] text-zinc-400">
+            <span>${c.user}</span>
+            <span>${c.date}</span>
+          </div>
+          <p class="text-xs text-zinc-200 whitespace-pre-wrap">${c.text}</p>
+        `;
+        list.appendChild(card);
+      });
+    }
+
+    function addComment(text, autoNote = false) {
+      const clean = text.trim();
+      if (!clean || !activeUser) return;
+      comments.unshift({
+        id: "cmt_" + Date.now(),
+        user: activeUser,
+        text: clean,
+        date: new Date().toLocaleString("es-ES")
+      });
+      saveUserData();
+      renderCommentsList();
+      if (!autoNote) {
+        document.getElementById("commentStatus").textContent = "Comentario guardado.";
+      }
+    }
+
+    document.getElementById("commentForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const ta = document.getElementById("commentTextarea");
+      if (!ta.value.trim()) return;
+      addComment(ta.value, false);
+      ta.value = "";
+    });
+
+    // ===== AUTENTICACIÓN =====
+    const tabLoginBtn = document.getElementById("tabLoginBtn");
+    const tabRegisterBtn = document.getElementById("tabRegisterBtn");
+    const authSubmitBtn = document.getElementById("authSubmitBtn");
+    const authError = document.getElementById("authError");
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      authError.classList.add("hidden");
+      if (mode === "login") {
+        tabLoginBtn.className = "flex-1 py-2 rounded-lg bg-white text-black font-medium";
+        tabRegisterBtn.className = "flex-1 py-2 rounded-lg text-zinc-300 hover:text-white";
+        authSubmitBtn.textContent = "Iniciar sesión";
+      } else {
+        tabRegisterBtn.className = "flex-1 py-2 rounded-lg bg-white text-black font-medium";
+        tabLoginBtn.className = "flex-1 py-2 rounded-lg text-zinc-300 hover:text-white";
+        authSubmitBtn.textContent = "Crear usuario";
+      }
+    }
+
+    tabLoginBtn.addEventListener("click", () => setAuthMode("login"));
+    tabRegisterBtn.addEventListener("click", () => setAuthMode("register"));
+
+    document.getElementById("authForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const username = document.getElementById("authUsername").value.trim();
+      const pin = document.getElementById("authPin").value.trim();
+      if (!username || !pin) return;
+
+      const existing = users.find((u) => u.username.toLowerCase() === username.toLowerCase());
+
+      if (authMode === "register") {
+        if (existing) {
+          authError.textContent = "Ese usuario ya existe. Cambia de nombre o inicia sesión.";
+          authError.classList.remove("hidden");
+          return;
+        }
+        users.push({ username, pin });
+        saveUsers();
+        activeUser = username;
+        localStorage.setItem(SESSION_USER_KEY, activeUser);
+        loadUserData();
+        createNewSession();
+        showView("homeView");
+      } else {
+        if (!existing || existing.pin !== pin) {
+          authError.textContent = "Usuario o clave incorrectos.";
+          authError.classList.remove("hidden");
+          return;
+        }
+        activeUser = existing.username;
+        localStorage.setItem(SESSION_USER_KEY, activeUser);
+        loadUserData();
+        if (sessions.length === 0) createNewSession();
+        showView("homeView");
+      }
+    });
+
+    accountBtn.addEventListener("click", () => {
+      activeUser = null;
+      localStorage.removeItem(SESSION_USER_KEY);
+      activeUserBadge.classList.add("hidden");
+      showView("authView");
+    });
+
+    commentsBtn.addEventListener("click", () => {
+      renderCommentsList();
+      showView("commentsView");
+    });
+
+    document.getElementById("closeCommentsBtn").addEventListener("click", () => {
+      showView(previousView || "homeView");
+    });
+
+    // ===== CONVERSACIONES =====
     function getCurrentSession() {
       return sessions.find((s) => s.id === currentSessionId) || null;
     }
 
     function createNewSession() {
-      const id = "alex_v1_" + Date.now();
+      const id = "chat_" + Date.now();
       const session = {
         id,
         title: "Nueva conversación",
@@ -306,92 +535,56 @@
         projectState: {
           windowTitle: "Alex",
           modules: [],
-          customTabs: [],
-          customControls: [],
-          pace: 1.0
+          customControls: []
         },
-        messages: [
-          {
-            role: "assistant",
-            thinking: "",
-            explanation: "Hola. Dime qué ventana, pestañas o controles quieres crear o mejorar para tu versión 1 y los armamos con precisión.",
-            code: ""
-          }
-        ]
+        messages: []
       };
       sessions.unshift(session);
       currentSessionId = id;
-      saveSessions();
+      saveUserData();
       renderSessionsDrawer();
       renderMessages();
-    }
-
-    function openChatView() {
-      homeView.classList.add("hidden");
-      chatView.classList.remove("hidden");
-      chatView.classList.add("flex");
-      openSidebarBtn.classList.remove("hidden");
-      backHomeBtn.classList.remove("hidden");
-      newChatBtn.classList.remove("hidden");
-      if (!currentSessionId) {
-        if (sessions.length > 0) {
-          currentSessionId = sessions[0].id;
-        } else {
-          createNewSession();
-        }
-      }
-      renderSessionsDrawer();
-      renderMessages();
-    }
-
-    function openHomeView() {
-      chatView.classList.add("hidden");
-      chatView.classList.remove("flex");
-      homeView.classList.remove("hidden");
-      openSidebarBtn.classList.add("hidden");
-      backHomeBtn.classList.add("hidden");
-      newChatBtn.classList.add("hidden");
     }
 
     function renderSessionsDrawer() {
       chatSessionsList.innerHTML = "";
       sessions.forEach((s) => {
         const active = s.id === currentSessionId;
-        const item = document.createElement("div");
-        item.className = active
+        const row = document.createElement("div");
+        row.className = active
           ? "flex items-center justify-between gap-2 p-2.5 rounded-xl bg-zinc-800 text-white"
           : "flex items-center justify-between gap-2 p-2.5 rounded-xl bg-zinc-900/70 text-zinc-300 hover:bg-zinc-900 cursor-pointer";
 
-        const titleBtn = document.createElement("button");
-        titleBtn.type = "button";
-        titleBtn.className = "flex-1 text-left truncate";
-        titleBtn.textContent = s.title;
-        titleBtn.addEventListener("click", () => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "flex-1 text-left truncate";
+        btn.textContent = s.title;
+        btn.addEventListener("click", () => {
           currentSessionId = s.id;
           renderSessionsDrawer();
           renderMessages();
           chatsDrawer.classList.add("-translate-x-full");
         });
 
-        const delBtn = document.createElement("button");
-        delBtn.type = "button";
-        delBtn.className = "text-zinc-500 hover:text-red-400 px-1";
-        delBtn.textContent = "✕";
-        delBtn.addEventListener("click", (e) => {
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "text-zinc-500 hover:text-red-400 px-1";
+        del.textContent = "✕";
+        del.addEventListener("click", (e) => {
           e.stopPropagation();
           sessions = sessions.filter((x) => x.id !== s.id);
-          saveSessions();
           if (currentSessionId === s.id) {
             currentSessionId = sessions[0]?.id || null;
             if (!currentSessionId) createNewSession();
           }
+          saveUserData();
           renderSessionsDrawer();
           renderMessages();
         });
 
-        item.appendChild(titleBtn);
-        item.appendChild(delBtn);
-        chatSessionsList.appendChild(item);
+        row.appendChild(btn);
+        row.appendChild(del);
+        chatSessionsList.appendChild(row);
       });
     }
 
@@ -404,35 +597,34 @@
         const row = document.createElement("div");
         if (m.role === "user") {
           row.className = "flex justify-end";
-          const bubble = document.createElement("div");
-          bubble.className = "max-w-[85%] px-4 py-2.5 rounded-2xl bg-zinc-800 text-sm text-white whitespace-pre-wrap";
-          bubble.textContent = m.text;
-          row.appendChild(bubble);
+          const b = document.createElement("div");
+          b.className = "max-w-[85%] px-4 py-2.5 rounded-2xl bg-zinc-800 text-sm text-white whitespace-pre-wrap";
+          b.textContent = m.text;
+          row.appendChild(b);
         } else {
           row.className = "flex justify-start";
           const box = document.createElement("div");
           box.className = "w-full space-y-2 text-sm text-zinc-200";
 
-          const header = document.createElement("div");
-          header.className = "flex items-center justify-between";
-          header.innerHTML = `<span class="text-xs font-medium text-zinc-400">Alex</span>`;
+          const top = document.createElement("div");
+          top.className = "flex items-center justify-between";
+          top.innerHTML = `<span class="text-xs font-medium text-zinc-400">Alex</span>`;
 
           if (m.explanation) {
-            const speakBtn = document.createElement("button");
-            speakBtn.type = "button";
-            speakBtn.className = "text-[11px] text-zinc-400 hover:text-white";
-            speakBtn.textContent = "Escuchar";
-            speakBtn.addEventListener("click", () => speakMale(m.explanation));
-            header.appendChild(speakBtn);
+            const spk = document.createElement("button");
+            spk.type = "button";
+            spk.className = "text-[11px] text-zinc-400 hover:text-white";
+            spk.textContent = "Escuchar";
+            spk.addEventListener("click", () => speakMale(m.explanation));
+            top.appendChild(spk);
           }
+          box.appendChild(top);
 
-          box.appendChild(header);
-
-          if (m.thinking) {
-            const thinkBox = document.createElement("div");
-            thinkBox.className = "text-xs text-zinc-400 bg-zinc-900/80 border border-zinc-800/90 rounded-xl px-3 py-2 whitespace-pre-wrap";
-            thinkBox.textContent = m.thinking;
-            box.appendChild(thinkBox);
+          if (m.analysis) {
+            const an = document.createElement("div");
+            an.className = "text-xs text-zinc-400 bg-zinc-900/80 border border-zinc-800/90 rounded-xl px-3 py-2 whitespace-pre-wrap";
+            an.textContent = m.analysis;
+            box.appendChild(an);
           }
 
           if (m.explanation) {
@@ -443,13 +635,12 @@
           }
 
           if (m.code) {
-            const codeWrap = document.createElement("div");
-            codeWrap.className = "space-y-1.5";
+            const wrap = document.createElement("div");
+            wrap.className = "space-y-1.5";
 
             const bar = document.createElement("div");
             bar.className = "flex items-center justify-between text-xs text-zinc-400 pt-1";
-            const lines = m.code.split("\n").length;
-            bar.innerHTML = `<span>Script Luau · V1 (${lines} líneas)</span>`;
+            bar.innerHTML = `<span>Luau · V1 (${m.code.split("\n").length} líneas)</span>`;
 
             const copyBtn = document.createElement("button");
             copyBtn.type = "button";
@@ -459,7 +650,7 @@
               try {
                 await navigator.clipboard.writeText(m.code);
                 copyBtn.textContent = "Copiado";
-                setTimeout(() => (copyBtn.textContent = "Copiar código"), 1800);
+                setTimeout(() => (copyBtn.textContent = "Copiar código"), 1600);
               } catch {}
             });
             bar.appendChild(copyBtn);
@@ -469,9 +660,9 @@
             codeEl.textContent = m.code;
             pre.appendChild(codeEl);
 
-            codeWrap.appendChild(bar);
-            codeWrap.appendChild(pre);
-            box.appendChild(codeWrap);
+            wrap.appendChild(bar);
+            wrap.appendChild(pre);
+            box.appendChild(wrap);
           }
 
           row.appendChild(box);
@@ -482,30 +673,12 @@
       messagesList.scrollTop = messagesList.scrollHeight;
     }
 
-    // ===== MÓDULOS LUAU DE ALTA PROFUNDIDAD (VERSIÓN 1) =====
-    const MODULE_BUILDERS = {
+    // ===== MÓDULOS REGISTRADOS =====
+    const REGISTERED_MODULES = {
       fly: (winTitle) => `local FlyTab = MainSection:Tab({ Title = "Fly", Icon = "solar:rocket-bold" })
 local flyEnabled = false
-local flySpeed = 64
-local flyVerticalSpeed = 46
+local flySpeed = 60
 local flyConn = nil
-local flyPadGui = nil
-
-local function getCharacterParts()
-    local char = player.Character
-    if not char then return nil, nil, nil end
-    local hrp = char:FindFirstChild("HumanoidRootPart")
-    local hum = char:FindFirstChildOfClass("Humanoid")
-    if not hrp or not hum then return nil, nil, nil end
-    return char, hrp, hum
-end
-
-local function clearFlyPad()
-    if flyPadGui then
-        pcall(function() flyPadGui:Destroy() end)
-        flyPadGui = nil
-    end
-end
 
 local function stopFly()
     flyEnabled = false
@@ -513,129 +686,47 @@ local function stopFly()
         flyConn:Disconnect()
         flyConn = nil
     end
-    clearFlyPad()
-    local _, hrp, hum = getCharacterParts()
-    if hum then
-        pcall(function() hum.PlatformStand = false end)
-    end
-    if hrp then
-        hrp.AssemblyLinearVelocity = Vector3.zero
-    end
-end
-
-local function mountTouchFlyPad()
-    if not UserInputService.TouchEnabled then return nil end
-    local pg = player:FindFirstChildOfClass("PlayerGui")
-    if not pg then return nil end
-    clearFlyPad()
-
-    local sg = Instance.new("ScreenGui")
-    sg.Name = "AlexV1FlyPad"
-    sg.ResetOnSpawn = false
-    sg.Parent = pg
-
-    local ascendBtn = Instance.new("TextButton")
-    ascendBtn.Size = UDim2.fromOffset(56, 56)
-    ascendBtn.Position = UDim2.new(1, -76, 0.56, -68)
-    ascendBtn.BackgroundColor3 = Color3.fromRGB(22, 22, 26)
-    ascendBtn.TextColor3 = Color3.new(1, 1, 1)
-    ascendBtn.Text = "UP"
-    ascendBtn.Font = Enum.Font.GothamBold
-    ascendBtn.TextSize = 14
-    ascendBtn.Parent = sg
-
-    local descendBtn = Instance.new("TextButton")
-    descendBtn.Size = UDim2.fromOffset(56, 56)
-    descendBtn.Position = UDim2.new(1, -76, 0.56, 6)
-    descendBtn.BackgroundColor3 = Color3.fromRGB(22, 22, 26)
-    descendBtn.TextColor3 = Color3.new(1, 1, 1)
-    descendBtn.Text = "DN"
-    descendBtn.Font = Enum.Font.GothamBold
-    descendBtn.TextSize = 14
-    descendBtn.Parent = sg
-
-    local upHeld, downHeld = false, false
-    ascendBtn.MouseButton1Down:Connect(function() upHeld = true end)
-    ascendBtn.MouseButton1Up:Connect(function() upHeld = false end)
-    descendBtn.MouseButton1Down:Connect(function() downHeld = true end)
-    descendBtn.MouseButton1Up:Connect(function() downHeld = false end)
-
-    flyPadGui = sg
-    return function()
-        local dir = 0
-        if upHeld then dir += 1 end
-        if downHeld then dir -= 1 end
-        return dir
-    end
+    local char = player.Character
+    local hum = char and char:FindFirstChildOfClass("Humanoid")
+    local hrp = char and char:FindFirstChild("HumanoidRootPart")
+    if hum then pcall(function() hum.PlatformStand = false end) end
+    if hrp then hrp.AssemblyLinearVelocity = Vector3.zero end
 end
 
 local function startFly()
     if flyEnabled then return end
-    local _, hrp, hum = getCharacterParts()
-    if not hrp or not hum or hum.Health <= 0 then return end
+    local char = player.Character
+    local hum = char and char:FindFirstChildOfClass("Humanoid")
+    local hrp = char and char:FindFirstChild("HumanoidRootPart")
+    if not hum or not hrp or hum.Health <= 0 then return end
 
     flyEnabled = true
     pcall(function() hum.PlatformStand = true end)
-    local readTouchVertical = mountTouchFlyPad()
-
     flyConn = RunService.RenderStepped:Connect(function(dt)
         if not flyEnabled then return end
-        local _, r, h = getCharacterParts()
-        if not r or not h or h.Health <= 0 then
+        local c = player.Character
+        local h = c and c:FindFirstChildOfClass("Humanoid")
+        local r = c and c:FindFirstChild("HumanoidRootPart")
+        if not h or not r or h.Health <= 0 then
             stopFly()
             return
         end
-
-        local look = camera.CFrame.LookVector
-        local right = camera.CFrame.RightVector
-        local flatLook = Vector3.new(look.X, 0, look.Z)
-        local flatRight = Vector3.new(right.X, 0, right.Z)
-        if flatLook.Magnitude > 0.001 then flatLook = flatLook.Unit else flatLook = Vector3.zero end
-        if flatRight.Magnitude > 0.001 then flatRight = flatRight.Unit else flatRight = Vector3.zero end
-
-        local horizontal = Vector3.zero
-        if UserInputService:IsKeyDown(Enum.KeyCode.W) then horizontal += flatLook end
-        if UserInputService:IsKeyDown(Enum.KeyCode.S) then horizontal -= flatLook end
-        if UserInputService:IsKeyDown(Enum.KeyCode.D) then horizontal += flatRight end
-        if UserInputService:IsKeyDown(Enum.KeyCode.A) then horizontal -= flatRight end
-
+        local dir = Vector3.zero
         if h.MoveDirection.Magnitude > 0.05 then
-            horizontal += Vector3.new(h.MoveDirection.X, 0, h.MoveDirection.Z)
+            dir = Vector3.new(h.MoveDirection.X, 0, h.MoveDirection.Z).Unit
         end
-
-        local vertical = 0
-        if UserInputService:IsKeyDown(Enum.KeyCode.Space) or UserInputService:IsKeyDown(Enum.KeyCode.E) then
-            vertical += 1
+        if UserInputService:IsKeyDown(Enum.KeyCode.Space) then
+            dir = dir + Vector3.new(0, 0.85, 0)
         end
-        if UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) or UserInputService:IsKeyDown(Enum.KeyCode.Q) then
-            vertical -= 1
+        if UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) then
+            dir = dir - Vector3.new(0, 0.85, 0)
         end
-        if readTouchVertical then
-            vertical += readTouchVertical()
-        end
-
-        local velocity = Vector3.zero
-        if horizontal.Magnitude > 0.05 then
-            velocity += horizontal.Unit * flySpeed
-        end
-        if vertical ~= 0 then
-            velocity += Vector3.new(0, vertical * flyVerticalSpeed, 0)
-        end
-
-        if velocity.Magnitude > 0.05 then
-            r.CFrame = r.CFrame + velocity * dt
+        if dir.Magnitude > 0.01 then
+            r.CFrame = r.CFrame + (dir.Unit * flySpeed * dt)
             r.AssemblyLinearVelocity = Vector3.zero
         end
     end)
 end
-
-player.CharacterAdded:Connect(function()
-    if flyEnabled then
-        task.wait(0.35)
-        stopFly()
-        startFly()
-    end
-end)
 
 FlyTab:Toggle({
     Title = "Activar Fly",
@@ -646,31 +737,15 @@ FlyTab:Toggle({
 })
 
 FlyTab:Slider({
-    Title = "Velocidad Horizontal",
+    Title = "Velocidad Fly",
     Step = 1,
-    Value = { Min = 15, Max = 350, Default = 64 },
+    Value = { Min = 15, Max = 300, Default = 60 },
     Callback = function(v) flySpeed = v end
-})
-
-FlyTab:Slider({
-    Title = "Velocidad Vertical",
-    Step = 1,
-    Value = { Min = 10, Max = 200, Default = 46 },
-    Callback = function(v) flyVerticalSpeed = v end
-})
-
-FlyTab:Button({
-    Title = "Detener Fly",
-    Callback = function()
-        stopFly()
-        notify("${winTitle}", "Fly detenido correctamente.")
-    end
 })`,
 
       speed: (winTitle) => `local SpeedTab = MainSection:Tab({ Title = "Speed", Icon = "solar:walking-bold" })
 local speedEnabled = false
-local speedTarget = 34
-local speedVariation = 0.04
+local speedValue = 36
 
 RunService.Heartbeat:Connect(function(dt)
     if not speedEnabled then return end
@@ -678,14 +753,11 @@ RunService.Heartbeat:Connect(function(dt)
     local hum = char and char:FindFirstChildOfClass("Humanoid")
     local hrp = char and char:FindFirstChild("HumanoidRootPart")
     if not hum or not hrp or hum.Health <= 0 then return end
-
-    local moveDir = hum.MoveDirection
-    if moveDir.Magnitude > 0.1 then
-        local flatDir = Vector3.new(moveDir.X, 0, moveDir.Z).Unit
-        local modulation = 1 + (math.sin(os.clock() * 8.5) * speedVariation)
-        local extraSpeed = math.max(0, (speedTarget * modulation) - hum.WalkSpeed)
-        if extraSpeed > 0 then
-            hrp.CFrame = hrp.CFrame + flatDir * extraSpeed * dt
+    if hum.MoveDirection.Magnitude > 0.1 then
+        local flat = Vector3.new(hum.MoveDirection.X, 0, hum.MoveDirection.Z).Unit
+        local extra = math.max(0, speedValue - hum.WalkSpeed)
+        if extra > 0 then
+            hrp.CFrame = hrp.CFrame + (flat * extra * dt)
         end
     end
 end)
@@ -697,91 +769,65 @@ SpeedTab:Toggle({
 })
 
 SpeedTab:Slider({
-    Title = "Velocidad Objetivo",
+    Title = "Velocidad",
     Step = 1,
-    Value = { Min = 16, Max = 140, Default = 34 },
-    Callback = function(v) speedTarget = v end
-})
-
-SpeedTab:Slider({
-    Title = "Variación Dinámica (%)",
-    Step = 1,
-    Value = { Min = 0, Max = 15, Default = 4 },
-    Callback = function(v) speedVariation = v / 100 end
+    Value = { Min = 16, Max = 150, Default = 36 },
+    Callback = function(v) speedValue = v end
 })`,
 
       undermap: (winTitle) => `local UnderTab = MainSection:Tab({ Title = "Under Map", Icon = "solar:layers-minimalistic-bold" })
 local underEnabled = false
 local underDepth = 45
-local underMoveSpeed = 44
-local underSurfaceY = nil
+local baseY = nil
 local underConn = nil
 
-local function sampleSurfaceY()
-    local char = player.Character
-    local hrp = char and char:FindFirstChild("HumanoidRootPart")
-    if not hrp then return nil end
-
-    local params = RaycastParams.new()
-    params.FilterType = Enum.RaycastFilterType.Exclude
-    params.FilterDescendantsInstances = { char }
-
-    local result = workspace:Raycast(hrp.Position + Vector3.new(0, 3, 0), Vector3.new(0, -650, 0), params)
-    return result and result.Position.Y or (hrp.Position.Y - 6)
-end
-
-local function stopUnderMap()
+local function stopUnder()
     underEnabled = false
     if underConn then
         underConn:Disconnect()
         underConn = nil
     end
-
     local char = player.Character
     local hrp = char and char:FindFirstChild("HumanoidRootPart")
     local hum = char and char:FindFirstChildOfClass("Humanoid")
-    if hum then
-        pcall(function() hum.PlatformStand = false end)
-    end
-    if hrp and underSurfaceY then
-        hrp.CFrame = CFrame.new(hrp.Position.X, underSurfaceY + 4, hrp.Position.Z)
+    if hum then pcall(function() hum.PlatformStand = false end) end
+    if hrp and baseY then
+        hrp.CFrame = CFrame.new(hrp.Position.X, baseY + 4, hrp.Position.Z)
         hrp.AssemblyLinearVelocity = Vector3.zero
     end
 end
 
-local function startUnderMap()
+local function startUnder()
     if underEnabled then return end
     local char = player.Character
     local hrp = char and char:FindFirstChild("HumanoidRootPart")
     local hum = char and char:FindFirstChildOfClass("Humanoid")
-    if not hrp or not hum or hum.Health <= 0 then return end
+    if not hrp or not hum then return end
 
-    underSurfaceY = sampleSurfaceY()
-    if not underSurfaceY then return end
+    local params = RaycastParams.new()
+    params.FilterType = Enum.RaycastFilterType.Exclude
+    params.FilterDescendantsInstances = { char }
+    local hit = workspace:Raycast(hrp.Position + Vector3.new(0, 3, 0), Vector3.new(0, -600, 0), params)
+    baseY = hit and hit.Position.Y or (hrp.Position.Y - 5)
 
     underEnabled = true
     pcall(function() hum.PlatformStand = true end)
-    hrp.CFrame = CFrame.new(hrp.Position.X, underSurfaceY - underDepth, hrp.Position.Z)
-    hrp.AssemblyLinearVelocity = Vector3.zero
+    hrp.CFrame = CFrame.new(hrp.Position.X, baseY - underDepth, hrp.Position.Z)
 
     underConn = RunService.Heartbeat:Connect(function(dt)
         if not underEnabled then return end
         local c = player.Character
         local r = c and c:FindFirstChild("HumanoidRootPart")
         local h = c and c:FindFirstChildOfClass("Humanoid")
-        if not r or not h or h.Health <= 0 or not underSurfaceY then
-            stopUnderMap()
+        if not r or not h or not baseY then
+            stopUnder()
             return
         end
-
-        local dx, dz = 0, 0
+        local move = Vector3.zero
         if h.MoveDirection.Magnitude > 0.1 then
-            local flat = Vector3.new(h.MoveDirection.X, 0, h.MoveDirection.Z).Unit
-            dx = flat.X * underMoveSpeed * dt
-            dz = flat.Z * underMoveSpeed * dt
+            move = Vector3.new(h.MoveDirection.X, 0, h.MoveDirection.Z).Unit * 40 * dt
         end
-
-        r.CFrame = CFrame.new(r.Position.X + dx, underSurfaceY - underDepth, r.Position.Z + dz)
+        r.CFrame = CFrame.new(r.Position.X + move.X, baseY - underDepth, r.Position.Z + move.Z)
         r.AssemblyLinearVelocity = Vector3.zero
     end)
 end
@@ -790,893 +836,384 @@ UnderTab:Toggle({
     Title = "Activar Under Map",
     Value = false,
     Callback = function(v)
-        if v then startUnderMap() else stopUnderMap() end
+        if v then startUnder() else stopUnder() end
     end
 })
 
 UnderTab:Slider({
-    Title = "Profundidad Bajo el Suelo",
+    Title = "Profundidad",
     Step = 5,
-    Value = { Min = 5, Max = 500, Default = 45 },
+    Value = { Min = 5, Max = 400, Default = 45 },
     Callback = function(v) underDepth = v end
-})
-
-UnderTab:Slider({
-    Title = "Velocidad Bajo el Mapa",
-    Step = 2,
-    Value = { Min = 10, Max = 160, Default = 44 },
-    Callback = function(v) underMoveSpeed = v end
 })`,
 
-      aimbot: (winTitle) => `local AimTab = MainSection:Tab({ Title = "Aimbot & FOV", Icon = "solar:target-bold" })
-local autoShootEnabled = false
-local silentAimEnabled = false
-local fovFilterEnabled = true
-local fovRadius = 145
-local aimTargetPart = "Head"
-local fovScreenGui = nil
-local fovCircleFrame = nil
+      esp: (winTitle) => `local EspTab = MainSection:Tab({ Title = "ESP", Icon = "solar:eye-bold" })
+local espEnabled = false
+local espColor = Color3.fromRGB(255, 255, 255)
+local espTransp = 0.85
 
-local function syncFovCircle()
-    local pg = player:FindFirstChildOfClass("PlayerGui")
-    if not pg then return end
-
-    if not fovScreenGui then
-        fovScreenGui = Instance.new("ScreenGui")
-        fovScreenGui.Name = "AlexV1FovOverlay"
-        fovScreenGui.ResetOnSpawn = false
-        fovScreenGui.IgnoreGuiInset = true
-        fovScreenGui.Parent = pg
-
-        fovCircleFrame = Instance.new("Frame")
-        fovCircleFrame.AnchorPoint = Vector2.new(0.5, 0.5)
-        fovCircleFrame.BackgroundTransparency = 1
-        fovCircleFrame.Parent = fovScreenGui
-
-        local corner = Instance.new("UICorner")
-        corner.CornerRadius = UDim.new(1, 0)
-        corner.Parent = fovCircleFrame
-
-        local stroke = Instance.new("UIStroke")
-        stroke.Color = Color3.fromRGB(255, 255, 255)
-        stroke.Thickness = 1.5
-        stroke.Transparency = 0.25
-        stroke.Parent = fovCircleFrame
-    end
-
-    local vp = camera.ViewportSize
-    fovCircleFrame.Size = UDim2.fromOffset(fovRadius * 2, fovRadius * 2)
-    fovCircleFrame.Position = UDim2.fromOffset(vp.X * 0.5, vp.Y * 0.5)
-    fovCircleFrame.Visible = (autoShootEnabled or silentAimEnabled) and fovFilterEnabled
-end
-
-local function findClosestTarget()
-    local vp = camera.ViewportSize
-    local screenCenter = Vector2.new(vp.X * 0.5, vp.Y * 0.5)
-    local chosenPart = nil
-    local bestDistance = math.huge
-
+local function syncEsp()
     for _, plr in ipairs(Players:GetPlayers()) do
         if plr ~= player and plr.Character then
-            local hum = plr.Character:FindFirstChildOfClass("Humanoid")
-            local part = plr.Character:FindFirstChild(aimTargetPart) or plr.Character:FindFirstChild("HumanoidRootPart")
-            if hum and hum.Health > 0 and part and part:IsA("BasePart") then
-                local projected, onScreen = camera:WorldToViewportPoint(part.Position)
-                if onScreen and projected.Z > 0 then
-                    local dist = (Vector2.new(projected.X, projected.Y) - screenCenter).Magnitude
-                    if (not fovFilterEnabled or dist <= fovRadius) and dist < bestDistance then
-                        bestDistance = dist
-                        chosenPart = part
-                    end
-                end
+            local hl = plr.Character:FindFirstChild("AlexV1ESP")
+            if espEnabled then
+                local h = hl or Instance.new("Highlight")
+                h.Name = "AlexV1ESP"
+                h.FillColor = espColor
+                h.FillTransparency = espTransp
+                h.OutlineColor = espColor
+                h.OutlineTransparency = 0
+                h.Parent = plr.Character
+            elseif hl then
+                hl:Destroy()
             end
         end
     end
-
-    return chosenPart
 end
 
-RunService.RenderStepped:Connect(function()
-    syncFovCircle()
-    if not autoShootEnabled and not silentAimEnabled then return end
-
-    local target = findClosestTarget()
-    if not target then return end
-
-    if silentAimEnabled then
-        camera.CFrame = CFrame.lookAt(camera.CFrame.Position, target.Position)
-    end
-
-    if autoShootEnabled then
-        local tool = player.Character and player.Character:FindFirstChildOfClass("Tool")
-        if tool then
-            pcall(function() tool:Activate() end)
-        end
-    end
-end)
-
-AimTab:Toggle({
-    Title = "Auto Shoot",
-    Value = false,
-    Callback = function(v)
-        autoShootEnabled = v
-        syncFovCircle()
-    end
-})
-
-AimTab:Toggle({
-    Title = "Silent Aim",
-    Value = false,
-    Callback = function(v)
-        silentAimEnabled = v
-        syncFovCircle()
-    end
-})
-
-AimTab:Toggle({
-    Title = "Filtrar por Círculo FOV",
-    Value = true,
-    Callback = function(v)
-        fovFilterEnabled = v
-        syncFovCircle()
-    end
-})
-
-AimTab:Dropdown({
-    Title = "Parte Objetivo",
-    Values = { "Head", "HumanoidRootPart", "UpperTorso" },
-    Value = "Head",
-    Callback = function(v) aimTargetPart = v end
-})
-
-AimTab:Slider({
-    Title = "Radio del FOV",
-    Step = 5,
-    Value = { Min = 20, Max = 600, Default = 145 },
-    Callback = function(v)
-        fovRadius = v
-        syncFovCircle()
-    end
-})`,
-
-      esp: (winTitle) => `local VisTab = MainSection:Tab({ Title = "Visuales & ESP", Icon = "solar:eye-bold" })
-local espEnabled = false
-local espColor = Color3.fromRGB(255, 255, 255)
-local espFillTransparency = 0.85
-
-local function applyPlayerEsp(char)
-    if not char then return end
-    local existing = char:FindFirstChild("AlexV1Highlight")
-    if espEnabled then
-        local h = existing or Instance.new("Highlight")
-        h.Name = "AlexV1Highlight"
-        h.FillColor = espColor
-        h.FillTransparency = espFillTransparency
-        h.OutlineColor = espColor
-        h.OutlineTransparency = 0
-        h.Parent = char
-    elseif existing then
-        existing:Destroy()
-    end
-end
-
-local function refreshPlayerEsp()
-    for _, plr in ipairs(Players:GetPlayers()) do
-        if plr ~= player and plr.Character then
-            applyPlayerEsp(plr.Character)
-        end
-    end
-end
-
-Players.PlayerAdded:Connect(function(plr)
-    plr.CharacterAdded:Connect(function(char)
-        task.wait(0.25)
-        applyPlayerEsp(char)
-    end)
-end)
-
-for _, plr in ipairs(Players:GetPlayers()) do
-    if plr ~= player then
-        plr.CharacterAdded:Connect(function(char)
-            task.wait(0.25)
-            applyPlayerEsp(char)
-        end)
-    end
-end
-
-VisTab:Toggle({
+EspTab:Toggle({
     Title = "Activar ESP",
     Value = false,
     Callback = function(v)
         espEnabled = v
-        refreshPlayerEsp()
+        syncEsp()
     end
 })
 
-VisTab:Colorpicker({
-    Title = "Color del ESP",
+EspTab:Colorpicker({
+    Title = "Color ESP",
     Default = Color3.fromRGB(255, 255, 255),
     Callback = function(c)
         espColor = c
-        refreshPlayerEsp()
+        syncEsp()
     end
-})
-
-VisTab:Slider({
-    Title = "Transparencia Relleno (%)",
-    Step = 5,
-    Value = { Min = 0, Max = 100, Default = 85 },
-    Callback = function(v)
-        espFillTransparency = v / 100
-        refreshPlayerEsp()
-    end
-})`,
-
-      combat: (winTitle) => `local CombatTab = MainSection:Tab({ Title = "Combate & Hitbox", Icon = "solar:danger-triangle-bold" })
-local killAllEnabled = false
-local hitboxEnabled = false
-local hitboxVisible = false
-local hitboxSize = 5.0
-local actionInterval = 0.08
-local savedSizes = {}
-
-local function syncHitboxes()
-    for _, plr in ipairs(Players:GetPlayers()) do
-        if plr ~= player and plr.Character then
-            local hrp = plr.Character:FindFirstChild("HumanoidRootPart")
-            if hrp and hrp:IsA("BasePart") then
-                if hitboxEnabled then
-                    if not savedSizes[hrp] then
-                        savedSizes[hrp] = hrp.Size
-                    end
-                    hrp.Size = Vector3.new(hitboxSize, hitboxSize, hitboxSize)
-                    hrp.Transparency = hitboxVisible and 0.65 or 1
-                    hrp.CanCollide = false
-                elseif savedSizes[hrp] then
-                    hrp.Size = savedSizes[hrp]
-                    hrp.Transparency = 1
-                    savedSizes[hrp] = nil
-                end
-            end
-        end
-    end
-end
-
-task.spawn(function()
-    while true do
-        task.wait(actionInterval)
-        if hitboxEnabled then
-            syncHitboxes()
-        end
-        if killAllEnabled then
-            local char = player.Character
-            local myHrp = char and char:FindFirstChild("HumanoidRootPart")
-            local tool = char and char:FindFirstChildOfClass("Tool")
-            if myHrp then
-                for _, plr in ipairs(Players:GetPlayers()) do
-                    if plr ~= player and plr.Character then
-                        local hum = plr.Character:FindFirstChildOfClass("Humanoid")
-                        local targetHrp = plr.Character:FindFirstChild("HumanoidRootPart")
-                        if hum and hum.Health > 0 and targetHrp then
-                            myHrp.CFrame = targetHrp.CFrame * CFrame.new(0, 0, 3)
-                            if tool then
-                                pcall(function() tool:Activate() end)
-                            end
-                        end
-                    end
-                end
-            end
-        end
-    end
-end)
-
-CombatTab:Toggle({
-    Title = "Activar Kill All",
-    Value = false,
-    Callback = function(v) killAllEnabled = v end
-})
-
-CombatTab:Toggle({
-    Title = "Expandir Hitbox",
-    Value = false,
-    Callback = function(v)
-        hitboxEnabled = v
-        syncHitboxes()
-    end
-})
-
-CombatTab:Toggle({
-    Title = "Mostrar Hitbox",
-    Value = false,
-    Callback = function(v)
-        hitboxVisible = v
-        syncHitboxes()
-    end
-})
-
-CombatTab:Slider({
-    Title = "Tamaño de Hitbox",
-    Step = 0.5,
-    Value = { Min = 2, Max = 16, Default = 5 },
-    Callback = function(v)
-        hitboxSize = v
-        syncHitboxes()
-    end
-})
-
-CombatTab:Slider({
-    Title = "Intervalo de Acción (seg)",
-    Step = 0.02,
-    Value = { Min = 0.02, Max = 0.5, Default = 0.08 },
-    Callback = function(v) actionInterval = v end
 })`,
 
       structures: (winTitle) => `local StructTab = MainSection:Tab({ Title = "Estructuras", Icon = "solar:buildings-bold" })
-local vaultFolder = ReplicatedStorage:FindFirstChild("AlexV1RemovedVault") or Instance.new("Folder")
-vaultFolder.Name = "AlexV1RemovedVault"
-vaultFolder.Parent = ReplicatedStorage
-
-local function equipDeleteTool()
-    local backpack = player:FindFirstChildOfClass("Backpack")
-    if not backpack then return end
-    if backpack:FindFirstChild("delete") then return end
-
-    local tool = Instance.new("Tool")
-    tool.Name = "delete"
-    tool.RequiresHandle = true
-
-    local handle = Instance.new("Part")
-    handle.Name = "Handle"
-    handle.Size = Vector3.new(0.4, 0.4, 2.2)
-    handle.Material = Enum.Material.Neon
-    handle.Color = Color3.fromRGB(220, 40, 40)
-    handle.CanCollide = false
-    handle.Parent = tool
-
-    tool.Activated:Connect(function()
-        local mouse = player:GetMouse()
-        local target = mouse and mouse.Target
-        if target and target:IsA("BasePart") and not target:IsDescendantOf(player.Character) then
-            target.Parent = vaultFolder
-            notify("${winTitle}", "Objeto ocultado: " .. target.Name)
-        end
-    end)
-
-    tool.Parent = backpack
-    notify("${winTitle}", "Herramienta delete lista en mochila.")
-end
+local vault = ReplicatedStorage:FindFirstChild("AlexV1Vault") or Instance.new("Folder")
+vault.Name = "AlexV1Vault"
+vault.Parent = ReplicatedStorage
 
 StructTab:Button({
     Title = "Dar Herramienta Delete",
-    Callback = equipDeleteTool
+    Callback = function()
+        local bp = player:FindFirstChildOfClass("Backpack")
+        if not bp or bp:FindFirstChild("delete") then return end
+        local tool = Instance.new("Tool")
+        tool.Name = "delete"
+        tool.RequiresHandle = true
+        local handle = Instance.new("Part")
+        handle.Name = "Handle"
+        handle.Size = Vector3.new(0.4, 0.4, 2)
+        handle.CanCollide = false
+        handle.Parent = tool
+        tool.Activated:Connect(function()
+            local mouse = player:GetMouse()
+            local t = mouse and mouse.Target
+            if t and t:IsA("BasePart") and not t:IsDescendantOf(player.Character) then
+                t.Parent = vault
+            end
+        end)
+        tool.Parent = bp
+    end
 })
 
 StructTab:Button({
-    Title = "Restaurar Objetos",
+    Title = "Restaurar Estructuras",
     Callback = function()
-        local restored = 0
-        for _, item in ipairs(vaultFolder:GetChildren()) do
+        for _, item in ipairs(vault:GetChildren()) do
             item.Parent = workspace
-            restored += 1
         end
-        notify("${winTitle}", "Objetos restaurados: " .. tostring(restored))
     end
 })`,
 
-      avatar: (winTitle) => `local AvatarTab = MainSection:Tab({ Title = "Avatar & Audio", Icon = "solar:crown-star-bold" })
-local headlessState = false
-local hiddenLegState = false
+      avatar: (winTitle) => `local AvatarTab = MainSection:Tab({ Title = "Avatar", Icon = "solar:crown-star-bold" })
+local headless = false
 
-local function applyVisualMods()
+local function applyHeadless()
     local char = player.Character
-    if not char then return end
-
-    local head = char:FindFirstChild("Head")
-    if head then
-        head.Transparency = headlessState and 1 or 0
-        for _, child in ipairs(head:GetChildren()) do
-            if child:IsA("Decal") then
-                child.Transparency = headlessState and 1 or 0
-            end
+    local head = char and char:FindFirstChild("Head")
+    if not head then return end
+    head.Transparency = headless and 1 or 0
+    for _, d in ipairs(head:GetChildren()) do
+        if d:IsA("Decal") then
+            d.Transparency = headless and 1 or 0
         end
     end
-
-    local leg = char:FindFirstChild("RightLowerLeg") or char:FindFirstChild("Right Leg")
-    if leg and leg:IsA("BasePart") then
-        leg.Transparency = hiddenLegState and 1 or 0
-    end
 end
-
-player.CharacterAdded:Connect(function()
-    task.wait(0.3)
-    applyVisualMods()
-end)
 
 AvatarTab:Toggle({
     Title = "Headless Visual",
     Value = false,
     Callback = function(v)
-        headlessState = v
-        applyVisualMods()
-    end
-})
-
-AvatarTab:Toggle({
-    Title = "Pierna Oculta Visual",
-    Value = false,
-    Callback = function(v)
-        hiddenLegState = v
-        applyVisualMods()
-    end
-})
-
-AvatarTab:Button({
-    Title = "Probar Sonido",
-    Callback = function()
-        local snd = Instance.new("Sound")
-        snd.SoundId = "rbxassetid://12221967"
-        snd.Volume = 0.65
-        snd.Parent = SoundService
-        snd:Play()
-        task.delay(3, function() pcall(function() snd:Destroy() end) end)
-    end
-})`,
-
-      controls: (winTitle) => `local CtrlTab = MainSection:Tab({ Title = "Controles", Icon = "solar:settings-bold" })
-local noteValue = ""
-
-CtrlTab:Input({
-    Title = "Texto Personalizado",
-    Placeholder = "Escribe un mensaje o etiqueta...",
-    Callback = function(txt)
-        noteValue = tostring(txt or "")
-    end
-})
-
-CtrlTab:Button({
-    Title = "Enviar Notificación",
-    Callback = function()
-        local text = noteValue ~= "" and noteValue or "Acción ejecutada en ${winTitle}."
-        notify("${winTitle}", text)
-    end
-})
-
-CtrlTab:Keybind({
-    Title = "Tecla Rápida",
-    Key = "RightShift",
-    Callback = function()
-        notify("${winTitle}", "Atajo activado.")
+        headless = v
+        applyHeadless()
     end
 })`
     };
 
-    function isPureChat(text) {
+    function extractExactWindowTitle(prompt) {
+      const match = prompt.match(/(?:nombre|llamad[oa]|window|ventana|hub|menu|menú)\s+(?:de\s+|con\s+nombre\s+)?["']?([A-Za-z0-9_-]{1,24})["']?/i);
+      if (!match || !match[1]) return null;
+      const word = match[1].trim();
+      const blocked = ["que", "con", "para", "un", "una", "el", "la", "de", "del", "en", "y", "por", "será", "sera", "nombre"];
+      if (blocked.includes(word.toLowerCase())) return null;
+      return word;
+    }
+
+    function detectUnregisteredOptions(q) {
+      const missing = [];
+      const checks = [
+        { label: "Aimbot", terms: ["aimbot", "silent aim", "auto shoot", "fov"] },
+        { label: "Kill All", terms: ["kill all", "killall"] },
+        { label: "Hitbox", terms: ["hitbox"] },
+        { label: "Noclip", terms: ["noclip"] },
+        { label: "Teleport", terms: ["teleport", "teletransportar"] }
+      ];
+      checks.forEach((c) => {
+        if (c.terms.some((t) => q.includes(t))) {
+          missing.push(c.label);
+        }
+      });
+      return missing;
+    }
+
+    function detectRegisteredModules(q) {
+      const list = [];
+      const add = (k) => { if (!list.includes(k)) list.push(k); };
+      if (q.includes("fly") || q.includes("volar")) add("fly");
+      if (q.includes("speed") || q.includes("velocidad")) add("speed");
+      if (q.includes("under") || q.includes("debajo") || q.includes("mapa")) add("undermap");
+      if (q.includes("esp") || q.includes("visual")) add("esp");
+      if (q.includes("delete") || q.includes("estructura")) add("structures");
+      if (q.includes("headless") || q.includes("avatar")) add("avatar");
+      return list;
+    }
+
+    function detectCustomButtons(prompt) {
+      const buttons = [];
+      const matches = [...prompt.matchAll(/(?:bot[oó]n|button)\s+(?:llamad[oa]\s+|de\s+|para\s+)?["']?([A-Za-z0-9 _-]{1,24})["']?/gi)];
+      matches.forEach((m) => {
+        const label = m[1].trim();
+        if (label && !["que", "con", "para", "un", "una", "y", "de"].includes(label.toLowerCase())) {
+          buttons.push(label);
+        }
+      });
+      return buttons;
+    }
+
+    function isGreetingOnly(text) {
       const clean = text.toLowerCase().replace(/[¿?¡!.,]/g, "").trim();
-      const chatPhrases = [
-        "hola", "hola alex", "buenas", "buenos dias", "buenos días",
-        "buenas tardes", "buenas noches", "hey", "que tal", "qué tal",
-        "como estas", "cómo estás", "me escuchas", "estas ahi", "estás ahí",
-        "prueba", "probando", "gracias", "ok", "vale", "perfecto"
-      ];
-      if (chatPhrases.includes(clean)) return true;
-
-      const buildKeywords = [
-        "crea", "crear", "haz", "hacer", "pon", "poner", "agrega", "agregar",
-        "añade", "añadir", "mejora", "mejorar", "cambia", "cambiar", "quita",
-        "window", "ventana", "tab", "pestaña", "fly", "volar", "speed",
-        "velocidad", "under", "mapa", "aim", "fov", "shoot", "disparo",
-        "esp", "visual", "kill", "hitbox", "combate", "delete", "martillo",
-        "estructura", "avatar", "headless", "audio", "sonido", "boton", "botón",
-        "toggle", "slider", "dropdown", "input", "keybind", "control", "script",
-        "hub", "menu", "menú"
-      ];
-      return !buildKeywords.some((k) => clean.includes(k));
+      return ["hola", "hola alex", "buenas", "buenos dias", "buenos días", "buenas tardes", "buenas noches", "hey", "que tal", "qué tal", "como estas", "cómo estás", "me escuchas", "prueba", "probando"].includes(clean);
     }
 
-    function extractExplicitTitle(promptText) {
-      const patterns = [
-        /(?:window|ventana|hub|menu|menú|llamad[oa]|nombre)\s+(?:de\s+|con\s+nombre\s+)?["']?([a-zA-Z0-9 _-]{2,28})["']?/i
-      ];
-      const stopWords = new Set([
-        "que", "con", "para", "un", "una", "el", "la", "los", "las", "de",
-        "del", "en", "y", "por", "bien", "mejor", "mas", "más", "solo", "solamente"
-      ]);
-      for (const p of patterns) {
-        const m = promptText.match(p);
-        if (m && m[1]) {
-          const candidate = m[1].trim();
-          const words = candidate.toLowerCase().split(/\s+/);
-          if (words.length === 1 && stopWords.has(words[0])) continue;
-          return candidate;
-        }
-      }
-      return null;
-    }
+    function buildScriptForUser(prompt, session) {
+      const q = prompt.toLowerCase();
+      const st = session.projectState || { windowTitle: "Alex", modules: [], customControls: [] };
 
-    function extractRequestedModules(q) {
-      const found = [];
-      const add = (key) => {
-        if (!found.includes(key)) found.push(key);
-      };
-
-      const fullPack = q.includes("todo") || q.includes("completo") || q.includes("maximo") || q.includes("máximo") || q.includes("version 1") || q.includes("versión 1");
-
-      if (fullPack || q.includes("fly") || q.includes("volar")) add("fly");
-      if (fullPack || q.includes("speed") || q.includes("velocidad")) add("speed");
-      if (fullPack || q.includes("under") || q.includes("debajo") || q.includes("mapa")) add("undermap");
-      if (fullPack || q.includes("aim") || q.includes("fov") || q.includes("shoot") || q.includes("disparo")) add("aimbot");
-      if (fullPack || q.includes("esp") || q.includes("visual")) add("esp");
-      if (fullPack || q.includes("kill") || q.includes("hitbox") || q.includes("combate")) add("combat");
-      if (fullPack || q.includes("delete") || q.includes("martillo") || q.includes("estructura")) add("structures");
-      if (fullPack || q.includes("headless") || q.includes("avatar") || q.includes("audio") || q.includes("sonido")) add("avatar");
-      if (fullPack || q.includes("boton") || q.includes("botón") || q.includes("toggle") || q.includes("slider") || q.includes("control") || q.includes("input") || q.includes("keybind")) add("controls");
-
-      return found;
-    }
-
-    function extractCustomControls(promptText) {
-      const controls = [];
-      const q = promptText.toLowerCase();
-
-      const buttonMatches = [...promptText.matchAll(/(?:bot[oó]n|button)\s+(?:llamad[oa]\s+|de\s+|para\s+)?["']?([a-zA-Z0-9 _-]{2,26})["']?/gi)];
-      buttonMatches.forEach((m) => {
-        const label = m[1].trim();
-        if (!["que", "con", "para", "un", "una", "y", "de"].includes(label.toLowerCase())) {
-          controls.push({ kind: "Button", title: label });
-        }
-      });
-
-      const toggleMatches = [...promptText.matchAll(/(?:toggle|interruptor|switch)\s+(?:llamad[oa]\s+|de\s+|para\s+)?["']?([a-zA-Z0-9 _-]{2,26})["']?/gi)];
-      toggleMatches.forEach((m) => {
-        const label = m[1].trim();
-        if (!["que", "con", "para", "un", "una", "y", "de"].includes(label.toLowerCase())) {
-          controls.push({ kind: "Toggle", title: label });
-        }
-      });
-
-      if (q.includes("slider") || q.includes("deslizador")) {
-        controls.push({ kind: "Slider", title: "Ajuste Numérico" });
-      }
-      if (q.includes("dropdown") || q.includes("desplegable")) {
-        controls.push({ kind: "Dropdown", title: "Selección" });
-      }
-      if (q.includes("colorpicker") || q.includes("color")) {
-        controls.push({ kind: "Colorpicker", title: "Color" });
+      const exactTitle = extractExactWindowTitle(prompt);
+      if (exactTitle) {
+        st.windowTitle = exactTitle;
       }
 
-      return controls;
-    }
+      const missing = detectUnregisteredOptions(q);
+      const foundModules = detectRegisteredModules(q);
+      const foundButtons = detectCustomButtons(prompt);
 
-    function buildCustomControlsBlock(winTitle, customControls) {
-      if (!customControls || customControls.length === 0) return "";
-      const lines = [
-        `local CustomTab = MainSection:Tab({ Title = "Personalizado", Icon = "solar:widget-add-bold" })`
-      ];
+      const isAdditive = q.includes("agrega") || q.includes("agregar") || q.includes("añade") || q.includes("añadir") || q.includes("pon") || q.includes("poner");
 
-      customControls.forEach((ctrl, idx) => {
-        if (ctrl.kind === "Button") {
-          lines.push(`CustomTab:Button({
-    Title = "${ctrl.title}",
-    Callback = function()
-        notify("${winTitle}", "Ejecutado: ${ctrl.title}")
-    end
-})`);
-        } else if (ctrl.kind === "Toggle") {
-          lines.push(`CustomTab:Toggle({
-    Title = "${ctrl.title}",
-    Value = false,
-    Callback = function(v)
-        notify("${winTitle}", "${ctrl.title}: " .. tostring(v))
-    end
-})`);
-        } else if (ctrl.kind === "Slider") {
-          lines.push(`CustomTab:Slider({
-    Title = "${ctrl.title}",
-    Step = 1,
-    Value = { Min = 1, Max = 100, Default = 50 },
-    Callback = function(v)
-        notify("${winTitle}", "${ctrl.title}: " .. tostring(v))
-    end
-})`);
-        } else if (ctrl.kind === "Dropdown") {
-          lines.push(`CustomTab:Dropdown({
-    Title = "${ctrl.title}",
-    Values = { "Opción 1", "Opción 2", "Opción 3" },
-    Value = "Opción 1",
-    Callback = function(v)
-        notify("${winTitle}", "${ctrl.title}: " .. tostring(v))
-    end
-})`);
-        } else if (ctrl.kind === "Colorpicker") {
-          lines.push(`CustomTab:Colorpicker({
-    Title = "${ctrl.title}",
-    Default = Color3.fromRGB(255, 255, 255),
-    Callback = function(c)
-        notify("${winTitle}", "Color actualizado.")
-    end
-})`);
-        }
-      });
-
-      return lines.join("\n\n");
-    }
-
-    function planAndGenerate(promptText, session) {
-      const q = promptText.toLowerCase();
-      const st = session.projectState || {
-        windowTitle: "Alex",
-        modules: [],
-        customTabs: [],
-        customControls: [],
-        pace: 1.0
-      };
-
-      const explicitTitle = extractExplicitTitle(promptText);
-      if (explicitTitle) {
-        st.windowTitle = explicitTitle;
-      }
-
-      if (q.includes("mas lento") || q.includes("más lento") || q.includes("despacio")) {
-        st.pace = 1.45;
-      } else if (q.includes("mas rapido") || q.includes("más rápido") || q.includes("rapido") || q.includes("rápido")) {
-        st.pace = 0.72;
-      }
-
-      const isAddOrModify = q.includes("agrega") || q.includes("agregar") || q.includes("añade") || q.includes("añadir") || q.includes("mejora") || q.includes("mejorar") || q.includes("pon") || q.includes("poner") || q.includes("cambia") || q.includes("cambiar");
-
-      const requestedModules = extractRequestedModules(q);
-      const requestedControls = extractCustomControls(promptText);
-
-      if (isAddOrModify) {
-        requestedModules.forEach((m) => {
-          if (!st.modules.includes(m)) st.modules.push(m);
-        });
-        requestedControls.forEach((c) => {
-          const exists = st.customControls.some((x) => x.kind === c.kind && x.title.toLowerCase() === c.title.toLowerCase());
-          if (!exists) st.customControls.push(c);
-        });
+      if (isAdditive) {
+        foundModules.forEach((m) => { if (!st.modules.includes(m)) st.modules.push(m); });
+        foundButtons.forEach((b) => { if (!st.customControls.includes(b)) st.customControls.push(b); });
       } else {
-        if (requestedModules.length > 0) {
-          st.modules = requestedModules;
-        } else if (requestedControls.length > 0) {
-          st.modules = [];
-        } else {
-          st.modules = ["fly", "speed", "undermap", "aimbot", "esp", "combat", "structures", "avatar", "controls"];
-        }
-        st.customControls = requestedControls;
+        st.modules = foundModules;
+        st.customControls = foundButtons;
       }
 
       session.projectState = st;
 
-      const header = `-- =====================================================================
--- ${st.windowTitle.toUpperCase()} · VERSIÓN 1 (ARQUITECTURA MODULAR LUAU)
--- =====================================================================
-local Players = game:GetService("Players")
+      const analysis = [
+        `Nombre asignado: "${st.windowTitle}"`,
+        `Módulos activos: ${st.modules.length > 0 ? st.modules.join(", ") : "ninguno"}`,
+        `Controles personalizados: ${st.customControls.length > 0 ? st.customControls.join(", ") : "ninguno"}`,
+        `Opciones no ingresadas detectadas: ${missing.length > 0 ? missing.join(", ") : "ninguna"}`
+      ].join(" · ");
+
+      if (missing.length > 0 && st.modules.length === 0 && st.customControls.length === 0) {
+        const missingText = missing.join(", ");
+        const msg = `Esa opción (${missingText}) todavía no ha sido ingresada. Por favor, deja tu comentario aquí o en la sección Comentarios porque luego la enviaremos a la otra aplicación.`;
+        addComment(`Opción no ingresada (${missingText}) -> "${prompt}"`, true);
+        return { analysis, explanation: msg, code: "" };
+      }
+
+      const luaTitle = st.windowTitle.replace(/"/g, '\\"');
+      const header = `local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local SoundService = game:GetService("SoundService")
-local TweenService = game:GetService("TweenService")
-local HttpService = game:GetService("HttpService")
 local StarterGui = game:GetService("StarterGui")
 local workspace = game:GetService("Workspace")
 
 local player = Players.LocalPlayer
-while not player do
-    task.wait()
-    player = Players.LocalPlayer
-end
 
-local camera = workspace.CurrentCamera
-workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function()
-    if workspace.CurrentCamera then
-        camera = workspace.CurrentCamera
-    end
+local ok, source = pcall(function()
+    return game:HttpGet("https://raw.githubusercontent.com/Footagesus/WindUI/main/main.lua")
 end)
+if not ok or type(source) ~= "string" then return end
 
-local function notify(title, text)
-    pcall(function()
-        StarterGui:SetCore("SendNotification", {
-            Title = tostring(title),
-            Text = tostring(text),
-            Duration = 5
-        })
-    end)
-end
-
-local UI_SOURCES = {
-    "https://cdn.jsdelivr.net/gh/Footagesus/WindUI@main/main.lua",
-    "https://raw.githubusercontent.com/Footagesus/WindUI/main/main.lua",
-    "https://github.com/Footagesus/WindUI/releases/latest/download/main.lua"
-}
-
-local WindUI = nil
-for _, url in ipairs(UI_SOURCES) do
-    local ok, source = pcall(function()
-        return game:HttpGet(url)
-    end)
-    if ok and type(source) == "string" and #source > 2000 then
-        local compiled = loadstring(source)
-        if compiled then
-            local okExec, lib = pcall(compiled)
-            if okExec and type(lib) == "table" then
-                WindUI = lib
-                break
-            end
-        end
-    end
-end
-
-if not WindUI then
-    notify("${st.windowTitle}", "No se pudo cargar la librería de interfaz.")
-    return
-end
-
+local WindUI = loadstring(source)()
 local Window = WindUI:CreateWindow({
-    Title = "${st.windowTitle}",
+    Title = "${luaTitle}",
     Author = "Alex",
-    Folder = "Alex_V1_Hub",
-    HideSearchBar = false,
-    Topbar = {
-        Height = 44,
-        ButtonsType = "Default"
-    }
+    Folder = "Alex_V1"
 })
 
 local MainSection = Window:Section({
-    Title = "Sistemas Principales",
-    Icon = "solar:star-bold",
+    Title = "${luaTitle}",
     Opened = true
 })`;
 
-      const modSections = st.modules
-        .map((key) => (MODULE_BUILDERS[key] ? MODULE_BUILDERS[key](st.windowTitle) : ""))
+      const bodyParts = st.modules
+        .map((k) => (REGISTERED_MODULES[k] ? REGISTERED_MODULES[k](luaTitle) : ""))
         .filter(Boolean);
 
-      const customSection = buildCustomControlsBlock(st.windowTitle, st.customControls);
-      if (customSection) modSections.push(customSection);
+      if (st.customControls.length > 0) {
+        const customLines = [`local CustomTab = MainSection:Tab({ Title = "Controles", Icon = "solar:widget-add-bold" })`];
+        st.customControls.forEach((btnTitle) => {
+          const safeBtn = btnTitle.replace(/"/g, '\\"');
+          customLines.push(`CustomTab:Button({
+    Title = "${safeBtn}",
+    Callback = function()
+        pcall(function()
+            StarterGui:SetCore("SendNotification", {
+                Title = "${luaTitle}",
+                Text = "${safeBtn}",
+                Duration = 4
+            })
+        end)
+    end
+})`);
+        });
+        bodyParts.push(customLines.join("\n\n"));
+      }
 
-      const totalFeatures = st.modules.length + st.customControls.length;
-      const footer = `notify("${st.windowTitle}", "Versión 1 cargada con " .. tostring(${totalFeatures}) .. " bloques activos.")`;
+      if (bodyParts.length === 0) {
+        bodyParts.push(`local MainTab = MainSection:Tab({ Title = "Principal", Icon = "solar:star-bold" })
+MainTab:Button({
+    Title = "${luaTitle}",
+    Callback = function()
+        pcall(function()
+            StarterGui:SetCore("SendNotification", {
+                Title = "${luaTitle}",
+                Text = "Listo",
+                Duration = 4
+            })
+        end)
+    end
+})`);
+      }
 
-      const fullCode = [header, ...modSections, footer].join("\n\n");
-      const totalLines = fullCode.split("\n").length;
+      const fullCode = [header, ...bodyParts].join("\n\n");
 
-      const thinking = [
-        `1. Analizando petición: "${promptText}"`,
-        `2. Aplicando ventana "${st.windowTitle}" con ${st.modules.length} módulo(s) y ${st.customControls.length} control(es) pedido(s) sin relleno extra.`,
-        `3. Generando ${totalLines} líneas de Luau con validación de estado y limpieza segura.`
-      ].join("\n");
+      let explanation = `Listo. Armé el código con el nombre "${st.windowTitle}" y solo lo que pediste.`;
+      if (missing.length > 0) {
+        const missingText = missing.join(", ");
+        explanation += ` Nota: la opción (${missingText}) todavía no ha sido ingresada; deja tu comentario aquí o en Comentarios para sumarla después.`;
+        addComment(`Opción no ingresada (${missingText}) en petición: "${prompt}"`, true);
+      }
 
-      const explanation = `Listo. Construí tu versión 1 bajo "${st.windowTitle}" con ${st.modules.length} sistema(s) y ${st.customControls.length} control(es) a medida en ${totalLines} líneas de Luau.`;
-
-      return {
-        thinking,
-        explanation,
-        code: fullCode,
-        pace: st.pace
-      };
+      return { analysis, explanation, code: fullCode };
     }
 
-    function generateAssistantResponse(text, session) {
-      if (isPureChat(text)) {
-        const q = text.toLowerCase();
-        if (q.includes("hola") || q.includes("buenas")) {
-          return {
-            thinking: "",
-            explanation: "Hola, aquí estoy. Dime qué ventana, pestañas o controles quieres armar para tu versión 1 y lo vamos construyendo con orden.",
-            code: "",
-            pace: 1.0
-          };
-        }
+    function respondToPrompt(text, session) {
+      if (isGreetingOnly(text)) {
         return {
-          thinking: "",
-          explanation: "Te escucho claro. Indícame qué quieres crear o mejorar y lo armamos paso a paso.",
-          code: "",
-          pace: 1.0
+          analysis: "",
+          explanation: "Hola, aquí estoy. Dime el nombre exacto de la ventana y qué opciones quieres crear.",
+          code: ""
         };
       }
-      return planAndGenerate(text, session);
+      return buildScriptForUser(text, session);
     }
 
-    // ===== ESCRITURA GRADUAL Y ORDENADA =====
-    async function streamAssistantReply(session, replyObj, speakAfter) {
+    // ===== ESCRITURA GRADUAL COMPLETA =====
+    async function streamReply(session, reply, speakAfter) {
       isGenerating = true;
-      const pace = replyObj.pace || 1.0;
-      const msg = {
-        role: "assistant",
-        thinking: "",
-        explanation: "",
-        code: ""
-      };
+      const msg = { role: "assistant", analysis: reply.analysis || "", explanation: "", code: "" };
       session.messages.push(msg);
       renderMessages();
 
-      if (replyObj.thinking) {
-        for (const line of replyObj.thinking.split("\n")) {
-          msg.thinking += (msg.thinking ? "\n" : "") + line;
-          renderMessages();
-          await new Promise((r) => setTimeout(r, 250 * pace));
-        }
-      }
-
-      if (replyObj.explanation) {
-        const words = replyObj.explanation.split(" ");
+      if (reply.explanation) {
+        const words = reply.explanation.split(" ");
         for (let i = 0; i < words.length; i++) {
           msg.explanation += (i > 0 ? " " : "") + words[i];
           renderMessages();
-          await new Promise((r) => setTimeout(r, 42 * pace));
+          await new Promise((r) => setTimeout(r, 38));
         }
       }
 
-      if (replyObj.code) {
-        const lines = replyObj.code.split("\n");
-        const step = 6;
-        for (let i = 0; i < lines.length; i += step) {
-          msg.code += (msg.code ? "\n" : "") + lines.slice(i, i + step).join("\n");
+      if (reply.code) {
+        const lines = reply.code.split("\n");
+        const chunkSize = 5;
+        for (let i = 0; i < lines.length; i += chunkSize) {
+          msg.code += (msg.code ? "\n" : "") + lines.slice(i, i + chunkSize).join("\n");
           renderMessages();
-          await new Promise((r) => setTimeout(r, 46 * pace));
+          await new Promise((r) => setTimeout(r, 42));
         }
       }
 
       session.updatedAt = Date.now();
-      saveSessions();
+      saveUserData();
       renderSessionsDrawer();
       isGenerating = false;
 
-      if (speakAfter && replyObj.explanation) {
+      if (speakAfter && reply.explanation) {
         return new Promise((resolve) => {
-          speakMale(replyObj.explanation, resolve);
+          speakMale(reply.explanation, resolve);
         });
       }
     }
 
-    async function handleUserPrompt(text, fromVoiceLoop = false) {
+    async function sendPrompt(text, fromVoice = false) {
       const clean = text.trim();
       if (!clean || isGenerating) return;
       const session = getCurrentSession();
       if (!session) return;
 
-      if (session.messages.length <= 1) {
+      if (session.messages.length === 0) {
         session.title = clean.slice(0, 32);
       }
-
       session.messages.push({ role: "user", text: clean });
-      saveSessions();
+      saveUserData();
       renderSessionsDrawer();
       renderMessages();
 
-      const reply = generateAssistantResponse(clean, session);
-      await streamAssistantReply(session, reply, fromVoiceLoop);
+      const reply = respondToPrompt(clean, session);
+      await streamReply(session, reply, fromVoice);
     }
 
-    // ===== BARRA INFERIOR: DICTADO + MODO VOZ CONTINUO / ENVIAR =====
-    function syncActionButton() {
+    // ===== BARRA INFERIOR Y VOZ CONTINUA =====
+    function updateActionIcon() {
       const hasText = chatInput.value.trim().length > 0;
-      if (hasText) {
-        voiceIcon.classList.add("hidden");
-        sendIcon.classList.remove("hidden");
-      } else {
-        sendIcon.classList.add("hidden");
-        voiceIcon.classList.remove("hidden");
-      }
+      voiceIcon.classList.toggle("hidden", hasText);
+      sendIcon.classList.toggle("hidden", !hasText);
     }
 
     chatInput.addEventListener("input", () => {
       chatInput.style.height = "auto";
       chatInput.style.height = Math.min(chatInput.scrollHeight, 144) + "px";
-      syncActionButton();
+      updateActionIcon();
     });
 
     actionBtn.addEventListener("click", () => {
       const text = chatInput.value.trim();
-      if (text.length > 0) {
+      if (text) {
         chatInput.value = "";
         chatInput.style.height = "auto";
-        syncActionButton();
-        handleUserPrompt(text, false);
+        updateActionIcon();
+        sendPrompt(text, false);
       } else {
-        startContinuousVoiceMode();
+        startVoiceLoop();
       }
     });
 
@@ -1686,12 +1223,11 @@ local MainSection = Window:Section({
       if (text) {
         chatInput.value = "";
         chatInput.style.height = "auto";
-        syncActionButton();
-        handleUserPrompt(text, false);
+        updateActionIcon();
+        sendPrompt(text, false);
       }
     });
 
-    // ===== RECONOCIMIENTO DE VOZ =====
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
     dictateBtn.addEventListener("click", () => {
@@ -1700,10 +1236,9 @@ local MainSection = Window:Section({
       rec.lang = "es-ES";
       rec.interimResults = false;
       dictateBtn.classList.add("text-red-400");
-
-      rec.onresult = (event) => {
-        const transcript = event.results[0][0].transcript;
-        chatInput.value = (chatInput.value ? chatInput.value + " " : "") + transcript;
+      rec.onresult = (e) => {
+        const spoken = e.results[0][0].transcript;
+        chatInput.value = (chatInput.value ? chatInput.value + " " : "") + spoken;
         chatInput.dispatchEvent(new Event("input"));
       };
       rec.onend = () => dictateBtn.classList.remove("text-red-400");
@@ -1711,7 +1246,7 @@ local MainSection = Window:Section({
       rec.start();
     });
 
-    function listenOnceInContinuousMode() {
+    function listenContinuousTurn() {
       if (!voiceModeActive || !SpeechRecognition) return;
       if (liveRecognition) {
         try { liveRecognition.abort(); } catch {}
@@ -1725,78 +1260,61 @@ local MainSection = Window:Section({
       voiceLiveTranscript.textContent = "";
 
       let finalText = "";
-      let handled = false;
+      let done = false;
 
-      rec.onresult = (event) => {
+      rec.onresult = (e) => {
         let interim = "";
-        for (let i = event.resultIndex; i < event.results.length; i++) {
-          if (event.results[i].isFinal) {
-            finalText += event.results[i][0].transcript;
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+          if (e.results[i].isFinal) {
+            finalText += e.results[i][0].transcript;
           } else {
-            interim += event.results[i][0].transcript;
+            interim += e.results[i][0].transcript;
           }
         }
         voiceLiveTranscript.textContent = finalText || interim;
       };
 
       rec.onend = async () => {
-        if (!voiceModeActive || handled) return;
-        handled = true;
+        if (!voiceModeActive || done) return;
+        done = true;
         const spoken = finalText.trim();
         if (!spoken) {
-          listenOnceInContinuousMode();
+          listenContinuousTurn();
           return;
         }
         voiceLiveStatus.textContent = "Respondiendo...";
-        const session = getCurrentSession();
-        if (session) {
-          if (session.messages.length <= 1) {
-            session.title = spoken.slice(0, 32);
-          }
-          session.messages.push({ role: "user", text: spoken });
-          saveSessions();
-          renderSessionsDrawer();
-          renderMessages();
-
-          const reply = generateAssistantResponse(spoken, session);
-          voiceLiveTranscript.textContent = reply.explanation;
-          await streamAssistantReply(session, reply, true);
-        }
+        await sendPrompt(spoken, true);
         if (voiceModeActive) {
-          listenOnceInContinuousMode();
+          listenContinuousTurn();
         }
       };
 
       rec.onerror = () => {
-        if (!voiceModeActive || handled) return;
-        handled = true;
+        if (!voiceModeActive || done) return;
+        done = true;
         setTimeout(() => {
-          if (voiceModeActive) listenOnceInContinuousMode();
+          if (voiceModeActive) listenContinuousTurn();
         }, 450);
       };
 
-      try {
-        rec.start();
-      } catch {
+      try { rec.start(); } catch {
         setTimeout(() => {
-          if (voiceModeActive) listenOnceInContinuousMode();
+          if (voiceModeActive) listenContinuousTurn();
         }, 450);
       }
     }
 
-    function startContinuousVoiceMode() {
+    function startVoiceLoop() {
       voiceModeActive = true;
       voiceLiveOverlay.classList.remove("hidden");
-      voiceLiveStatus.textContent = "Conectando...";
+      voiceLiveStatus.textContent = "Escuchando...";
       voiceLiveTranscript.textContent = "";
       speakMale("Te escucho.", () => {
-        if (voiceModeActive) {
-          listenOnceInContinuousMode();
-        }
+        if (voiceModeActive) listenContinuousTurn();
       });
     }
 
-    function stopContinuousVoiceMode() {
+    function stopVoiceLoop() {
       voiceModeActive = false;
       voiceLiveOverlay.classList.add("hidden");
       if (liveRecognition) {
@@ -1808,11 +1326,17 @@ local MainSection = Window:Section({
       }
     }
 
-    document.getElementById("closeVoiceOverlayBtn").addEventListener("click", stopContinuousVoiceMode);
+    document.getElementById("closeVoiceOverlayBtn").addEventListener("click", stopVoiceLoop);
 
     // ===== NAVEGACIÓN =====
-    document.getElementById("startCreateBtn").addEventListener("click", openChatView);
-    backHomeBtn.addEventListener("click", openHomeView);
+    document.getElementById("startCreateBtn").addEventListener("click", () => {
+      if (!currentSessionId) createNewSession();
+      renderSessionsDrawer();
+      renderMessages();
+      showView("chatView");
+    });
+
+    backHomeBtn.addEventListener("click", () => showView("homeView"));
     newChatBtn.addEventListener("click", createNewSession);
     document.getElementById("drawerNewChatBtn").addEventListener("click", () => {
       createNewSession();
@@ -1821,8 +1345,18 @@ local MainSection = Window:Section({
     openSidebarBtn.addEventListener("click", () => chatsDrawer.classList.remove("-translate-x-full"));
     document.getElementById("closeSidebarBtn").addEventListener("click", () => chatsDrawer.classList.add("-translate-x-full"));
 
-    loadSessions();
-    syncActionButton();
+    // ===== ARRANQUE =====
+    loadUsers();
+    const savedUser = localStorage.getItem(SESSION_USER_KEY);
+    if (savedUser && users.some((u) => u.username === savedUser)) {
+      activeUser = savedUser;
+      loadUserData();
+      if (sessions.length === 0) createNewSession();
+      showView("homeView");
+    } else {
+      showView("authView");
+    }
+    updateActionIcon();
   </script>
 </body>
 </html>
