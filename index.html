@@ -23,7 +23,7 @@
       font-size: 12px;
       line-height: 1.55;
       margin-top: 8px;
-      max-height: 520px;
+      max-height: 540px;
     }
     code {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -40,7 +40,7 @@
 </head>
 <body class="min-h-screen flex flex-col bg-[#09090b] text-zinc-100">
 
-  <!-- Cabecera superior ordenada -->
+  <!-- Cabecera superior -->
   <header class="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-2 px-3.5 py-3 border-b border-zinc-800/80 bg-[#09090b]/95 backdrop-blur">
     <div class="flex items-center gap-2 min-w-0">
       <button id="openSidebarBtn" type="button" class="hidden p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-900 shrink-0" aria-label="Conversaciones">
@@ -53,9 +53,6 @@
     </div>
 
     <div class="flex items-center gap-1.5 flex-wrap">
-      <button id="commentsBtn" type="button" class="px-2.5 py-1.5 text-xs rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-200 hover:bg-zinc-800">
-        Comentarios <span id="commentsCountBadge" class="ml-1 text-[10px] text-zinc-400">0</span>
-      </button>
       <button id="accountBtn" type="button" class="px-2.5 py-1.5 text-xs rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-200 hover:bg-zinc-800">
         Cuenta
       </button>
@@ -85,8 +82,8 @@
   <!-- VISTA ACCESO / CREAR USUARIO -->
   <section id="authView" class="hidden flex-1 max-w-md w-full mx-auto px-4 py-10 flex flex-col justify-center space-y-6">
     <div class="space-y-1.5">
-      <h1 class="text-xl font-semibold text-white">Guardado de cuenta</h1>
-      <p class="text-xs text-zinc-400 leading-relaxed">Inicia sesión o crea tu usuario. Las cuentas y comentarios se autoguardan y pasan a la segunda web.</p>
+      <h1 class="text-xl font-semibold text-white">Acceso a Alex</h1>
+      <p class="text-xs text-zinc-400 leading-relaxed">Inicia sesión o crea tu cuenta para guardar tus configuraciones y scripts.</p>
     </div>
 
     <div class="flex gap-2 p-1 rounded-xl bg-zinc-900 border border-zinc-800 text-xs">
@@ -110,78 +107,66 @@
     </form>
   </section>
 
-  <!-- VISTA COMENTARIOS -->
-  <section id="commentsView" class="hidden flex-1 max-w-3xl w-full mx-auto px-4 py-6 space-y-6">
-    <div class="flex items-center justify-between gap-2">
-      <div>
-        <h1 class="text-lg font-semibold text-white">Comentarios</h1>
-        <p class="text-xs text-zinc-400 mt-0.5">Se envían automáticamente a la segunda web para que los leas ahí.</p>
-      </div>
-      <button id="closeCommentsBtn" type="button" class="px-3 py-1.5 text-xs rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-300 hover:bg-zinc-800 shrink-0">
-        Volver
-      </button>
-    </div>
-
-    <form id="commentForm" class="p-4 rounded-2xl bg-[#111114] border border-zinc-800 space-y-3">
-      <label for="commentTextarea" class="block text-xs text-zinc-300">Deja tu comentario o función pendiente</label>
-      <textarea id="commentTextarea" rows="3" placeholder="Ej. Falta agregar opción de Aimbot, Hitbox o blabla..." class="w-full p-3 rounded-xl bg-zinc-950 border border-zinc-800 text-sm text-white focus:outline-none focus:border-zinc-600"></textarea>
-      <div class="flex items-center justify-between gap-2 flex-wrap">
-        <span id="commentStatus" class="text-xs text-zinc-400">Autoguardado activo hacia la segunda web.</span>
-        <div class="flex items-center gap-2">
-          <button id="copyCommentsJsonBtn" type="button" class="px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-200 text-xs hover:bg-zinc-800">
-            Copiar JSON
-          </button>
-          <button id="downloadCommentsJsonBtn" type="button" class="px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-200 text-xs hover:bg-zinc-800">
-            Descargar JSON
-          </button>
-          <button type="submit" class="px-4 py-2 rounded-xl bg-white text-black text-xs font-semibold hover:bg-zinc-200">
-            Enviar comentario
-          </button>
-        </div>
-      </div>
-    </form>
-
-    <div class="p-4 rounded-2xl bg-[#111114] border border-zinc-800 space-y-2.5">
-      <div class="flex items-center justify-between">
-        <span class="text-xs font-medium text-zinc-300">Envío externo opcional (Webhook / API)</span>
-        <span id="webhookStatus" class="text-[11px] text-zinc-400">Listo</span>
-      </div>
-      <div class="flex gap-2 flex-col sm:flex-row">
-        <input id="webhookUrlInput" type="url" placeholder="https://tu-otra-app.ejemplo/api/comentarios" class="flex-1 px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-xs text-white focus:outline-none focus:border-zinc-600" />
-        <button id="sendWebhookBtn" type="button" class="px-4 py-2 rounded-xl bg-zinc-800 text-white text-xs font-medium hover:bg-zinc-700 shrink-0">
-          Enviar lote
-        </button>
-      </div>
-    </div>
-
-    <div id="commentsList" class="space-y-2.5"></div>
-  </section>
-
-  <!-- VISTA 1: INICIO (Opciones y guardado de cuenta) -->
+  <!-- VISTA 1: CONSTRUCTOR RÁPIDO (NOMBRE, KEY, OPCIONES Y PESTAÑAS) -->
   <main id="homeView" class="hidden flex-1 max-w-4xl w-full mx-auto px-4 py-5 flex flex-col justify-between space-y-6">
-    <div class="space-y-4">
+    <div class="space-y-5">
       <div class="flex items-start justify-between gap-3 flex-wrap">
         <div>
-          <h1 class="text-lg font-semibold text-white">Opciones</h1>
-          <p class="text-xs text-zinc-400 mt-0.5">Lista de opciones disponibles, pendientes y autoguardado de cuenta.</p>
+          <h1 class="text-lg font-semibold text-white">Constructor Alex</h1>
+          <p class="text-xs text-zinc-400 mt-0.5">Configura el nombre, la key, las opciones y decide cuáles llevan pestaña propia.</p>
         </div>
         <span id="accountSavedPill" class="text-[11px] px-2.5 py-1 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-300 shrink-0">
-          Cuenta autoguardada
+          Cuenta guardada
         </span>
       </div>
 
-      <div class="flex items-center gap-2 flex-wrap text-xs">
-        <button type="button" data-filter="all" class="opt-filter-btn px-3 py-1.5 rounded-xl bg-white text-black font-medium">Todas</button>
-        <button type="button" data-filter="available" class="opt-filter-btn px-3 py-1.5 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-300 hover:bg-zinc-800">Disponibles</button>
-        <button type="button" data-filter="pending" class="opt-filter-btn px-3 py-1.5 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-300 hover:bg-zinc-800">Pendientes</button>
+      <!-- Paso 1 y 2: Nombre del script + Key -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 rounded-2xl bg-[#111114] border border-zinc-800">
+        <div>
+          <label for="builderNameInput" class="block text-xs font-medium text-zinc-300 mb-1.5">1. Nombre del Hub / Ventana</label>
+          <input
+            id="builderNameInput"
+            type="text"
+            value="Alex"
+            placeholder="Ej. Alex Hub"
+            class="w-full px-3.5 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-xs text-white focus:outline-none focus:border-zinc-600"
+          />
+        </div>
+        <div>
+          <label for="builderKeyInput" class="block text-xs font-medium text-zinc-300 mb-1.5">2. Key del script</label>
+          <input
+            id="builderKeyInput"
+            type="text"
+            placeholder="Ej. ALEX-VIP-2026"
+            class="w-full px-3.5 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-xs text-white font-mono focus:outline-none focus:border-zinc-600"
+          />
+        </div>
       </div>
 
-      <div id="optionsCatalogGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      <!-- Paso 3: Selector de opciones y pestañas -->
+      <div class="space-y-3">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <span class="text-xs font-medium text-zinc-300">3. Selecciona opciones y tipo de pestaña</span>
+          <div class="flex items-center gap-2 text-xs">
+            <button id="selectAllOptsBtn" type="button" class="px-2.5 py-1 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-300 hover:bg-zinc-800">
+              Seleccionar todo
+            </button>
+            <button id="clearOptsBtn" type="button" class="px-2.5 py-1 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-300 hover:bg-zinc-800">
+              Limpiar
+            </button>
+          </div>
+        </div>
+
+        <div id="builderOptionsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </div>
     </div>
 
-    <div class="pt-2 pb-4 flex justify-center">
-      <button id="startCreateBtn" type="button" class="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-white text-black text-sm font-semibold hover:bg-zinc-200 transition">
-        Crear tu script
+    <div class="pt-2 pb-4 flex flex-col sm:flex-row items-center justify-center gap-3">
+      <button id="generateVisualScriptBtn" type="button" class="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-white text-black text-sm font-semibold hover:bg-zinc-200 transition">
+        Generar script ahora
+      </button>
+      <button id="openChatOnlyBtn" type="button" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-zinc-900 border border-zinc-800 text-zinc-200 text-sm font-medium hover:bg-zinc-800 transition">
+        Abrir chat Alex
       </button>
     </div>
   </main>
@@ -252,51 +237,62 @@
   </div>
 
   <script>
-    const USERS_KEY = "alex_v3_users";
-    const SESSION_USER_KEY = "alex_v3_active_user";
-    const SHARED_COMMENTS_KEY = "alex_shared_inbox_comments";
+    const USERS_KEY = "alex_v6_users";
+    const SESSION_USER_KEY = "alex_v6_active_user";
     const SHARED_ACCOUNTS_KEY = "alex_shared_inbox_accounts";
 
-    const OPTIONS_LIST = [
-      { id: "aimbot", title: "Aimbot", status: "No ingresada", desc: "Pendiente de ingreso · Deja comentario para agregar." },
-      { id: "esp", title: "ESP", status: "Disponible", desc: "Resaltado de jugadores con color y transparencia." },
-      { id: "fly", title: "Fly", status: "Disponible", desc: "Desplazamiento aéreo con velocidad configurable." },
-      { id: "speed", title: "Speed", status: "Disponible", desc: "Ajuste de velocidad de movimiento del personaje." },
-      { id: "undermap", title: "Under Map", status: "Disponible", desc: "Desplazamiento bajo el mapa con profundidad ajustable." },
-      { id: "noclip", title: "Noclip", status: "Disponible", desc: "Atravesar colisiones del personaje de forma segura." },
-      { id: "utility", title: "Jump y Anti-AFK", status: "Disponible", desc: "Salto ajustable y prevención de desconexión por inactividad." },
-      { id: "structures", title: "Estructuras", status: "Disponible", desc: "Herramienta delete y restauración de piezas." },
-      { id: "avatar", title: "Avatar", status: "Disponible", desc: "Opciones visuales del personaje como headless." },
-      { id: "killall", title: "Kill All", status: "No ingresada", desc: "Pendiente de ingreso · Registra tu comentario." },
-      { id: "hitbox", title: "Hitbox · Blabla", status: "No ingresada", desc: "Otras opciones aún no ingresadas se guardan en Comentarios." }
+    const OPTIONS_CATALOG = [
+      { id: "fly", label: "Fly", tabTitle: "Fly", icon: "solar:rocket-bold", desc: "Vuelo ajustable con velocidad." },
+      { id: "speed", label: "Speed", tabTitle: "Speed", icon: "solar:walking-bold", desc: "Velocidad de movimiento." },
+      { id: "undermap", label: "Under Map", tabTitle: "Under Map", icon: "solar:layers-minimalistic-bold", desc: "Ir bajo el mapa con profundidad." },
+      { id: "noclip", label: "Noclip", tabTitle: "Noclip", icon: "solar:ghost-bold", desc: "Atravesar colisiones." },
+      { id: "teleport", label: "Teleport", tabTitle: "Teleport", icon: "solar:map-point-wave-bold", desc: "TP al puntero o jugador cercano." },
+      { id: "utility", label: "Jump & Anti-AFK", tabTitle: "Utilidad", icon: "solar:shield-check-bold", desc: "Salto ajustable y Anti-AFK." },
+      { id: "esp", label: "ESP", tabTitle: "ESP", icon: "solar:eye-bold", desc: "Resaltar jugadores y color." },
+      { id: "structures", label: "Estructuras", tabTitle: "Estructuras", icon: "solar:buildings-bold", desc: "Herramienta delete y restaurar." },
+      { id: "avatar", label: "Avatar", tabTitle: "Avatar", icon: "solar:crown-star-bold", desc: "Headless visual del personaje." }
     ];
 
     let users = [];
     let activeUser = null;
     let sessions = [];
     let currentSessionId = null;
-    let comments = [];
-    let webhookUrl = "";
-    let optionsFilter = "all";
     let isGenerating = false;
     let voiceModeActive = false;
     let liveRecognition = null;
     let authMode = "login";
-    let previousView = "homeView";
+
+    let builderState = {
+      name: "Alex",
+      key: "",
+      selected: ["fly", "speed"],
+      separateTabs: {
+        fly: true,
+        speed: true,
+        undermap: true,
+        noclip: false,
+        teleport: true,
+        utility: false,
+        esp: true,
+        structures: false,
+        avatar: false
+      }
+    };
 
     const authView = document.getElementById("authView");
-    const commentsView = document.getElementById("commentsView");
     const homeView = document.getElementById("homeView");
     const chatView = document.getElementById("chatView");
 
     const openSidebarBtn = document.getElementById("openSidebarBtn");
     const backHomeBtn = document.getElementById("backHomeBtn");
     const newChatBtn = document.getElementById("newChatBtn");
-    const commentsBtn = document.getElementById("commentsBtn");
-    const commentsCountBadge = document.getElementById("commentsCountBadge");
     const accountBtn = document.getElementById("accountBtn");
     const activeUserBadge = document.getElementById("activeUserBadge");
     const accountSavedPill = document.getElementById("accountSavedPill");
+
+    const builderNameInput = document.getElementById("builderNameInput");
+    const builderKeyInput = document.getElementById("builderKeyInput");
+    const builderOptionsGrid = document.getElementById("builderOptionsGrid");
 
     const chatsDrawer = document.getElementById("chatsDrawer");
     const chatSessionsList = document.getElementById("chatSessionsList");
@@ -359,7 +355,7 @@
       window.speechSynthesis.speak(utter);
     }
 
-    // ===== CUENTA, SESIONES Y BANDEJA COMPARTIDA =====
+    // ===== CUENTA Y SINCRONIZACIÓN =====
     function loadUsers() {
       try {
         users = JSON.parse(localStorage.getItem(USERS_KEY) || "[]");
@@ -372,7 +368,7 @@
       localStorage.setItem(USERS_KEY, JSON.stringify(users));
     }
 
-    function syncAccountToShared(username, pin, createdAt) {
+    function syncAccountToShared(username, pin, keyVal, createdAt) {
       let shared = [];
       try {
         shared = JSON.parse(localStorage.getItem(SHARED_ACCOUNTS_KEY) || "[]");
@@ -380,103 +376,15 @@
         shared = [];
       }
       const idx = shared.findIndex((u) => u.username.toLowerCase() === username.toLowerCase());
-      const item = { username, pin, createdAt };
-      if (idx >= 0) {
-        shared[idx] = item;
-      } else {
-        shared.unshift(item);
-      }
+      const item = { username, pin, key: keyVal || "", createdAt };
+      if (idx >= 0) shared[idx] = item;
+      else shared.unshift(item);
       localStorage.setItem(SHARED_ACCOUNTS_KEY, JSON.stringify(shared));
     }
 
-    function pushCommentToShared(entry) {
-      let shared = [];
-      try {
-        shared = JSON.parse(localStorage.getItem(SHARED_COMMENTS_KEY) || "[]");
-      } catch {
-        shared = [];
-      }
-      shared.unshift(entry);
-      localStorage.setItem(SHARED_COMMENTS_KEY, JSON.stringify(shared));
-    }
-
     function userDataKey(suffix) {
-      return `alex_v3_${activeUser.toLowerCase()}_${suffix}`;
+      return `alex_v6_${activeUser.toLowerCase()}_${suffix}`;
     }
-
-    function updateCommentsBadge() {
-      commentsCountBadge.textContent = String(comments.length);
-    }
-
-    function renderOptionsCatalog() {
-      const grid = document.getElementById("optionsCatalogGrid");
-      if (!grid) return;
-      grid.innerHTML = "";
-
-      const filtered = OPTIONS_LIST.filter((opt) => {
-        const isPending = opt.status !== "Disponible";
-        if (optionsFilter === "available") return !isPending;
-        if (optionsFilter === "pending") return isPending;
-        return true;
-      });
-
-      filtered.forEach((opt) => {
-        const isPending = opt.status !== "Disponible";
-        const card = document.createElement("div");
-        card.className = "p-4 rounded-2xl bg-[#111114] border border-zinc-800 flex flex-col justify-between gap-2";
-
-        const top = document.createElement("div");
-        top.className = "flex items-center justify-between gap-2";
-
-        const title = document.createElement("div");
-        title.className = "text-sm font-medium text-white";
-        title.textContent = opt.title;
-
-        const badge = document.createElement("span");
-        badge.className = isPending
-          ? "text-[10px] px-2 py-0.5 rounded-full bg-zinc-900 border border-zinc-700 text-zinc-300 shrink-0"
-          : "text-[10px] px-2 py-0.5 rounded-full bg-zinc-800/90 text-zinc-200 shrink-0";
-        badge.textContent = opt.status;
-
-        top.appendChild(title);
-        top.appendChild(badge);
-
-        const desc = document.createElement("p");
-        desc.className = "text-xs text-zinc-400 leading-relaxed";
-        desc.textContent = opt.desc;
-
-        card.appendChild(top);
-        card.appendChild(desc);
-
-        if (isPending) {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "mt-1 self-start text-[11px] text-zinc-300 underline hover:text-white";
-          btn.textContent = "Dejar comentario";
-          btn.addEventListener("click", () => {
-            document.getElementById("commentTextarea").value = `Opción pendiente: ${opt.title}`;
-            renderCommentsList();
-            showView("commentsView");
-          });
-          card.appendChild(btn);
-        }
-
-        grid.appendChild(card);
-      });
-    }
-
-    document.querySelectorAll(".opt-filter-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        optionsFilter = btn.dataset.filter || "all";
-        document.querySelectorAll(".opt-filter-btn").forEach((b) => {
-          const active = b.dataset.filter === optionsFilter;
-          b.className = active
-            ? "opt-filter-btn px-3 py-1.5 rounded-xl bg-white text-black font-medium"
-            : "opt-filter-btn px-3 py-1.5 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-300 hover:bg-zinc-800";
-        });
-        renderOptionsCatalog();
-      });
-    });
 
     function loadUserData() {
       if (!activeUser) return;
@@ -486,153 +394,143 @@
         sessions = [];
       }
       try {
-        comments = JSON.parse(localStorage.getItem(userDataKey("comments")) || "[]");
-      } catch {
-        comments = [];
-      }
-      webhookUrl = localStorage.getItem(userDataKey("webhook")) || "";
-      document.getElementById("webhookUrlInput").value = webhookUrl;
+        const savedBuilder = JSON.parse(localStorage.getItem(userDataKey("builder")) || "null");
+        if (savedBuilder) {
+          builderState = {
+            name: savedBuilder.name || "Alex",
+            key: savedBuilder.key || "",
+            selected: Array.isArray(savedBuilder.selected) ? savedBuilder.selected : ["fly", "speed"],
+            separateTabs: { ...builderState.separateTabs, ...(savedBuilder.separateTabs || {}) }
+          };
+        }
+      } catch {}
 
       currentSessionId = sessions[0]?.id || null;
       activeUserBadge.textContent = activeUser;
       activeUserBadge.classList.remove("hidden");
-      accountSavedPill.textContent = `Cuenta: ${activeUser} · Autoguardado`;
-      updateCommentsBadge();
-      renderOptionsCatalog();
+      accountSavedPill.textContent = `Cuenta: ${activeUser}`;
+      syncBuilderInputs();
+      renderBuilderOptions();
     }
 
     function saveUserData() {
       if (!activeUser) return;
       localStorage.setItem(userDataKey("sessions"), JSON.stringify(sessions));
-      localStorage.setItem(userDataKey("comments"), JSON.stringify(comments));
-      localStorage.setItem(userDataKey("webhook"), webhookUrl);
-      updateCommentsBadge();
+      localStorage.setItem(userDataKey("builder"), JSON.stringify(builderState));
     }
 
+    function syncBuilderInputs() {
+      builderNameInput.value = builderState.name || "Alex";
+      builderKeyInput.value = builderState.key || "";
+    }
+
+    builderNameInput.addEventListener("input", () => {
+      builderState.name = builderNameInput.value.trim() || "Alex";
+      saveUserData();
+    });
+
+    builderKeyInput.addEventListener("input", () => {
+      builderState.key = builderKeyInput.value.trim();
+      const idx = users.findIndex((u) => u.username.toLowerCase() === activeUser.toLowerCase());
+      if (idx >= 0) {
+        users[idx].key = builderState.key;
+        saveUsers();
+        syncAccountToShared(users[idx].username, users[idx].pin, builderState.key, users[idx].createdAt || new Date().toLocaleString("es-ES"));
+      }
+      saveUserData();
+    });
+
+    function renderBuilderOptions() {
+      builderOptionsGrid.innerHTML = "";
+      OPTIONS_CATALOG.forEach((opt) => {
+        const isChecked = builderState.selected.includes(opt.id);
+        const isSeparate = !!builderState.separateTabs[opt.id];
+
+        const card = document.createElement("div");
+        card.className = isChecked
+          ? "p-3.5 rounded-2xl bg-[#141418] border border-zinc-600 flex flex-col justify-between gap-3"
+          : "p-3.5 rounded-2xl bg-[#111114] border border-zinc-800 flex flex-col justify-between gap-3";
+
+        const topRow = document.createElement("label");
+        topRow.className = "flex items-start gap-2.5 cursor-pointer select-none";
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = isChecked;
+        checkbox.className = "mt-0.5 accent-white w-4 h-4 rounded shrink-0";
+        checkbox.addEventListener("change", () => {
+          if (checkbox.checked) {
+            if (!builderState.selected.includes(opt.id)) builderState.selected.push(opt.id);
+          } else {
+            builderState.selected = builderState.selected.filter((x) => x !== opt.id);
+          }
+          saveUserData();
+          renderBuilderOptions();
+        });
+
+        const textWrap = document.createElement("div");
+        textWrap.innerHTML = `
+          <div class="text-xs font-semibold text-white">${opt.label}</div>
+          <p class="text-[11px] text-zinc-400 mt-0.5 leading-snug">${opt.desc}</p>
+        `;
+
+        topRow.appendChild(checkbox);
+        topRow.appendChild(textWrap);
+
+        const tabToggleBtn = document.createElement("button");
+        tabToggleBtn.type = "button";
+        tabToggleBtn.className = isSeparate
+          ? "w-full py-1.5 px-2.5 rounded-xl bg-white text-black text-[11px] font-medium hover:bg-zinc-200 transition"
+          : "w-full py-1.5 px-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-300 text-[11px] hover:bg-zinc-800 transition";
+        tabToggleBtn.textContent = isSeparate ? "Pestaña propia: Sí" : "Pestaña propia: No (General)";
+        tabToggleBtn.addEventListener("click", () => {
+          builderState.separateTabs[opt.id] = !builderState.separateTabs[opt.id];
+          saveUserData();
+          renderBuilderOptions();
+        });
+
+        card.appendChild(topRow);
+        card.appendChild(tabToggleBtn);
+        builderOptionsGrid.appendChild(card);
+      });
+    }
+
+    document.getElementById("selectAllOptsBtn").addEventListener("click", () => {
+      builderState.selected = OPTIONS_CATALOG.map((o) => o.id);
+      saveUserData();
+      renderBuilderOptions();
+    });
+
+    document.getElementById("clearOptsBtn").addEventListener("click", () => {
+      builderState.selected = [];
+      saveUserData();
+      renderBuilderOptions();
+    });
+
     function showView(viewId) {
-      [authView, commentsView, homeView, chatView].forEach((el) => {
+      [authView, homeView, chatView].forEach((el) => {
         el.classList.add("hidden");
         el.classList.remove("flex");
       });
 
       const target = document.getElementById(viewId);
       target.classList.remove("hidden");
-      if (viewId === "homeView" || viewId === "chatView" || viewId === "authView") {
-        target.classList.add("flex");
-      }
+      target.classList.add("flex");
 
       const isChat = viewId === "chatView";
       const isAuth = viewId === "authView";
       openSidebarBtn.classList.toggle("hidden", !isChat);
       backHomeBtn.classList.toggle("hidden", !isChat);
       newChatBtn.classList.toggle("hidden", !isChat);
-      commentsBtn.classList.toggle("hidden", isAuth);
       accountBtn.classList.toggle("hidden", isAuth);
 
       if (viewId === "homeView") {
-        renderOptionsCatalog();
-      }
-      if (viewId === "homeView" || viewId === "chatView") {
-        previousView = viewId;
+        syncBuilderInputs();
+        renderBuilderOptions();
       }
     }
 
-    function renderCommentsList() {
-      const list = document.getElementById("commentsList");
-      list.innerHTML = "";
-      if (comments.length === 0) {
-        list.innerHTML = `<p class="text-xs text-zinc-500">Los comentarios que envíes se pasan automáticamente a la segunda web.</p>`;
-        return;
-      }
-      comments.forEach((c) => {
-        const card = document.createElement("div");
-        card.className = "p-3.5 rounded-xl bg-[#111114] border border-zinc-800 space-y-1";
-        card.innerHTML = `
-          <div class="flex items-center justify-between text-[11px] text-zinc-400">
-            <span>${c.user}</span>
-            <span>${c.date}</span>
-          </div>
-          <p class="text-xs text-zinc-200 whitespace-pre-wrap">${c.text}</p>
-        `;
-        list.appendChild(card);
-      });
-    }
-
-    function addComment(text, autoNote = false) {
-      const clean = text.trim();
-      if (!clean || !activeUser) return;
-      const entry = {
-        id: "cmt_" + Date.now(),
-        user: activeUser,
-        text: clean,
-        date: new Date().toLocaleString("es-ES")
-      };
-      comments.unshift(entry);
-      pushCommentToShared(entry);
-      saveUserData();
-      renderCommentsList();
-      if (!autoNote) {
-        document.getElementById("commentStatus").textContent = "Enviado a la segunda web.";
-      }
-    }
-
-    document.getElementById("commentForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const ta = document.getElementById("commentTextarea");
-      if (!ta.value.trim()) return;
-      addComment(ta.value, false);
-      ta.value = "";
-    });
-
-    document.getElementById("copyCommentsJsonBtn").addEventListener("click", async () => {
-      const payload = JSON.stringify({ user: activeUser, exportedAt: new Date().toISOString(), comments }, null, 2);
-      try {
-        await navigator.clipboard.writeText(payload);
-        document.getElementById("commentStatus").textContent = "JSON copiado al portapapeles.";
-      } catch {
-        document.getElementById("commentStatus").textContent = "No se pudo copiar automáticamente.";
-      }
-    });
-
-    document.getElementById("downloadCommentsJsonBtn").addEventListener("click", () => {
-      const payload = JSON.stringify({ user: activeUser, exportedAt: new Date().toISOString(), comments }, null, 2);
-      const blob = new Blob([payload], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `alex-comentarios-${(activeUser || "usuario").toLowerCase()}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      document.getElementById("commentStatus").textContent = "Archivo JSON descargado.";
-    });
-
-    document.getElementById("webhookUrlInput").addEventListener("change", (e) => {
-      webhookUrl = e.target.value.trim();
-      saveUserData();
-    });
-
-    document.getElementById("sendWebhookBtn").addEventListener("click", async () => {
-      webhookUrl = document.getElementById("webhookUrlInput").value.trim();
-      saveUserData();
-      const statusEl = document.getElementById("webhookStatus");
-      if (!webhookUrl) {
-        statusEl.textContent = "Ingresa la URL de tu otra app primero.";
-        return;
-      }
-      statusEl.textContent = "Enviando...";
-      try {
-        const res = await fetch(webhookUrl, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ user: activeUser, comments })
-        });
-        statusEl.textContent = res.ok ? `Enviado (${res.status})` : `Respuesta ${res.status}`;
-      } catch {
-        statusEl.textContent = "Sin conexión o bloqueo CORS (JSON listo para exportar).";
-      }
-    });
-
-    // ===== AUTENTICACIÓN CON AUTOGUARDADO =====
+    // ===== AUTENTICACIÓN =====
     const tabLoginBtn = document.getElementById("tabLoginBtn");
     const tabRegisterBtn = document.getElementById("tabRegisterBtn");
     const authSubmitBtn = document.getElementById("authSubmitBtn");
@@ -670,9 +568,9 @@
           authError.classList.remove("hidden");
           return;
         }
-        users.push({ username, pin, createdAt: nowStr });
+        users.push({ username, pin, key: builderState.key || "", createdAt: nowStr });
         saveUsers();
-        syncAccountToShared(username, pin, nowStr);
+        syncAccountToShared(username, pin, builderState.key || "", nowStr);
         activeUser = username;
         localStorage.setItem(SESSION_USER_KEY, activeUser);
         loadUserData();
@@ -684,7 +582,7 @@
           authError.classList.remove("hidden");
           return;
         }
-        syncAccountToShared(existing.username, existing.pin, existing.createdAt || nowStr);
+        syncAccountToShared(existing.username, existing.pin, existing.key || builderState.key || "", existing.createdAt || nowStr);
         activeUser = existing.username;
         localStorage.setItem(SESSION_USER_KEY, activeUser);
         loadUserData();
@@ -700,15 +598,6 @@
       showView("authView");
     });
 
-    commentsBtn.addEventListener("click", () => {
-      renderCommentsList();
-      showView("commentsView");
-    });
-
-    document.getElementById("closeCommentsBtn").addEventListener("click", () => {
-      showView(previousView || "homeView");
-    });
-
     // ===== CONVERSACIONES =====
     function getCurrentSession() {
       return sessions.find((s) => s.id === currentSessionId) || null;
@@ -722,9 +611,9 @@
         updatedAt: Date.now(),
         version: 0,
         projectState: {
-          windowTitle: "Alex",
-          modules: [],
-          customControls: []
+          windowTitle: builderState.name || "Alex",
+          modules: [...builderState.selected],
+          separateTabs: { ...builderState.separateTabs }
         },
         messages: []
       };
@@ -863,19 +752,16 @@
       messagesList.scrollTop = messagesList.scrollHeight;
     }
 
-    // ===== MÓDULOS REGISTRADOS =====
-    const REGISTERED_MODULES = {
-      fly: () => `local FlyTab = MainSection:Tab({ Title = "Fly", Icon = "solar:rocket-bold" })
-local flyEnabled = false
+    // ===== GENERADOR LUAU CON PESTAÑA PROPIA O AGRUPADA =====
+    function renderModuleCode(modId, targetTabVar) {
+      if (modId === "fly") {
+        return `local flyEnabled = false
 local flySpeed = 60
 local flyConn = nil
 
 local function stopFly()
     flyEnabled = false
-    if flyConn then
-        flyConn:Disconnect()
-        flyConn = nil
-    end
+    if flyConn then flyConn:Disconnect(); flyConn = nil end
     local char = player.Character
     local hum = char and char:FindFirstChildOfClass("Humanoid")
     local hrp = char and char:FindFirstChild("HumanoidRootPart")
@@ -889,7 +775,6 @@ local function startFly()
     local hum = char and char:FindFirstChildOfClass("Humanoid")
     local hrp = char and char:FindFirstChild("HumanoidRootPart")
     if not hum or not hrp or hum.Health <= 0 then return end
-
     flyEnabled = true
     pcall(function() hum.PlatformStand = true end)
     flyConn = RunService.RenderStepped:Connect(function(dt)
@@ -897,20 +782,13 @@ local function startFly()
         local c = player.Character
         local h = c and c:FindFirstChildOfClass("Humanoid")
         local r = c and c:FindFirstChild("HumanoidRootPart")
-        if not h or not r or h.Health <= 0 then
-            stopFly()
-            return
-        end
+        if not h or not r or h.Health <= 0 then stopFly(); return end
         local dir = Vector3.zero
         if h.MoveDirection.Magnitude > 0.05 then
             dir = Vector3.new(h.MoveDirection.X, 0, h.MoveDirection.Z).Unit
         end
-        if UserInputService:IsKeyDown(Enum.KeyCode.Space) then
-            dir = dir + Vector3.new(0, 0.85, 0)
-        end
-        if UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) then
-            dir = dir - Vector3.new(0, 0.85, 0)
-        end
+        if UserInputService:IsKeyDown(Enum.KeyCode.Space) then dir = dir + Vector3.new(0, 0.85, 0) end
+        if UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) then dir = dir - Vector3.new(0, 0.85, 0) end
         if dir.Magnitude > 0.01 then
             r.CFrame = r.CFrame + (dir.Unit * flySpeed * dt)
             r.AssemblyLinearVelocity = Vector3.zero
@@ -918,23 +796,12 @@ local function startFly()
     end)
 end
 
-FlyTab:Toggle({
-    Title = "Activar Fly",
-    Value = false,
-    Callback = function(v)
-        if v then startFly() else stopFly() end
-    end
-})
+${targetTabVar}:Toggle({ Title = "Activar Fly", Value = false, Callback = function(v) if v then startFly() else stopFly() end end })
+${targetTabVar}:Slider({ Title = "Velocidad Fly", Step = 1, Value = { Min = 15, Max = 300, Default = 60 }, Callback = function(v) flySpeed = v end })`;
+      }
 
-FlyTab:Slider({
-    Title = "Velocidad Fly",
-    Step = 1,
-    Value = { Min = 15, Max = 300, Default = 60 },
-    Callback = function(v) flySpeed = v end
-})`,
-
-      speed: () => `local SpeedTab = MainSection:Tab({ Title = "Speed", Icon = "solar:walking-bold" })
-local speedEnabled = false
+      if (modId === "speed") {
+        return `local speedEnabled = false
 local speedValue = 36
 
 RunService.Heartbeat:Connect(function(dt)
@@ -946,37 +813,23 @@ RunService.Heartbeat:Connect(function(dt)
     if hum.MoveDirection.Magnitude > 0.1 then
         local flat = Vector3.new(hum.MoveDirection.X, 0, hum.MoveDirection.Z).Unit
         local extra = math.max(0, speedValue - hum.WalkSpeed)
-        if extra > 0 then
-            hrp.CFrame = hrp.CFrame + (flat * extra * dt)
-        end
+        if extra > 0 then hrp.CFrame = hrp.CFrame + (flat * extra * dt) end
     end
 end)
 
-SpeedTab:Toggle({
-    Title = "Activar Speed",
-    Value = false,
-    Callback = function(v) speedEnabled = v end
-})
+${targetTabVar}:Toggle({ Title = "Activar Speed", Value = false, Callback = function(v) speedEnabled = v end })
+${targetTabVar}:Slider({ Title = "Velocidad", Step = 1, Value = { Min = 16, Max = 150, Default = 36 }, Callback = function(v) speedValue = v end })`;
+      }
 
-SpeedTab:Slider({
-    Title = "Velocidad",
-    Step = 1,
-    Value = { Min = 16, Max = 150, Default = 36 },
-    Callback = function(v) speedValue = v end
-})`,
-
-      undermap: () => `local UnderTab = MainSection:Tab({ Title = "Under Map", Icon = "solar:layers-minimalistic-bold" })
-local underEnabled = false
+      if (modId === "undermap") {
+        return `local underEnabled = false
 local underDepth = 45
 local baseY = nil
 local underConn = nil
 
 local function stopUnder()
     underEnabled = false
-    if underConn then
-        underConn:Disconnect()
-        underConn = nil
-    end
+    if underConn then underConn:Disconnect(); underConn = nil end
     local char = player.Character
     local hrp = char and char:FindFirstChild("HumanoidRootPart")
     local hum = char and char:FindFirstChildOfClass("Humanoid")
@@ -993,26 +846,20 @@ local function startUnder()
     local hrp = char and char:FindFirstChild("HumanoidRootPart")
     local hum = char and char:FindFirstChildOfClass("Humanoid")
     if not hrp or not hum then return end
-
     local params = RaycastParams.new()
     params.FilterType = Enum.RaycastFilterType.Exclude
     params.FilterDescendantsInstances = { char }
     local hit = workspace:Raycast(hrp.Position + Vector3.new(0, 3, 0), Vector3.new(0, -600, 0), params)
     baseY = hit and hit.Position.Y or (hrp.Position.Y - 5)
-
     underEnabled = true
     pcall(function() hum.PlatformStand = true end)
     hrp.CFrame = CFrame.new(hrp.Position.X, baseY - underDepth, hrp.Position.Z)
-
     underConn = RunService.Heartbeat:Connect(function(dt)
         if not underEnabled then return end
         local c = player.Character
         local r = c and c:FindFirstChild("HumanoidRootPart")
         local h = c and c:FindFirstChildOfClass("Humanoid")
-        if not r or not h or not baseY then
-            stopUnder()
-            return
-        end
+        if not r or not h or not baseY then stopUnder(); return end
         local move = Vector3.zero
         if h.MoveDirection.Magnitude > 0.1 then
             move = Vector3.new(h.MoveDirection.X, 0, h.MoveDirection.Z).Unit * 40 * dt
@@ -1022,160 +869,143 @@ local function startUnder()
     end)
 end
 
-UnderTab:Toggle({
-    Title = "Activar Under Map",
-    Value = false,
-    Callback = function(v)
-        if v then startUnder() else stopUnder() end
-    end
-})
+${targetTabVar}:Toggle({ Title = "Activar Under Map", Value = false, Callback = function(v) if v then startUnder() else stopUnder() end end })
+${targetTabVar}:Slider({ Title = "Profundidad", Step = 5, Value = { Min = 5, Max = 400, Default = 45 }, Callback = function(v) underDepth = v end })`;
+      }
 
-UnderTab:Slider({
-    Title = "Profundidad",
-    Step = 5,
-    Value = { Min = 5, Max = 400, Default = 45 },
-    Callback = function(v) underDepth = v end
-})`,
-
-      noclip: () => `local NoclipTab = MainSection:Tab({ Title = "Noclip", Icon = "solar:ghost-bold" })
-local noclipEnabled = false
+      if (modId === "noclip") {
+        return `local noclipEnabled = false
 local noclipConn = nil
 
 local function setPartsCollide(state)
     local char = player.Character
     if not char then return end
     for _, part in ipairs(char:GetDescendants()) do
-        if part:IsA("BasePart") then
-            part.CanCollide = state
-        end
+        if part:IsA("BasePart") then part.CanCollide = state end
     end
 end
 
-NoclipTab:Toggle({
+${targetTabVar}:Toggle({
     Title = "Activar Noclip",
     Value = false,
     Callback = function(v)
         noclipEnabled = v
-        if noclipConn then
-            noclipConn:Disconnect()
-            noclipConn = nil
-        end
+        if noclipConn then noclipConn:Disconnect(); noclipConn = nil end
         if noclipEnabled then
-            noclipConn = RunService.Stepped:Connect(function()
-                if noclipEnabled then
-                    setPartsCollide(false)
-                end
-            end)
+            noclipConn = RunService.Stepped:Connect(function() if noclipEnabled then setPartsCollide(false) end end)
         else
             setPartsCollide(true)
         end
     end
-})`,
+})`;
+      }
 
-      utility: () => `local UtilTab = MainSection:Tab({ Title = "Utilidad", Icon = "solar:shield-check-bold" })
-local antiAfkConn = nil
-local customJump = 50
-local jumpBoostEnabled = false
-
-UtilTab:Toggle({
-    Title = "Salto Ajustable",
-    Value = false,
-    Callback = function(v)
-        jumpBoostEnabled = v
-        local char = player.Character
-        local hum = char and char:FindFirstChildOfClass("Humanoid")
-        if hum then
-            hum.UseJumpPower = true
-            hum.JumpPower = jumpBoostEnabled and customJump or 50
+      if (modId === "teleport") {
+        return `${targetTabVar}:Button({
+    Title = "TP al Puntero",
+    Callback = function()
+        local hrp = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+        local mouse = player:GetMouse()
+        if hrp and mouse and mouse.Hit then
+            hrp.CFrame = mouse.Hit + Vector3.new(0, 3, 0)
         end
     end
 })
 
-UtilTab:Slider({
+${targetTabVar}:Button({
+    Title = "TP a Jugador Cercano",
+    Callback = function()
+        local hrp = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+        if not hrp then return end
+        local nearest, bestDist = nil, math.huge
+        for _, plr in ipairs(Players:GetPlayers()) do
+            if plr ~= player and plr.Character then
+                local ohrp = plr.Character:FindFirstChild("HumanoidRootPart")
+                if ohrp then
+                    local d = (ohrp.Position - hrp.Position).Magnitude
+                    if d < bestDist then bestDist = d; nearest = ohrp end
+                end
+            end
+        end
+        if nearest then hrp.CFrame = nearest.CFrame * CFrame.new(0, 0, -4) end
+    end
+})`;
+      }
+
+      if (modId === "utility") {
+        return `local antiAfkConn = nil
+local customJump = 50
+local jumpBoostEnabled = false
+
+${targetTabVar}:Toggle({
+    Title = "Salto Ajustable",
+    Value = false,
+    Callback = function(v)
+        jumpBoostEnabled = v
+        local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+        if hum then hum.UseJumpPower = true; hum.JumpPower = jumpBoostEnabled and customJump or 50 end
+    end
+})
+
+${targetTabVar}:Slider({
     Title = "Potencia de Salto",
     Step = 2,
     Value = { Min = 50, Max = 200, Default = 75 },
     Callback = function(v)
         customJump = v
         if jumpBoostEnabled then
-            local char = player.Character
-            local hum = char and char:FindFirstChildOfClass("Humanoid")
-            if hum then
-                hum.UseJumpPower = true
-                hum.JumpPower = customJump
-            end
+            local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+            if hum then hum.UseJumpPower = true; hum.JumpPower = customJump end
         end
     end
 })
 
-UtilTab:Toggle({
+${targetTabVar}:Toggle({
     Title = "Anti-AFK",
     Value = false,
     Callback = function(v)
-        if antiAfkConn then
-            antiAfkConn:Disconnect()
-            antiAfkConn = nil
-        end
+        if antiAfkConn then antiAfkConn:Disconnect(); antiAfkConn = nil end
         if v then
             antiAfkConn = player.Idled:Connect(function()
                 local vu = game:GetService("VirtualUser")
-                pcall(function()
-                    vu:CaptureController()
-                    vu:ClickButton2(Vector2.new())
-                end)
+                pcall(function() vu:CaptureController(); vu:ClickButton2(Vector2.new()) end)
             end)
         end
     end
-})`,
+})`;
+      }
 
-      esp: () => `local EspTab = MainSection:Tab({ Title = "ESP", Icon = "solar:eye-bold" })
-local espEnabled = false
+      if (modId === "esp") {
+        return `local espEnabled = false
 local espColor = Color3.fromRGB(255, 255, 255)
-local espTransp = 0.85
 
 local function syncEsp()
     for _, plr in ipairs(Players:GetPlayers()) do
         if plr ~= player and plr.Character then
-            local hl = plr.Character:FindFirstChild("AlexV3ESP")
+            local hl = plr.Character:FindFirstChild("AlexESP")
             if espEnabled then
                 local h = hl or Instance.new("Highlight")
-                h.Name = "AlexV3ESP"
+                h.Name = "AlexESP"
                 h.FillColor = espColor
-                h.FillTransparency = espTransp
+                h.FillTransparency = 0.85
                 h.OutlineColor = espColor
                 h.OutlineTransparency = 0
                 h.Parent = plr.Character
-            elseif hl then
-                hl:Destroy()
-            end
+            elseif hl then hl:Destroy() end
         end
     end
 end
 
-EspTab:Toggle({
-    Title = "Activar ESP",
-    Value = false,
-    Callback = function(v)
-        espEnabled = v
-        syncEsp()
-    end
-})
+${targetTabVar}:Toggle({ Title = "Activar ESP", Value = false, Callback = function(v) espEnabled = v; syncEsp() end })
+${targetTabVar}:Colorpicker({ Title = "Color ESP", Default = Color3.fromRGB(255, 255, 255), Callback = function(c) espColor = c; syncEsp() end })`;
+      }
 
-EspTab:Colorpicker({
-    Title = "Color ESP",
-    Default = Color3.fromRGB(255, 255, 255),
-    Callback = function(c)
-        espColor = c
-        syncEsp()
-    end
-})`,
-
-      structures: () => `local StructTab = MainSection:Tab({ Title = "Estructuras", Icon = "solar:buildings-bold" })
-local vault = ReplicatedStorage:FindFirstChild("AlexV3Vault") or Instance.new("Folder")
-vault.Name = "AlexV3Vault"
+      if (modId === "structures") {
+        return `local vault = ReplicatedStorage:FindFirstChild("AlexVault") or Instance.new("Folder")
+vault.Name = "AlexVault"
 vault.Parent = ReplicatedStorage
 
-StructTab:Button({
+${targetTabVar}:Button({
     Title = "Dar Herramienta Delete",
     Callback = function()
         local bp = player:FindFirstChildOfClass("Backpack")
@@ -1191,179 +1021,55 @@ StructTab:Button({
         tool.Activated:Connect(function()
             local mouse = player:GetMouse()
             local t = mouse and mouse.Target
-            if t and t:IsA("BasePart") and not t:IsDescendantOf(player.Character) then
-                t.Parent = vault
-            end
+            if t and t:IsA("BasePart") and not t:IsDescendantOf(player.Character) then t.Parent = vault end
         end)
         tool.Parent = bp
     end
 })
 
-StructTab:Button({
+${targetTabVar}:Button({
     Title = "Restaurar Estructuras",
     Callback = function()
-        for _, item in ipairs(vault:GetChildren()) do
-            item.Parent = workspace
-        end
+        for _, item in ipairs(vault:GetChildren()) do item.Parent = workspace end
     end
-})`,
+})`;
+      }
 
-      avatar: () => `local AvatarTab = MainSection:Tab({ Title = "Avatar", Icon = "solar:crown-star-bold" })
-local headless = false
+      if (modId === "avatar") {
+        return `local headless = false
 
 local function applyHeadless()
-    local char = player.Character
-    local head = char and char:FindFirstChild("Head")
+    local head = player.Character and player.Character:FindFirstChild("Head")
     if not head then return end
     head.Transparency = headless and 1 or 0
     for _, d in ipairs(head:GetChildren()) do
-        if d:IsA("Decal") then
-            d.Transparency = headless and 1 or 0
-        end
+        if d:IsA("Decal") then d.Transparency = headless and 1 or 0 end
     end
 end
 
-AvatarTab:Toggle({
-    Title = "Headless Visual",
-    Value = false,
-    Callback = function(v)
-        headless = v
-        applyHeadless()
-    end
-})`
-    };
-
-    function extractExactWindowTitle(prompt) {
-      const match = prompt.match(/(?:nombre|llamad[oa]|window|ventana|hub|menu|menú)\s+(?:de\s+|con\s+nombre\s+)?["']?([A-Za-z0-9_-]{1,24})["']?/i);
-      if (!match || !match[1]) return null;
-      const word = match[1].trim();
-      const blocked = ["que", "con", "para", "un", "una", "el", "la", "de", "del", "en", "y", "por", "será", "sera", "nombre"];
-      if (blocked.includes(word.toLowerCase())) return null;
-      return word;
-    }
-
-    function detectRegisteredModules(q) {
-      const list = [];
-      const add = (k) => { if (!list.includes(k)) list.push(k); };
-      if (/\bfly\b|\bvolar\b/.test(q)) add("fly");
-      if (/\bspeed\b|\bvelocidad\b/.test(q)) add("speed");
-      if (/\bunder\s*map\b|\bdebajo\b|\bmapa\b/.test(q)) add("undermap");
-      if (/\bnoclip\b/.test(q)) add("noclip");
-      if (/\bjump\b|\bsalto\b|\banti-?afk\b|\bafk\b/.test(q)) add("utility");
-      if (/\besp\b|\bvisual\b/.test(q)) add("esp");
-      if (/\bdelete\b|\bestructura\b|\bestructuras\b/.test(q)) add("structures");
-      if (/\bheadless\b|\bavatar\b/.test(q)) add("avatar");
-      return list;
-    }
-
-    function detectUnregisteredOptions(prompt, q) {
-      const missing = [];
-      const addMissing = (label) => {
-        const clean = label.trim();
-        if (clean && !missing.some((x) => x.toLowerCase() === clean.toLowerCase())) {
-          missing.push(clean);
-        }
-      };
-
-      const knownPending = [
-        { label: "Aimbot", terms: ["aimbot", "silent aim", "auto shoot", "fov"] },
-        { label: "Kill All", terms: ["kill all", "killall"] },
-        { label: "Hitbox", terms: ["hitbox"] },
-        { label: "Teleport", terms: ["teleport", "teletransportar"] }
-      ];
-
-      knownPending.forEach((item) => {
-        if (item.terms.some((t) => q.includes(t))) {
-          addMissing(item.label);
-        }
-      });
-
-      const matches = [...prompt.matchAll(/(?:opci[oó]n|funcion|función|m[oó]dulo|option)\s+(?:de\s+|para\s+|llamad[oa]\s+)?["']?([A-Za-z0-9_.-]{2,24})["']?/gi)];
-      matches.forEach((m) => {
-        const candidate = m[1].trim().toLowerCase();
-        const isRegistered =
-          ["fly", "volar", "speed", "velocidad", "under", "undermap", "debajo", "mapa", "noclip", "jump", "salto", "afk", "antiafk", "esp", "visual", "delete", "estructura", "estructuras", "headless", "avatar"].includes(candidate);
-        if (!isRegistered) {
-          addMissing(m[1].trim());
-        }
-      });
-
-      return missing;
-    }
-
-    function detectCustomButtons(prompt) {
-      const buttons = [];
-      const matches = [...prompt.matchAll(/(?:bot[oó]n|button)\s+(?:llamad[oa]\s+|de\s+|para\s+)?["']?([A-Za-z0-9 _-]{1,24})["']?/gi)];
-      matches.forEach((m) => {
-        const label = m[1].trim();
-        if (label && !["que", "con", "para", "un", "una", "y", "de"].includes(label.toLowerCase())) {
-          buttons.push(label);
-        }
-      });
-      return buttons;
-    }
-
-    function hasScriptIntent(text, foundModules, missing, foundButtons, exactTitle) {
-      if (foundModules.length > 0 || missing.length > 0 || foundButtons.length > 0 || exactTitle) {
-        return true;
-      }
-      const q = text.toLowerCase();
-      return /\b(script|escricpt|scirpt|ventana|window|hub|menu|menú|windui|luau|crea|créame|haz|arma|genera)\b/.test(q);
-    }
-
-    function isGreetingOnly(text) {
-      const clean = text.toLowerCase().replace(/[¿?¡!.,]/g, "").trim();
-      return ["hola", "hola alex", "buenas", "buenos dias", "buenos días", "buenas tardes", "buenas noches", "hey", "que tal", "qué tal", "como estas", "cómo estás", "me escuchas", "prueba", "probando"].includes(clean);
-    }
-
-    function buildScriptForUser(prompt, session) {
-      const q = prompt.toLowerCase();
-      const st = session.projectState || { windowTitle: "Alex", modules: [], customControls: [] };
-
-      const exactTitle = extractExactWindowTitle(prompt);
-      const missing = detectUnregisteredOptions(prompt, q);
-      const foundModules = detectRegisteredModules(q);
-      const foundButtons = detectCustomButtons(prompt);
-
-      if (!hasScriptIntent(prompt, foundModules, missing, foundButtons, exactTitle)) {
-        return {
-          analysis: "",
-          explanation: "Recibí tu mensaje. Si quieres armar un script, dime el nombre de la ventana y qué opciones quieres (por ejemplo: Fly, Speed, Under Map, Noclip, ESP, Estructuras o Avatar); si pides una opción aún no ingresada, te avisaré para dejarla en Comentarios.",
-          code: ""
-        };
+${targetTabVar}:Toggle({ Title = "Headless Visual", Value = false, Callback = function(v) headless = v; applyHeadless() end })`;
       }
 
-      if (exactTitle) {
-        st.windowTitle = exactTitle;
-      }
+      return "";
+    }
 
-      const isAdditive = q.includes("agrega") || q.includes("agregar") || q.includes("añade") || q.includes("añadir") || q.includes("pon") || q.includes("poner");
+    function generateFromConfig(config, session) {
+      const winTitle = (config.windowTitle || "Alex").replace(/"/g, '\\"');
+      const keyVal = (config.key || "").trim();
+      const safeKey = keyVal.replace(/"/g, '\\"');
+      const selected = Array.isArray(config.modules) ? config.modules : [];
+      const sepMap = config.separateTabs || {};
 
-      if (isAdditive) {
-        foundModules.forEach((m) => { if (!st.modules.includes(m)) st.modules.push(m); });
-        foundButtons.forEach((b) => { if (!st.customControls.includes(b)) st.customControls.push(b); });
-      } else {
-        st.modules = foundModules;
-        st.customControls = foundButtons;
-      }
+      const keySection = safeKey
+        ? `local RequiredKey = "${safeKey}"
+local EnteredKey = "${safeKey}"
+if EnteredKey ~= RequiredKey then
+    return
+end
+`
+        : "";
 
-      session.projectState = st;
-
-      const analysis = [
-        `Nombre: "${st.windowTitle}"`,
-        `Opciones activas: ${st.modules.length > 0 ? st.modules.join(", ") : "ninguna"}`,
-        `Opciones no ingresadas: ${missing.length > 0 ? missing.join(", ") : "ninguna"}`
-      ].join(" · ");
-
-      if (missing.length > 0 && st.modules.length === 0 && st.customControls.length === 0) {
-        const missingText = missing.join(", ");
-        const msg = `Esa opción (${missingText}) todavía no ha sido ingresada. Se envió a la segunda web para revisarla; deja tu comentario en Comentarios si quieres agregar detalles.`;
-        addComment(`Opción no ingresada (${missingText}) -> "${prompt}"`, true);
-        return { analysis, explanation: msg, code: "" };
-      }
-
-      const luaTitle = st.windowTitle.replace(/"/g, '\\"');
-      const header = `local Players = game:GetService("Players")
+      const header = `${keySection}local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -1379,81 +1085,126 @@ if not ok or type(source) ~= "string" then return end
 
 local WindUI = loadstring(source)()
 local Window = WindUI:CreateWindow({
-    Title = "${luaTitle}",
+    Title = "${winTitle}",
     Author = "Alex",
-    Folder = "Alex_V3"
+    Folder = "Alex_Hub"
 })
 
 local MainSection = Window:Section({
-    Title = "${luaTitle}",
+    Title = "${winTitle}",
     Opened = true
 })`;
 
-      const bodyParts = st.modules
-        .map((k) => (REGISTERED_MODULES[k] ? REGISTERED_MODULES[k]() : ""))
-        .filter(Boolean);
+      const blocks = [];
+      const sharedIds = [];
 
-      if (st.customControls.length > 0) {
-        const customLines = [`local CustomTab = MainSection:Tab({ Title = "Controles", Icon = "solar:widget-add-bold" })`];
-        st.customControls.forEach((btnTitle) => {
-          const safeBtn = btnTitle.replace(/"/g, '\\"');
-          customLines.push(`CustomTab:Button({
-    Title = "${safeBtn}",
-    Callback = function()
-        pcall(function()
-            StarterGui:SetCore("SendNotification", {
-                Title = "${luaTitle}",
-                Text = "${safeBtn}",
-                Duration = 4
-            })
-        end)
-    end
-})`);
-        });
-        bodyParts.push(customLines.join("\n\n"));
+      selected.forEach((id) => {
+        const meta = OPTIONS_CATALOG.find((o) => o.id === id);
+        if (!meta) return;
+        if (sepMap[id]) {
+          const varName = `Tab_${id}`;
+          const tabDef = `local ${varName} = MainSection:Tab({ Title = "${meta.tabTitle}", Icon = "${meta.icon}" })`;
+          blocks.push(`${tabDef}\n${renderModuleCode(id, varName)}`);
+        } else {
+          sharedIds.push(id);
+        }
+      });
+
+      if (sharedIds.length > 0) {
+        const genVar = "GeneralTab";
+        const genDef = `local ${genVar} = MainSection:Tab({ Title = "General", Icon = "solar:widget-add-bold" })`;
+        const sharedCode = sharedIds.map((id) => renderModuleCode(id, genVar)).filter(Boolean).join("\n\n");
+        blocks.push(`${genDef}\n${sharedCode}`);
       }
 
-      if (bodyParts.length === 0) {
-        bodyParts.push(`local MainTab = MainSection:Tab({ Title = "Principal", Icon = "solar:star-bold" })
+      if (blocks.length === 0) {
+        blocks.push(`local MainTab = MainSection:Tab({ Title = "Principal", Icon = "solar:star-bold" })
 MainTab:Button({
-    Title = "${luaTitle}",
+    Title = "${winTitle}",
     Callback = function()
         pcall(function()
-            StarterGui:SetCore("SendNotification", {
-                Title = "${luaTitle}",
-                Text = "Listo",
-                Duration = 4
-            })
+            StarterGui:SetCore("SendNotification", { Title = "${winTitle}", Text = "Listo", Duration = 4 })
         end)
     end
 })`);
       }
 
-      const fullCode = [header, ...bodyParts].join("\n\n");
+      const fullCode = [header, ...blocks].join("\n\n");
       session.version = (session.version || 0) + 1;
 
-      let explanation = `Listo. Armé el código con el nombre "${st.windowTitle}" y solo lo que pediste.`;
-      if (missing.length > 0) {
-        const missingText = missing.join(", ");
-        explanation += ` La opción (${missingText}) todavía no ha sido ingresada y quedó registrada para la segunda web.`;
-        addComment(`Opción no ingresada (${missingText}) en petición: "${prompt}"`, true);
-      }
+      const sepCount = selected.filter((id) => !!sepMap[id]).length;
+      const genCount = sharedIds.length;
 
-      return { analysis, explanation, code: fullCode, version: session.version };
+      return {
+        analysis: `Nombre: "${config.windowTitle}" · Key: ${keyVal ? "activa" : "sin key"} · Pestañas propias: ${sepCount} · En General: ${genCount}`,
+        explanation: `Listo. Generé "${config.windowTitle}" con ${selected.length} opción(es) configurada(s).`,
+        code: fullCode,
+        version: session.version
+      };
     }
 
-    function respondToPrompt(text, session) {
-      if (isGreetingOnly(text)) {
-        return {
-          analysis: "",
-          explanation: "Hola, aquí estoy. Dime el nombre exacto de la ventana y qué opciones quieres crear.",
-          code: ""
-        };
+    function parsePromptIntoConfig(prompt, session) {
+      const q = prompt.toLowerCase();
+      const st = session.projectState || {
+        windowTitle: builderState.name || "Alex",
+        modules: [...builderState.selected],
+        separateTabs: { ...builderState.separateTabs }
+      };
+
+      const nameMatch = prompt.match(/(?:nombre|llamad[oa]|window|ventana|hub|menu|menú)\s+(?:de\s+|con\s+nombre\s+)?["']?([A-Za-z0-9 _-]{1,24})["']?/i);
+      if (nameMatch && nameMatch[1]) {
+        const w = nameMatch[1].trim();
+        if (!["que", "con", "para", "un", "una", "el", "la", "de", "del", "en", "y", "por", "será", "sera", "nombre"].includes(w.toLowerCase())) {
+          st.windowTitle = w;
+          builderState.name = w;
+        }
       }
-      return buildScriptForUser(text, session);
+
+      const keyMatch = prompt.match(/key\s*[:=]?\s*["']?([A-Za-z0-9_.-]{2,32})["']?/i);
+      if (keyMatch && keyMatch[1]) {
+        builderState.key = keyMatch[1].trim();
+      }
+
+      const found = [];
+      const add = (id) => { if (!found.includes(id)) found.push(id); };
+      if (/\bfly\b|\bvolar\b/.test(q)) add("fly");
+      if (/\bspeed\b|\bvelocidad\b/.test(q)) add("speed");
+      if (/\bunder\s*map\b|\bdebajo\b|\bmapa\b/.test(q)) add("undermap");
+      if (/\bnoclip\b/.test(q)) add("noclip");
+      if (/\btp\b|\bteleport\b|\bteletransportar\b/.test(q)) add("teleport");
+      if (/\bjump\b|\bsalto\b|\banti-?afk\b|\bafk\b/.test(q)) add("utility");
+      if (/\besp\b|\bvisual\b/.test(q)) add("esp");
+      if (/\bdelete\b|\bestructura\b|\bestructuras\b/.test(q)) add("structures");
+      if (/\bheadless\b|\bavatar\b/.test(q)) add("avatar");
+
+      if (found.length > 0) {
+        const additive = /\b(agrega|agregar|añade|añadir|pon|poner)\b/.test(q);
+        st.modules = additive ? Array.from(new Set([...st.modules, ...found])) : found;
+        builderState.selected = [...st.modules];
+      }
+
+      if (/\buna\s+sola\s+pesta[ñn]a\b|\btodo\s+en\s+general\b|\bsin\s+pesta[ñn]as\s+separadas\b/.test(q)) {
+        Object.keys(st.separateTabs).forEach((k) => { st.separateTabs[k] = false; });
+      } else if (/\bpesta[ñn]a\s+diferente\b|\bpesta[ñn]a\s+aparte\b|\bpesta[ñn]a\s+propia\b|\bcada\s+uno\s+su\s+pesta[ñn]a\b/.test(q)) {
+        st.modules.forEach((k) => { st.separateTabs[k] = true; });
+      }
+
+      builderState.separateTabs = { ...st.separateTabs };
+      session.projectState = st;
+      saveUserData();
+
+      return generateFromConfig(
+        {
+          windowTitle: st.windowTitle,
+          key: builderState.key,
+          modules: st.modules,
+          separateTabs: st.separateTabs
+        },
+        session
+      );
     }
 
-    // ===== ESCRITURA GRADUAL COMPLETA =====
+    // ===== ESCRITURA GRADUAL =====
     async function streamReply(session, reply, speakAfter) {
       isGenerating = true;
       const msg = {
@@ -1471,7 +1222,7 @@ MainTab:Button({
         for (let i = 0; i < words.length; i++) {
           msg.explanation += (i > 0 ? " " : "") + words[i];
           renderMessages();
-          await new Promise((r) => setTimeout(r, 32));
+          await new Promise((r) => setTimeout(r, 28));
         }
       }
 
@@ -1481,7 +1232,7 @@ MainTab:Button({
         for (let i = 0; i < lines.length; i += chunkSize) {
           msg.code += (msg.code ? "\n" : "") + lines.slice(i, i + chunkSize).join("\n");
           renderMessages();
-          await new Promise((r) => setTimeout(r, 36));
+          await new Promise((r) => setTimeout(r, 32));
         }
       }
 
@@ -1503,17 +1254,43 @@ MainTab:Button({
       const session = getCurrentSession();
       if (!session) return;
 
-      if (session.messages.length === 0) {
-        session.title = clean.slice(0, 32);
-      }
+      if (session.messages.length === 0) session.title = clean.slice(0, 32);
       session.messages.push({ role: "user", text: clean });
       saveUserData();
       renderSessionsDrawer();
       renderMessages();
 
-      const reply = respondToPrompt(clean, session);
+      const reply = parsePromptIntoConfig(clean, session);
       await streamReply(session, reply, fromVoice);
     }
+
+    document.getElementById("generateVisualScriptBtn").addEventListener("click", async () => {
+      if (!currentSessionId) createNewSession();
+      const session = getCurrentSession();
+      session.projectState = {
+        windowTitle: builderState.name || "Alex",
+        modules: [...builderState.selected],
+        separateTabs: { ...builderState.separateTabs }
+      };
+      const summaryText = `Generar "${session.projectState.windowTitle}" (${session.projectState.modules.length} opciones)`;
+      if (session.messages.length === 0) session.title = summaryText.slice(0, 32);
+      session.messages.push({ role: "user", text: summaryText });
+      saveUserData();
+      renderSessionsDrawer();
+      renderMessages();
+      showView("chatView");
+
+      const reply = generateFromConfig(
+        {
+          windowTitle: session.projectState.windowTitle,
+          key: builderState.key,
+          modules: session.projectState.modules,
+          separateTabs: session.projectState.separateTabs
+        },
+        session
+      );
+      await streamReply(session, reply, false);
+    });
 
     // ===== BARRA INFERIOR Y VOZ CONTINUA =====
     function updateActionIcon() {
@@ -1574,7 +1351,6 @@ MainTab:Button({
       if (liveRecognition) {
         try { liveRecognition.abort(); } catch {}
       }
-
       const rec = new SpeechRecognition();
       liveRecognition = rec;
       rec.lang = "es-ES";
@@ -1588,11 +1364,8 @@ MainTab:Button({
       rec.onresult = (e) => {
         let interim = "";
         for (let i = e.resultIndex; i < e.results.length; i++) {
-          if (e.results[i].isFinal) {
-            finalText += e.results[i][0].transcript;
-          } else {
-            interim += e.results[i][0].transcript;
-          }
+          if (e.results[i].isFinal) finalText += e.results[i][0].transcript;
+          else interim += e.results[i][0].transcript;
         }
         voiceLiveTranscript.textContent = finalText || interim;
       };
@@ -1601,29 +1374,20 @@ MainTab:Button({
         if (!voiceModeActive || done) return;
         done = true;
         const spoken = finalText.trim();
-        if (!spoken) {
-          listenContinuousTurn();
-          return;
-        }
+        if (!spoken) { listenContinuousTurn(); return; }
         voiceLiveStatus.textContent = "Respondiendo...";
         await sendPrompt(spoken, true);
-        if (voiceModeActive) {
-          listenContinuousTurn();
-        }
+        if (voiceModeActive) listenContinuousTurn();
       };
 
       rec.onerror = () => {
         if (!voiceModeActive || done) return;
         done = true;
-        setTimeout(() => {
-          if (voiceModeActive) listenContinuousTurn();
-        }, 450);
+        setTimeout(() => { if (voiceModeActive) listenContinuousTurn(); }, 450);
       };
 
       try { rec.start(); } catch {
-        setTimeout(() => {
-          if (voiceModeActive) listenContinuousTurn();
-        }, 450);
+        setTimeout(() => { if (voiceModeActive) listenContinuousTurn(); }, 450);
       }
     }
 
@@ -1644,15 +1408,13 @@ MainTab:Button({
         try { liveRecognition.abort(); } catch {}
         liveRecognition = null;
       }
-      if ("speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-      }
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
     }
 
     document.getElementById("closeVoiceOverlayBtn").addEventListener("click", stopVoiceLoop);
 
     // ===== NAVEGACIÓN =====
-    document.getElementById("startCreateBtn").addEventListener("click", () => {
+    document.getElementById("openChatOnlyBtn").addEventListener("click", () => {
       if (!currentSessionId) createNewSession();
       renderSessionsDrawer();
       renderMessages();
@@ -1675,7 +1437,7 @@ MainTab:Button({
       activeUser = savedUser;
       const uObj = users.find((u) => u.username === savedUser);
       if (uObj) {
-        syncAccountToShared(uObj.username, uObj.pin, uObj.createdAt || new Date().toLocaleString("es-ES"));
+        syncAccountToShared(uObj.username, uObj.pin, uObj.key || builderState.key || "", uObj.createdAt || new Date().toLocaleString("es-ES"));
       }
       loadUserData();
       if (sessions.length === 0) createNewSession();
