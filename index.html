@@ -15,7 +15,7 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
     pre {
-      background: #0c0c0f;
+      background: #0b0b0e;
       border: 1px solid #27272a;
       border-radius: 12px;
       padding: 14px;
@@ -23,7 +23,7 @@
       font-size: 12px;
       line-height: 1.55;
       margin-top: 8px;
-      max-height: 520px;
+      max-height: 540px;
     }
     code {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -80,38 +80,38 @@
     <div class="space-y-5">
       <div>
         <h1 class="text-lg font-semibold text-white">Opciones disponibles</h1>
-        <p class="text-xs text-zinc-400 mt-0.5">Capacidades disponibles para diseñar y construir tu script desde cero.</p>
+        <p class="text-xs text-zinc-400 mt-0.5">Capacidades disponibles para armar y ampliar tu script según lo que indiques.</p>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
         <div class="p-4 rounded-2xl bg-[#111114] border border-zinc-800 space-y-1.5">
-          <div class="text-sm font-medium text-white">Windows y Pestañas</div>
-          <p class="text-xs text-zinc-400 leading-relaxed">Ventanas principales, pestañas organizadas, secciones, búsqueda, notificaciones y gestión limpia de interfaz.</p>
+          <div class="text-sm font-medium text-white">Ventanas y Pestañas</div>
+          <p class="text-xs text-zinc-400 leading-relaxed">Nombres personalizados, pestañas a medida, secciones, búsqueda, notificaciones y actualización progresiva.</p>
         </div>
 
         <div class="p-4 rounded-2xl bg-[#111114] border border-zinc-800 space-y-1.5">
-          <div class="text-sm font-medium text-white">Controles de Interfaz</div>
-          <p class="text-xs text-zinc-400 leading-relaxed">Botones, interruptores, deslizadores, listas desplegables, campos de texto, selectores de color y teclas rápidas.</p>
+          <div class="text-sm font-medium text-white">Controles a Medida</div>
+          <p class="text-xs text-zinc-400 leading-relaxed">Botones, interruptores, deslizadores, desplegables, campos de texto, selectores de color y teclas rápidas.</p>
         </div>
 
         <div class="p-4 rounded-2xl bg-[#111114] border border-zinc-800 space-y-1.5">
           <div class="text-sm font-medium text-white">Aimbot y Combate</div>
-          <p class="text-xs text-zinc-400 leading-relaxed">Auto Shoot, Silent Aim, selección de objetivo, círculo FOV ajustable y eliminación rápida con control de ritmo.</p>
+          <p class="text-xs text-zinc-400 leading-relaxed">Auto Shoot, Silent Aim, selección de parte objetivo, círculo FOV ajustable, Kill All y Hitbox.</p>
         </div>
 
         <div class="p-4 rounded-2xl bg-[#111114] border border-zinc-800 space-y-1.5">
-          <div class="text-sm font-medium text-white">Visuales y Hitbox</div>
-          <p class="text-xs text-zinc-400 leading-relaxed">ESP de jugadores, color y transparencia configurables, indicadores FOV y cajas de impacto ajustables.</p>
+          <div class="text-sm font-medium text-white">Visuales y ESP</div>
+          <p class="text-xs text-zinc-400 leading-relaxed">Resaltado de jugadores, color y transparencia configurables, limpieza automática y indicadores visuales.</p>
         </div>
 
         <div class="p-4 rounded-2xl bg-[#111114] border border-zinc-800 space-y-1.5">
           <div class="text-sm font-medium text-white">Movimiento y Mapa</div>
-          <p class="text-xs text-zinc-400 leading-relaxed">Vuelo libre con controles móviles, velocidad personalizada y desplazamiento bajo el mapa con profundidad.</p>
+          <p class="text-xs text-zinc-400 leading-relaxed">Fly con controles táctiles, velocidad ajustable y desplazamiento bajo el mapa con recuperación limpia.</p>
         </div>
 
         <div class="p-4 rounded-2xl bg-[#111114] border border-zinc-800 space-y-1.5">
-          <div class="text-sm font-medium text-white">Estructuras, Audio y Avatar</div>
-          <p class="text-xs text-zinc-400 leading-relaxed">Limpieza y restauración de estructuras, apariencia visual del personaje, efectos de sonido y ajustes generales.</p>
+          <div class="text-sm font-medium text-white">Estructuras, Avatar y Audio</div>
+          <p class="text-xs text-zinc-400 leading-relaxed">Herramienta delete con restauración de piezas, ajustes visuales del personaje y reproducción de sonido.</p>
         </div>
       </div>
     </div>
@@ -127,7 +127,7 @@
   <main id="chatView" class="hidden flex-1 flex-col max-w-3xl w-full mx-auto">
     <div id="messagesList" class="flex-1 overflow-y-auto px-4 py-6 space-y-5"></div>
 
-    <!-- Barra inferior: Micrófono para dictar + Botón dinámico Modo Voz / Enviar -->
+    <!-- Barra inferior: Dictado + Botón dinámico Modo Voz / Enviar -->
     <form id="chatForm" class="sticky bottom-0 p-3 sm:p-4 bg-[#09090b]">
       <div class="flex items-end gap-2 p-2 rounded-2xl bg-[#141417] border border-zinc-800 focus-within:border-zinc-600">
         <button
@@ -190,7 +190,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "alex_v1_engine_state";
+    const STORAGE_KEY = "alex_v1_refined_state";
     let sessions = [];
     let currentSessionId = null;
     let isGenerating = false;
@@ -216,38 +216,39 @@
 
     // ===== VOZ MASCULINA EN ESPAÑOL =====
     let selectedMaleVoice = null;
-    let malePitchFallback = 0.8;
+    let malePitchFallback = 0.78;
 
     function pickMaleSpanishVoice() {
       if (!("speechSynthesis" in window)) return;
       const voices = window.speechSynthesis.getVoices();
       const spanishVoices = voices.filter((v) => v.lang.toLowerCase().startsWith("es"));
 
-      const maleKeywords = [
+      const maleHints = [
         "jorge", "diego", "carlos", "alejandro", "pablo", "enrique",
         "alonso", "mateo", "antonio", "juan", "raul", "raúl", "javier",
-        "andres", "andrés", "luis", "miguel", "male", "hombre", "man"
+        "andres", "andrés", "luis", "miguel", "david", "male", "hombre", "man"
       ];
-      const femaleKeywords = [
+      const femaleHints = [
         "sofia", "sofía", "lucia", "lucía", "camila", "valentina",
         "elena", "maria", "maría", "paulina", "monica", "mónica",
-        "isabella", "laura", "female", "mujer", "woman"
+        "isabella", "laura", "sabina", "female", "mujer", "woman"
       ];
 
       const explicitMale = spanishVoices.find((v) => {
         const name = v.name.toLowerCase();
-        return maleKeywords.some((k) => name.includes(k)) && !femaleKeywords.some((f) => name.includes(f));
+        return maleHints.some((k) => name.includes(k)) && !femaleHints.some((f) => name.includes(f));
       });
 
       if (explicitMale) {
         selectedMaleVoice = explicitMale;
-        malePitchFallback = 0.9;
+        malePitchFallback = 0.88;
       } else if (spanishVoices.length > 0) {
-        selectedMaleVoice = spanishVoices[spanishVoices.length - 1];
-        malePitchFallback = 0.76;
+        const nonFemale = spanishVoices.find((v) => !femaleHints.some((f) => v.name.toLowerCase().includes(f)));
+        selectedMaleVoice = nonFemale || spanishVoices[spanishVoices.length - 1];
+        malePitchFallback = 0.75;
       } else {
         selectedMaleVoice = voices[0] || null;
-        malePitchFallback = 0.76;
+        malePitchFallback = 0.75;
       }
     }
 
@@ -297,22 +298,23 @@
     }
 
     function createNewSession() {
-      const id = "v1_" + Date.now();
+      const id = "alex_v1_" + Date.now();
       const session = {
         id,
         title: "Nueva conversación",
         updatedAt: Date.now(),
         projectState: {
-          windowTitle: "Alex V1",
+          windowTitle: "Alex",
           modules: [],
+          customTabs: [],
           customControls: [],
-          smoothStep: 1.0
+          pace: 1.0
         },
         messages: [
           {
             role: "assistant",
             thinking: "",
-            explanation: "Hola. Dime qué ventana, pestañas, controles o sistemas quieres construir para tu versión 1 y los vamos armando paso a paso.",
+            explanation: "Hola. Dime qué ventana, pestañas o controles quieres crear o mejorar para tu versión 1 y los armamos con precisión.",
             code: ""
           }
         ]
@@ -480,12 +482,12 @@
       messagesList.scrollTop = messagesList.scrollHeight;
     }
 
-    // ===== MOTOR DE RAZONAMIENTO Y CONSTRUCCIÓN LUAU (VERSIÓN 1) =====
-    const V1_MODULES = {
+    // ===== MÓDULOS LUAU DE ALTA PROFUNDIDAD (VERSIÓN 1) =====
+    const MODULE_BUILDERS = {
       fly: (winTitle) => `local FlyTab = MainSection:Tab({ Title = "Fly", Icon = "solar:rocket-bold" })
 local flyEnabled = false
-local flySpeed = 62
-local flyVerticalSpeed = 45
+local flySpeed = 64
+local flyVerticalSpeed = 46
 local flyConn = nil
 local flyPadGui = nil
 
@@ -646,14 +648,14 @@ FlyTab:Toggle({
 FlyTab:Slider({
     Title = "Velocidad Horizontal",
     Step = 1,
-    Value = { Min = 15, Max = 350, Default = 62 },
+    Value = { Min = 15, Max = 350, Default = 64 },
     Callback = function(v) flySpeed = v end
 })
 
 FlyTab:Slider({
     Title = "Velocidad Vertical",
     Step = 1,
-    Value = { Min = 10, Max = 200, Default = 45 },
+    Value = { Min = 10, Max = 200, Default = 46 },
     Callback = function(v) flyVerticalSpeed = v end
 })
 
@@ -661,7 +663,7 @@ FlyTab:Button({
     Title = "Detener Fly",
     Callback = function()
         stopFly()
-        notify("${winTitle}", "Fly detenido con limpieza de estado.")
+        notify("${winTitle}", "Fly detenido correctamente.")
     end
 })`,
 
@@ -1248,69 +1250,200 @@ CtrlTab:Keybind({
 })`
     };
 
-    function isPureConversation(text) {
+    function isPureChat(text) {
       const clean = text.toLowerCase().replace(/[¿?¡!.,]/g, "").trim();
-      const greetings = [
-        "hola", "hola alex", "hola alexa", "buenas", "buenos dias",
-        "buenas tardes", "buenas noches", "hey", "que tal", "como estas",
-        "estas ahi", "me escuchas", "prueba", "probando", "gracias", "ok", "vale"
+      const chatPhrases = [
+        "hola", "hola alex", "buenas", "buenos dias", "buenos días",
+        "buenas tardes", "buenas noches", "hey", "que tal", "qué tal",
+        "como estas", "cómo estás", "me escuchas", "estas ahi", "estás ahí",
+        "prueba", "probando", "gracias", "ok", "vale", "perfecto"
       ];
-      if (greetings.includes(clean)) return true;
+      if (chatPhrases.includes(clean)) return true;
 
-      const buildWords = [
+      const buildKeywords = [
         "crea", "crear", "haz", "hacer", "pon", "poner", "agrega", "agregar",
-        "añade", "añadir", "mejora", "mejorar", "window", "ventana", "tab",
-        "pestaña", "fly", "volar", "speed", "velocidad", "under", "mapa",
-        "aim", "fov", "shoot", "disparo", "esp", "visual", "kill", "hitbox",
-        "combate", "delete", "martillo", "estructura", "avatar", "headless",
-        "audio", "sonido", "boton", "botón", "toggle", "slider", "control",
-        "script", "hub", "menu", "menú"
+        "añade", "añadir", "mejora", "mejorar", "cambia", "cambiar", "quita",
+        "window", "ventana", "tab", "pestaña", "fly", "volar", "speed",
+        "velocidad", "under", "mapa", "aim", "fov", "shoot", "disparo",
+        "esp", "visual", "kill", "hitbox", "combate", "delete", "martillo",
+        "estructura", "avatar", "headless", "audio", "sonido", "boton", "botón",
+        "toggle", "slider", "dropdown", "input", "keybind", "control", "script",
+        "hub", "menu", "menú"
       ];
-      return !buildWords.some((w) => clean.includes(w));
+      return !buildKeywords.some((k) => clean.includes(k));
     }
 
-    function planAndBuildV1(promptText, session) {
+    function extractExplicitTitle(promptText) {
+      const patterns = [
+        /(?:window|ventana|hub|menu|menú|llamad[oa]|nombre)\s+(?:de\s+|con\s+nombre\s+)?["']?([a-zA-Z0-9 _-]{2,28})["']?/i
+      ];
+      const stopWords = new Set([
+        "que", "con", "para", "un", "una", "el", "la", "los", "las", "de",
+        "del", "en", "y", "por", "bien", "mejor", "mas", "más", "solo", "solamente"
+      ]);
+      for (const p of patterns) {
+        const m = promptText.match(p);
+        if (m && m[1]) {
+          const candidate = m[1].trim();
+          const words = candidate.toLowerCase().split(/\s+/);
+          if (words.length === 1 && stopWords.has(words[0])) continue;
+          return candidate;
+        }
+      }
+      return null;
+    }
+
+    function extractRequestedModules(q) {
+      const found = [];
+      const add = (key) => {
+        if (!found.includes(key)) found.push(key);
+      };
+
+      const fullPack = q.includes("todo") || q.includes("completo") || q.includes("maximo") || q.includes("máximo") || q.includes("version 1") || q.includes("versión 1");
+
+      if (fullPack || q.includes("fly") || q.includes("volar")) add("fly");
+      if (fullPack || q.includes("speed") || q.includes("velocidad")) add("speed");
+      if (fullPack || q.includes("under") || q.includes("debajo") || q.includes("mapa")) add("undermap");
+      if (fullPack || q.includes("aim") || q.includes("fov") || q.includes("shoot") || q.includes("disparo")) add("aimbot");
+      if (fullPack || q.includes("esp") || q.includes("visual")) add("esp");
+      if (fullPack || q.includes("kill") || q.includes("hitbox") || q.includes("combate")) add("combat");
+      if (fullPack || q.includes("delete") || q.includes("martillo") || q.includes("estructura")) add("structures");
+      if (fullPack || q.includes("headless") || q.includes("avatar") || q.includes("audio") || q.includes("sonido")) add("avatar");
+      if (fullPack || q.includes("boton") || q.includes("botón") || q.includes("toggle") || q.includes("slider") || q.includes("control") || q.includes("input") || q.includes("keybind")) add("controls");
+
+      return found;
+    }
+
+    function extractCustomControls(promptText) {
+      const controls = [];
+      const q = promptText.toLowerCase();
+
+      const buttonMatches = [...promptText.matchAll(/(?:bot[oó]n|button)\s+(?:llamad[oa]\s+|de\s+|para\s+)?["']?([a-zA-Z0-9 _-]{2,26})["']?/gi)];
+      buttonMatches.forEach((m) => {
+        const label = m[1].trim();
+        if (!["que", "con", "para", "un", "una", "y", "de"].includes(label.toLowerCase())) {
+          controls.push({ kind: "Button", title: label });
+        }
+      });
+
+      const toggleMatches = [...promptText.matchAll(/(?:toggle|interruptor|switch)\s+(?:llamad[oa]\s+|de\s+|para\s+)?["']?([a-zA-Z0-9 _-]{2,26})["']?/gi)];
+      toggleMatches.forEach((m) => {
+        const label = m[1].trim();
+        if (!["que", "con", "para", "un", "una", "y", "de"].includes(label.toLowerCase())) {
+          controls.push({ kind: "Toggle", title: label });
+        }
+      });
+
+      if (q.includes("slider") || q.includes("deslizador")) {
+        controls.push({ kind: "Slider", title: "Ajuste Numérico" });
+      }
+      if (q.includes("dropdown") || q.includes("desplegable")) {
+        controls.push({ kind: "Dropdown", title: "Selección" });
+      }
+      if (q.includes("colorpicker") || q.includes("color")) {
+        controls.push({ kind: "Colorpicker", title: "Color" });
+      }
+
+      return controls;
+    }
+
+    function buildCustomControlsBlock(winTitle, customControls) {
+      if (!customControls || customControls.length === 0) return "";
+      const lines = [
+        `local CustomTab = MainSection:Tab({ Title = "Personalizado", Icon = "solar:widget-add-bold" })`
+      ];
+
+      customControls.forEach((ctrl, idx) => {
+        if (ctrl.kind === "Button") {
+          lines.push(`CustomTab:Button({
+    Title = "${ctrl.title}",
+    Callback = function()
+        notify("${winTitle}", "Ejecutado: ${ctrl.title}")
+    end
+})`);
+        } else if (ctrl.kind === "Toggle") {
+          lines.push(`CustomTab:Toggle({
+    Title = "${ctrl.title}",
+    Value = false,
+    Callback = function(v)
+        notify("${winTitle}", "${ctrl.title}: " .. tostring(v))
+    end
+})`);
+        } else if (ctrl.kind === "Slider") {
+          lines.push(`CustomTab:Slider({
+    Title = "${ctrl.title}",
+    Step = 1,
+    Value = { Min = 1, Max = 100, Default = 50 },
+    Callback = function(v)
+        notify("${winTitle}", "${ctrl.title}: " .. tostring(v))
+    end
+})`);
+        } else if (ctrl.kind === "Dropdown") {
+          lines.push(`CustomTab:Dropdown({
+    Title = "${ctrl.title}",
+    Values = { "Opción 1", "Opción 2", "Opción 3" },
+    Value = "Opción 1",
+    Callback = function(v)
+        notify("${winTitle}", "${ctrl.title}: " .. tostring(v))
+    end
+})`);
+        } else if (ctrl.kind === "Colorpicker") {
+          lines.push(`CustomTab:Colorpicker({
+    Title = "${ctrl.title}",
+    Default = Color3.fromRGB(255, 255, 255),
+    Callback = function(c)
+        notify("${winTitle}", "Color actualizado.")
+    end
+})`);
+        }
+      });
+
+      return lines.join("\n\n");
+    }
+
+    function planAndGenerate(promptText, session) {
       const q = promptText.toLowerCase();
       const st = session.projectState || {
-        windowTitle: "Alex V1",
+        windowTitle: "Alex",
         modules: [],
+        customTabs: [],
         customControls: [],
-        smoothStep: 1.0
+        pace: 1.0
       };
 
-      const titleMatch = promptText.match(/(?:window|ventana|hub|menu|menú|llamad[oa]|nombre)\s+["']?([a-zA-Z0-9 _-]{2,26})["']?/i);
-      if (titleMatch && titleMatch[1]) {
-        const candidate = titleMatch[1].trim();
-        const excluded = ["de", "con", "para", "que", "un", "una", "en", "y", "por", "bien", "mejor"];
-        if (!excluded.includes(candidate.toLowerCase())) {
-          st.windowTitle = candidate;
-        }
+      const explicitTitle = extractExplicitTitle(promptText);
+      if (explicitTitle) {
+        st.windowTitle = explicitTitle;
       }
 
-      if (q.includes("mas lento") || q.includes("más lento") || q.includes("suave")) {
-        st.smoothStep = 1.4;
+      if (q.includes("mas lento") || q.includes("más lento") || q.includes("despacio")) {
+        st.pace = 1.45;
+      } else if (q.includes("mas rapido") || q.includes("más rápido") || q.includes("rapido") || q.includes("rápido")) {
+        st.pace = 0.72;
       }
 
-      const includeModule = (modKey) => {
-        if (!st.modules.includes(modKey)) {
-          st.modules.push(modKey);
+      const isAddOrModify = q.includes("agrega") || q.includes("agregar") || q.includes("añade") || q.includes("añadir") || q.includes("mejora") || q.includes("mejorar") || q.includes("pon") || q.includes("poner") || q.includes("cambia") || q.includes("cambiar");
+
+      const requestedModules = extractRequestedModules(q);
+      const requestedControls = extractCustomControls(promptText);
+
+      if (isAddOrModify) {
+        requestedModules.forEach((m) => {
+          if (!st.modules.includes(m)) st.modules.push(m);
+        });
+        requestedControls.forEach((c) => {
+          const exists = st.customControls.some((x) => x.kind === c.kind && x.title.toLowerCase() === c.title.toLowerCase());
+          if (!exists) st.customControls.push(c);
+        });
+      } else {
+        if (requestedModules.length > 0) {
+          st.modules = requestedModules;
+        } else if (requestedControls.length > 0) {
+          st.modules = [];
+        } else {
+          st.modules = ["fly", "speed", "undermap", "aimbot", "esp", "combat", "structures", "avatar", "controls"];
         }
-      };
-
-      const wantsBroad = q.includes("todo") || q.includes("completo") || q.includes("maximo") || q.includes("máximo") || q.includes("version 1") || q.includes("versión 1");
-
-      if (wantsBroad || q.includes("fly") || q.includes("volar")) includeModule("fly");
-      if (wantsBroad || q.includes("speed") || q.includes("velocidad")) includeModule("speed");
-      if (wantsBroad || q.includes("under") || q.includes("debajo") || q.includes("mapa")) includeModule("undermap");
-      if (wantsBroad || q.includes("aim") || q.includes("fov") || q.includes("shoot") || q.includes("disparo")) includeModule("aimbot");
-      if (wantsBroad || q.includes("esp") || q.includes("visual")) includeModule("esp");
-      if (wantsBroad || q.includes("kill") || q.includes("hitbox") || q.includes("combate")) includeModule("combat");
-      if (wantsBroad || q.includes("delete") || q.includes("martillo") || q.includes("estructura")) includeModule("structures");
-      if (wantsBroad || q.includes("headless") || q.includes("avatar") || q.includes("audio") || q.includes("sonido")) includeModule("avatar");
-      if (q.includes("boton") || q.includes("botón") || q.includes("toggle") || q.includes("slider") || q.includes("control")) includeModule("controls");
-
-      if (st.modules.length === 0) {
-        ["fly", "speed", "undermap", "aimbot", "esp", "combat", "structures", "avatar", "controls"].forEach(includeModule);
+        st.customControls = requestedControls;
       }
 
       session.projectState = st;
@@ -1396,54 +1529,58 @@ local MainSection = Window:Section({
     Opened = true
 })`;
 
-      const builtModules = st.modules
-        .map((mKey) => (V1_MODULES[mKey] ? V1_MODULES[mKey](st.windowTitle) : ""))
+      const modSections = st.modules
+        .map((key) => (MODULE_BUILDERS[key] ? MODULE_BUILDERS[key](st.windowTitle) : ""))
         .filter(Boolean);
 
-      const footer = `notify("${st.windowTitle}", "Versión 1 iniciada con " .. tostring(${st.modules.length}) .. " sistemas.")`;
+      const customSection = buildCustomControlsBlock(st.windowTitle, st.customControls);
+      if (customSection) modSections.push(customSection);
 
-      const fullCode = [header, ...builtModules, footer].join("\n\n");
+      const totalFeatures = st.modules.length + st.customControls.length;
+      const footer = `notify("${st.windowTitle}", "Versión 1 cargada con " .. tostring(${totalFeatures}) .. " bloques activos.")`;
+
+      const fullCode = [header, ...modSections, footer].join("\n\n");
       const totalLines = fullCode.split("\n").length;
 
       const thinking = [
-        `1. Analizando orden: "${promptText}"`,
-        `2. Conservando estado de "${st.windowTitle}" y preparando ${st.modules.length} sistema(s) en pestañas separadas.`,
-        `3. Ensamblando ${totalLines} líneas de Luau con validación de personaje, cámara y limpieza de conexiones.`
+        `1. Analizando petición: "${promptText}"`,
+        `2. Aplicando ventana "${st.windowTitle}" con ${st.modules.length} módulo(s) y ${st.customControls.length} control(es) pedido(s) sin relleno extra.`,
+        `3. Generando ${totalLines} líneas de Luau con validación de estado y limpieza segura.`
       ].join("\n");
 
-      const explanation = `Listo. Organicé tu versión 1 bajo "${st.windowTitle}" con ${st.modules.length} pestañas funcionales y ${totalLines} líneas de código Luau limpias y listas para usar.`;
+      const explanation = `Listo. Construí tu versión 1 bajo "${st.windowTitle}" con ${st.modules.length} sistema(s) y ${st.customControls.length} control(es) a medida en ${totalLines} líneas de Luau.`;
 
       return {
         thinking,
         explanation,
         code: fullCode,
-        pace: st.smoothStep
+        pace: st.pace
       };
     }
 
-    function respondToUser(text, session) {
-      if (isPureConversation(text)) {
+    function generateAssistantResponse(text, session) {
+      if (isPureChat(text)) {
         const q = text.toLowerCase();
         if (q.includes("hola") || q.includes("buenas")) {
           return {
             thinking: "",
-            explanation: "Hola, aquí estoy. Dime qué ventana, pestañas o funciones quieres construir para tu versión 1 y lo vamos armando por partes.",
+            explanation: "Hola, aquí estoy. Dime qué ventana, pestañas o controles quieres armar para tu versión 1 y lo vamos construyendo con orden.",
             code: "",
             pace: 1.0
           };
         }
         return {
           thinking: "",
-          explanation: "Te escucho claro. Cuéntame qué sistema o control quieres crear o mejorar y lo vamos construyendo con orden.",
+          explanation: "Te escucho claro. Indícame qué quieres crear o mejorar y lo armamos paso a paso.",
           code: "",
           pace: 1.0
         };
       }
-      return planAndBuildV1(text, session);
+      return planAndGenerate(text, session);
     }
 
     // ===== ESCRITURA GRADUAL Y ORDENADA =====
-    async function renderGradually(session, replyObj, speakAfter) {
+    async function streamAssistantReply(session, replyObj, speakAfter) {
       isGenerating = true;
       const pace = replyObj.pace || 1.0;
       const msg = {
@@ -1459,7 +1596,7 @@ local MainSection = Window:Section({
         for (const line of replyObj.thinking.split("\n")) {
           msg.thinking += (msg.thinking ? "\n" : "") + line;
           renderMessages();
-          await new Promise((r) => setTimeout(r, 260 * pace));
+          await new Promise((r) => setTimeout(r, 250 * pace));
         }
       }
 
@@ -1468,7 +1605,7 @@ local MainSection = Window:Section({
         for (let i = 0; i < words.length; i++) {
           msg.explanation += (i > 0 ? " " : "") + words[i];
           renderMessages();
-          await new Promise((r) => setTimeout(r, 45 * pace));
+          await new Promise((r) => setTimeout(r, 42 * pace));
         }
       }
 
@@ -1478,7 +1615,7 @@ local MainSection = Window:Section({
         for (let i = 0; i < lines.length; i += step) {
           msg.code += (msg.code ? "\n" : "") + lines.slice(i, i + step).join("\n");
           renderMessages();
-          await new Promise((r) => setTimeout(r, 48 * pace));
+          await new Promise((r) => setTimeout(r, 46 * pace));
         }
       }
 
@@ -1494,7 +1631,7 @@ local MainSection = Window:Section({
       }
     }
 
-    async function sendUserMessage(text, fromVoiceLoop = false) {
+    async function handleUserPrompt(text, fromVoiceLoop = false) {
       const clean = text.trim();
       if (!clean || isGenerating) return;
       const session = getCurrentSession();
@@ -1509,12 +1646,12 @@ local MainSection = Window:Section({
       renderSessionsDrawer();
       renderMessages();
 
-      const reply = respondToUser(clean, session);
-      await renderGradually(session, reply, fromVoiceLoop);
+      const reply = generateAssistantResponse(clean, session);
+      await streamAssistantReply(session, reply, fromVoiceLoop);
     }
 
     // ===== BARRA INFERIOR: DICTADO + MODO VOZ CONTINUO / ENVIAR =====
-    function updateActionButton() {
+    function syncActionButton() {
       const hasText = chatInput.value.trim().length > 0;
       if (hasText) {
         voiceIcon.classList.add("hidden");
@@ -1528,7 +1665,7 @@ local MainSection = Window:Section({
     chatInput.addEventListener("input", () => {
       chatInput.style.height = "auto";
       chatInput.style.height = Math.min(chatInput.scrollHeight, 144) + "px";
-      updateActionButton();
+      syncActionButton();
     });
 
     actionBtn.addEventListener("click", () => {
@@ -1536,8 +1673,8 @@ local MainSection = Window:Section({
       if (text.length > 0) {
         chatInput.value = "";
         chatInput.style.height = "auto";
-        updateActionButton();
-        sendUserMessage(text, false);
+        syncActionButton();
+        handleUserPrompt(text, false);
       } else {
         startContinuousVoiceMode();
       }
@@ -1549,8 +1686,8 @@ local MainSection = Window:Section({
       if (text) {
         chatInput.value = "";
         chatInput.style.height = "auto";
-        updateActionButton();
-        sendUserMessage(text, false);
+        syncActionButton();
+        handleUserPrompt(text, false);
       }
     });
 
@@ -1621,9 +1758,9 @@ local MainSection = Window:Section({
           renderSessionsDrawer();
           renderMessages();
 
-          const reply = respondToUser(spoken, session);
+          const reply = generateAssistantResponse(spoken, session);
           voiceLiveTranscript.textContent = reply.explanation;
-          await renderGradually(session, reply, true);
+          await streamAssistantReply(session, reply, true);
         }
         if (voiceModeActive) {
           listenOnceInContinuousMode();
@@ -1685,7 +1822,7 @@ local MainSection = Window:Section({
     document.getElementById("closeSidebarBtn").addEventListener("click", () => chatsDrawer.classList.add("-translate-x-full"));
 
     loadSessions();
-    updateActionButton();
+    syncActionButton();
   </script>
 </body>
 </html>
