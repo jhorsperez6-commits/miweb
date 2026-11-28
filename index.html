@@ -54,7 +54,7 @@
 
     <div class="flex items-center gap-1.5 flex-wrap">
       <button id="commentsBtn" type="button" class="px-2.5 py-1.5 text-xs rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-200 hover:bg-zinc-800">
-        Comentarios
+        Comentarios <span id="commentsCountBadge" class="ml-1 text-[10px] text-zinc-400">0</span>
       </button>
       <button id="accountBtn" type="button" class="px-2.5 py-1.5 text-xs rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-200 hover:bg-zinc-800">
         Cuenta
@@ -86,7 +86,7 @@
   <section id="authView" class="hidden flex-1 max-w-md w-full mx-auto px-4 py-10 flex flex-col justify-center space-y-6">
     <div class="space-y-1.5">
       <h1 class="text-xl font-semibold text-white">Guardado de cuenta</h1>
-      <p class="text-xs text-zinc-400 leading-relaxed">Inicia sesión o crea tu usuario para guardar tus opciones, conversaciones y comentarios en tu cuenta.</p>
+      <p class="text-xs text-zinc-400 leading-relaxed">Inicia sesión o crea tu usuario. Las cuentas y comentarios se autoguardan y pasan a la segunda web.</p>
     </div>
 
     <div class="flex gap-2 p-1 rounded-xl bg-zinc-900 border border-zinc-800 text-xs">
@@ -115,7 +115,7 @@
     <div class="flex items-center justify-between gap-2">
       <div>
         <h1 class="text-lg font-semibold text-white">Comentarios</h1>
-        <p class="text-xs text-zinc-400 mt-0.5">Guardados en tu cuenta para conectar luego con la aplicación de comentarios.</p>
+        <p class="text-xs text-zinc-400 mt-0.5">Se envían automáticamente a la segunda web para que los leas ahí.</p>
       </div>
       <button id="closeCommentsBtn" type="button" class="px-3 py-1.5 text-xs rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-300 hover:bg-zinc-800 shrink-0">
         Volver
@@ -125,13 +125,34 @@
     <form id="commentForm" class="p-4 rounded-2xl bg-[#111114] border border-zinc-800 space-y-3">
       <label for="commentTextarea" class="block text-xs text-zinc-300">Deja tu comentario o función pendiente</label>
       <textarea id="commentTextarea" rows="3" placeholder="Ej. Falta agregar opción de Aimbot, Hitbox o blabla..." class="w-full p-3 rounded-xl bg-zinc-950 border border-zinc-800 text-sm text-white focus:outline-none focus:border-zinc-600"></textarea>
-      <div class="flex items-center justify-between gap-2">
-        <span id="commentStatus" class="text-xs text-zinc-400">Listo para guardar en tu cuenta.</span>
-        <button type="submit" class="px-4 py-2 rounded-xl bg-white text-black text-xs font-semibold hover:bg-zinc-200 shrink-0">
-          Guardar comentario
-        </button>
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <span id="commentStatus" class="text-xs text-zinc-400">Autoguardado activo hacia la segunda web.</span>
+        <div class="flex items-center gap-2">
+          <button id="copyCommentsJsonBtn" type="button" class="px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-200 text-xs hover:bg-zinc-800">
+            Copiar JSON
+          </button>
+          <button id="downloadCommentsJsonBtn" type="button" class="px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-200 text-xs hover:bg-zinc-800">
+            Descargar JSON
+          </button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-white text-black text-xs font-semibold hover:bg-zinc-200">
+            Enviar comentario
+          </button>
+        </div>
       </div>
     </form>
+
+    <div class="p-4 rounded-2xl bg-[#111114] border border-zinc-800 space-y-2.5">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-medium text-zinc-300">Envío externo opcional (Webhook / API)</span>
+        <span id="webhookStatus" class="text-[11px] text-zinc-400">Listo</span>
+      </div>
+      <div class="flex gap-2 flex-col sm:flex-row">
+        <input id="webhookUrlInput" type="url" placeholder="https://tu-otra-app.ejemplo/api/comentarios" class="flex-1 px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-xs text-white focus:outline-none focus:border-zinc-600" />
+        <button id="sendWebhookBtn" type="button" class="px-4 py-2 rounded-xl bg-zinc-800 text-white text-xs font-medium hover:bg-zinc-700 shrink-0">
+          Enviar lote
+        </button>
+      </div>
+    </div>
 
     <div id="commentsList" class="space-y-2.5"></div>
   </section>
@@ -139,14 +160,20 @@
   <!-- VISTA 1: INICIO (Opciones y guardado de cuenta) -->
   <main id="homeView" class="hidden flex-1 max-w-4xl w-full mx-auto px-4 py-5 flex flex-col justify-between space-y-6">
     <div class="space-y-4">
-      <div class="flex items-start justify-between gap-3">
+      <div class="flex items-start justify-between gap-3 flex-wrap">
         <div>
           <h1 class="text-lg font-semibold text-white">Opciones</h1>
-          <p class="text-xs text-zinc-400 mt-0.5">Lista de opciones y guardado de cuenta activo.</p>
+          <p class="text-xs text-zinc-400 mt-0.5">Lista de opciones disponibles, pendientes y autoguardado de cuenta.</p>
         </div>
         <span id="accountSavedPill" class="text-[11px] px-2.5 py-1 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-300 shrink-0">
-          Cuenta guardada
+          Cuenta autoguardada
         </span>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap text-xs">
+        <button type="button" data-filter="all" class="opt-filter-btn px-3 py-1.5 rounded-xl bg-white text-black font-medium">Todas</button>
+        <button type="button" data-filter="available" class="opt-filter-btn px-3 py-1.5 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-300 hover:bg-zinc-800">Disponibles</button>
+        <button type="button" data-filter="pending" class="opt-filter-btn px-3 py-1.5 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-300 hover:bg-zinc-800">Pendientes</button>
       </div>
 
       <div id="optionsCatalogGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
@@ -225,8 +252,10 @@
   </div>
 
   <script>
-    const USERS_KEY = "alex_v2_users";
-    const SESSION_USER_KEY = "alex_v2_active_user";
+    const USERS_KEY = "alex_v3_users";
+    const SESSION_USER_KEY = "alex_v3_active_user";
+    const SHARED_COMMENTS_KEY = "alex_shared_inbox_comments";
+    const SHARED_ACCOUNTS_KEY = "alex_shared_inbox_accounts";
 
     const OPTIONS_LIST = [
       { id: "aimbot", title: "Aimbot", status: "No ingresada", desc: "Pendiente de ingreso · Deja comentario para agregar." },
@@ -234,6 +263,8 @@
       { id: "fly", title: "Fly", status: "Disponible", desc: "Desplazamiento aéreo con velocidad configurable." },
       { id: "speed", title: "Speed", status: "Disponible", desc: "Ajuste de velocidad de movimiento del personaje." },
       { id: "undermap", title: "Under Map", status: "Disponible", desc: "Desplazamiento bajo el mapa con profundidad ajustable." },
+      { id: "noclip", title: "Noclip", status: "Disponible", desc: "Atravesar colisiones del personaje de forma segura." },
+      { id: "utility", title: "Jump y Anti-AFK", status: "Disponible", desc: "Salto ajustable y prevención de desconexión por inactividad." },
       { id: "structures", title: "Estructuras", status: "Disponible", desc: "Herramienta delete y restauración de piezas." },
       { id: "avatar", title: "Avatar", status: "Disponible", desc: "Opciones visuales del personaje como headless." },
       { id: "killall", title: "Kill All", status: "No ingresada", desc: "Pendiente de ingreso · Registra tu comentario." },
@@ -245,6 +276,8 @@
     let sessions = [];
     let currentSessionId = null;
     let comments = [];
+    let webhookUrl = "";
+    let optionsFilter = "all";
     let isGenerating = false;
     let voiceModeActive = false;
     let liveRecognition = null;
@@ -260,6 +293,7 @@
     const backHomeBtn = document.getElementById("backHomeBtn");
     const newChatBtn = document.getElementById("newChatBtn");
     const commentsBtn = document.getElementById("commentsBtn");
+    const commentsCountBadge = document.getElementById("commentsCountBadge");
     const accountBtn = document.getElementById("accountBtn");
     const activeUserBadge = document.getElementById("activeUserBadge");
     const accountSavedPill = document.getElementById("accountSavedPill");
@@ -325,7 +359,7 @@
       window.speechSynthesis.speak(utter);
     }
 
-    // ===== CUENTA, SESIONES Y COMENTARIOS =====
+    // ===== CUENTA, SESIONES Y BANDEJA COMPARTIDA =====
     function loadUsers() {
       try {
         users = JSON.parse(localStorage.getItem(USERS_KEY) || "[]");
@@ -338,8 +372,40 @@
       localStorage.setItem(USERS_KEY, JSON.stringify(users));
     }
 
+    function syncAccountToShared(username, pin, createdAt) {
+      let shared = [];
+      try {
+        shared = JSON.parse(localStorage.getItem(SHARED_ACCOUNTS_KEY) || "[]");
+      } catch {
+        shared = [];
+      }
+      const idx = shared.findIndex((u) => u.username.toLowerCase() === username.toLowerCase());
+      const item = { username, pin, createdAt };
+      if (idx >= 0) {
+        shared[idx] = item;
+      } else {
+        shared.unshift(item);
+      }
+      localStorage.setItem(SHARED_ACCOUNTS_KEY, JSON.stringify(shared));
+    }
+
+    function pushCommentToShared(entry) {
+      let shared = [];
+      try {
+        shared = JSON.parse(localStorage.getItem(SHARED_COMMENTS_KEY) || "[]");
+      } catch {
+        shared = [];
+      }
+      shared.unshift(entry);
+      localStorage.setItem(SHARED_COMMENTS_KEY, JSON.stringify(shared));
+    }
+
     function userDataKey(suffix) {
-      return `alex_v2_${activeUser.toLowerCase()}_${suffix}`;
+      return `alex_v3_${activeUser.toLowerCase()}_${suffix}`;
+    }
+
+    function updateCommentsBadge() {
+      commentsCountBadge.textContent = String(comments.length);
     }
 
     function renderOptionsCatalog() {
@@ -347,7 +413,14 @@
       if (!grid) return;
       grid.innerHTML = "";
 
-      OPTIONS_LIST.forEach((opt) => {
+      const filtered = OPTIONS_LIST.filter((opt) => {
+        const isPending = opt.status !== "Disponible";
+        if (optionsFilter === "available") return !isPending;
+        if (optionsFilter === "pending") return isPending;
+        return true;
+      });
+
+      filtered.forEach((opt) => {
         const isPending = opt.status !== "Disponible";
         const card = document.createElement("div");
         card.className = "p-4 rounded-2xl bg-[#111114] border border-zinc-800 flex flex-col justify-between gap-2";
@@ -392,6 +465,19 @@
       });
     }
 
+    document.querySelectorAll(".opt-filter-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        optionsFilter = btn.dataset.filter || "all";
+        document.querySelectorAll(".opt-filter-btn").forEach((b) => {
+          const active = b.dataset.filter === optionsFilter;
+          b.className = active
+            ? "opt-filter-btn px-3 py-1.5 rounded-xl bg-white text-black font-medium"
+            : "opt-filter-btn px-3 py-1.5 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-300 hover:bg-zinc-800";
+        });
+        renderOptionsCatalog();
+      });
+    });
+
     function loadUserData() {
       if (!activeUser) return;
       try {
@@ -404,10 +490,14 @@
       } catch {
         comments = [];
       }
+      webhookUrl = localStorage.getItem(userDataKey("webhook")) || "";
+      document.getElementById("webhookUrlInput").value = webhookUrl;
+
       currentSessionId = sessions[0]?.id || null;
       activeUserBadge.textContent = activeUser;
       activeUserBadge.classList.remove("hidden");
-      accountSavedPill.textContent = `Cuenta: ${activeUser} · Guardado`;
+      accountSavedPill.textContent = `Cuenta: ${activeUser} · Autoguardado`;
+      updateCommentsBadge();
       renderOptionsCatalog();
     }
 
@@ -415,6 +505,8 @@
       if (!activeUser) return;
       localStorage.setItem(userDataKey("sessions"), JSON.stringify(sessions));
       localStorage.setItem(userDataKey("comments"), JSON.stringify(comments));
+      localStorage.setItem(userDataKey("webhook"), webhookUrl);
+      updateCommentsBadge();
     }
 
     function showView(viewId) {
@@ -449,7 +541,7 @@
       const list = document.getElementById("commentsList");
       list.innerHTML = "";
       if (comments.length === 0) {
-        list.innerHTML = `<p class="text-xs text-zinc-500">Aún no hay comentarios guardados.</p>`;
+        list.innerHTML = `<p class="text-xs text-zinc-500">Los comentarios que envíes se pasan automáticamente a la segunda web.</p>`;
         return;
       }
       comments.forEach((c) => {
@@ -469,16 +561,18 @@
     function addComment(text, autoNote = false) {
       const clean = text.trim();
       if (!clean || !activeUser) return;
-      comments.unshift({
+      const entry = {
         id: "cmt_" + Date.now(),
         user: activeUser,
         text: clean,
         date: new Date().toLocaleString("es-ES")
-      });
+      };
+      comments.unshift(entry);
+      pushCommentToShared(entry);
       saveUserData();
       renderCommentsList();
       if (!autoNote) {
-        document.getElementById("commentStatus").textContent = "Guardado en tu cuenta.";
+        document.getElementById("commentStatus").textContent = "Enviado a la segunda web.";
       }
     }
 
@@ -490,7 +584,55 @@
       ta.value = "";
     });
 
-    // ===== AUTENTICACIÓN =====
+    document.getElementById("copyCommentsJsonBtn").addEventListener("click", async () => {
+      const payload = JSON.stringify({ user: activeUser, exportedAt: new Date().toISOString(), comments }, null, 2);
+      try {
+        await navigator.clipboard.writeText(payload);
+        document.getElementById("commentStatus").textContent = "JSON copiado al portapapeles.";
+      } catch {
+        document.getElementById("commentStatus").textContent = "No se pudo copiar automáticamente.";
+      }
+    });
+
+    document.getElementById("downloadCommentsJsonBtn").addEventListener("click", () => {
+      const payload = JSON.stringify({ user: activeUser, exportedAt: new Date().toISOString(), comments }, null, 2);
+      const blob = new Blob([payload], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `alex-comentarios-${(activeUser || "usuario").toLowerCase()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      document.getElementById("commentStatus").textContent = "Archivo JSON descargado.";
+    });
+
+    document.getElementById("webhookUrlInput").addEventListener("change", (e) => {
+      webhookUrl = e.target.value.trim();
+      saveUserData();
+    });
+
+    document.getElementById("sendWebhookBtn").addEventListener("click", async () => {
+      webhookUrl = document.getElementById("webhookUrlInput").value.trim();
+      saveUserData();
+      const statusEl = document.getElementById("webhookStatus");
+      if (!webhookUrl) {
+        statusEl.textContent = "Ingresa la URL de tu otra app primero.";
+        return;
+      }
+      statusEl.textContent = "Enviando...";
+      try {
+        const res = await fetch(webhookUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ user: activeUser, comments })
+        });
+        statusEl.textContent = res.ok ? `Enviado (${res.status})` : `Respuesta ${res.status}`;
+      } catch {
+        statusEl.textContent = "Sin conexión o bloqueo CORS (JSON listo para exportar).";
+      }
+    });
+
+    // ===== AUTENTICACIÓN CON AUTOGUARDADO =====
     const tabLoginBtn = document.getElementById("tabLoginBtn");
     const tabRegisterBtn = document.getElementById("tabRegisterBtn");
     const authSubmitBtn = document.getElementById("authSubmitBtn");
@@ -520,6 +662,7 @@
       if (!username || !pin) return;
 
       const existing = users.find((u) => u.username.toLowerCase() === username.toLowerCase());
+      const nowStr = new Date().toLocaleString("es-ES");
 
       if (authMode === "register") {
         if (existing) {
@@ -527,8 +670,9 @@
           authError.classList.remove("hidden");
           return;
         }
-        users.push({ username, pin });
+        users.push({ username, pin, createdAt: nowStr });
         saveUsers();
+        syncAccountToShared(username, pin, nowStr);
         activeUser = username;
         localStorage.setItem(SESSION_USER_KEY, activeUser);
         loadUserData();
@@ -540,6 +684,7 @@
           authError.classList.remove("hidden");
           return;
         }
+        syncAccountToShared(existing.username, existing.pin, existing.createdAt || nowStr);
         activeUser = existing.username;
         localStorage.setItem(SESSION_USER_KEY, activeUser);
         loadUserData();
@@ -575,6 +720,7 @@
         id,
         title: "Nueva conversación",
         updatedAt: Date.now(),
+        version: 0,
         projectState: {
           windowTitle: "Alex",
           modules: [],
@@ -683,7 +829,8 @@
 
             const bar = document.createElement("div");
             bar.className = "flex items-center justify-between text-xs text-zinc-400";
-            bar.innerHTML = `<span>Luau · V2 (${m.code.split("\n").length} líneas)</span>`;
+            const verLabel = m.version ? `V${m.version}` : "V1";
+            bar.innerHTML = `<span>Luau · ${verLabel} (${m.code.split("\n").length} líneas)</span>`;
 
             const copyBtn = document.createElement("button");
             copyBtn.type = "button";
@@ -890,6 +1037,97 @@ UnderTab:Slider({
     Callback = function(v) underDepth = v end
 })`,
 
+      noclip: () => `local NoclipTab = MainSection:Tab({ Title = "Noclip", Icon = "solar:ghost-bold" })
+local noclipEnabled = false
+local noclipConn = nil
+
+local function setPartsCollide(state)
+    local char = player.Character
+    if not char then return end
+    for _, part in ipairs(char:GetDescendants()) do
+        if part:IsA("BasePart") then
+            part.CanCollide = state
+        end
+    end
+end
+
+NoclipTab:Toggle({
+    Title = "Activar Noclip",
+    Value = false,
+    Callback = function(v)
+        noclipEnabled = v
+        if noclipConn then
+            noclipConn:Disconnect()
+            noclipConn = nil
+        end
+        if noclipEnabled then
+            noclipConn = RunService.Stepped:Connect(function()
+                if noclipEnabled then
+                    setPartsCollide(false)
+                end
+            end)
+        else
+            setPartsCollide(true)
+        end
+    end
+})`,
+
+      utility: () => `local UtilTab = MainSection:Tab({ Title = "Utilidad", Icon = "solar:shield-check-bold" })
+local antiAfkConn = nil
+local customJump = 50
+local jumpBoostEnabled = false
+
+UtilTab:Toggle({
+    Title = "Salto Ajustable",
+    Value = false,
+    Callback = function(v)
+        jumpBoostEnabled = v
+        local char = player.Character
+        local hum = char and char:FindFirstChildOfClass("Humanoid")
+        if hum then
+            hum.UseJumpPower = true
+            hum.JumpPower = jumpBoostEnabled and customJump or 50
+        end
+    end
+})
+
+UtilTab:Slider({
+    Title = "Potencia de Salto",
+    Step = 2,
+    Value = { Min = 50, Max = 200, Default = 75 },
+    Callback = function(v)
+        customJump = v
+        if jumpBoostEnabled then
+            local char = player.Character
+            local hum = char and char:FindFirstChildOfClass("Humanoid")
+            if hum then
+                hum.UseJumpPower = true
+                hum.JumpPower = customJump
+            end
+        end
+    end
+})
+
+UtilTab:Toggle({
+    Title = "Anti-AFK",
+    Value = false,
+    Callback = function(v)
+        if antiAfkConn then
+            antiAfkConn:Disconnect()
+            antiAfkConn = nil
+        end
+        if v then
+            antiAfkConn = player.Idled:Connect(function()
+                local vu = game:GetService("VirtualUser")
+                pcall(function()
+                    vu:CaptureController()
+                    vu:ClickButton2(Vector2.new())
+                end)
+            end)
+        end
+    end
+})`,
+
       esp: () => `local EspTab = MainSection:Tab({ Title = "ESP", Icon = "solar:eye-bold" })
 local espEnabled = false
 local espColor = Color3.fromRGB(255, 255, 255)
@@ -898,10 +1136,10 @@ local espTransp = 0.85
 local function syncEsp()
     for _, plr in ipairs(Players:GetPlayers()) do
         if plr ~= player and plr.Character then
-            local hl = plr.Character:FindFirstChild("AlexV2ESP")
+            local hl = plr.Character:FindFirstChild("AlexV3ESP")
             if espEnabled then
                 local h = hl or Instance.new("Highlight")
-                h.Name = "AlexV2ESP"
+                h.Name = "AlexV3ESP"
                 h.FillColor = espColor
                 h.FillTransparency = espTransp
                 h.OutlineColor = espColor
@@ -933,8 +1171,8 @@ EspTab:Colorpicker({
 })`,
 
       structures: () => `local StructTab = MainSection:Tab({ Title = "Estructuras", Icon = "solar:buildings-bold" })
-local vault = ReplicatedStorage:FindFirstChild("AlexV2Vault") or Instance.new("Folder")
-vault.Name = "AlexV2Vault"
+local vault = ReplicatedStorage:FindFirstChild("AlexV3Vault") or Instance.new("Folder")
+vault.Name = "AlexV3Vault"
 vault.Parent = ReplicatedStorage
 
 StructTab:Button({
@@ -1010,6 +1248,8 @@ AvatarTab:Toggle({
       if (/\bfly\b|\bvolar\b/.test(q)) add("fly");
       if (/\bspeed\b|\bvelocidad\b/.test(q)) add("speed");
       if (/\bunder\s*map\b|\bdebajo\b|\bmapa\b/.test(q)) add("undermap");
+      if (/\bnoclip\b/.test(q)) add("noclip");
+      if (/\bjump\b|\bsalto\b|\banti-?afk\b|\bafk\b/.test(q)) add("utility");
       if (/\besp\b|\bvisual\b/.test(q)) add("esp");
       if (/\bdelete\b|\bestructura\b|\bestructuras\b/.test(q)) add("structures");
       if (/\bheadless\b|\bavatar\b/.test(q)) add("avatar");
@@ -1029,7 +1269,6 @@ AvatarTab:Toggle({
         { label: "Aimbot", terms: ["aimbot", "silent aim", "auto shoot", "fov"] },
         { label: "Kill All", terms: ["kill all", "killall"] },
         { label: "Hitbox", terms: ["hitbox"] },
-        { label: "Noclip", terms: ["noclip"] },
         { label: "Teleport", terms: ["teleport", "teletransportar"] }
       ];
 
@@ -1043,7 +1282,7 @@ AvatarTab:Toggle({
       matches.forEach((m) => {
         const candidate = m[1].trim().toLowerCase();
         const isRegistered =
-          ["fly", "volar", "speed", "velocidad", "under", "undermap", "debajo", "mapa", "esp", "visual", "delete", "estructura", "estructuras", "headless", "avatar"].includes(candidate);
+          ["fly", "volar", "speed", "velocidad", "under", "undermap", "debajo", "mapa", "noclip", "jump", "salto", "afk", "antiafk", "esp", "visual", "delete", "estructura", "estructuras", "headless", "avatar"].includes(candidate);
         if (!isRegistered) {
           addMissing(m[1].trim());
         }
@@ -1064,6 +1303,14 @@ AvatarTab:Toggle({
       return buttons;
     }
 
+    function hasScriptIntent(text, foundModules, missing, foundButtons, exactTitle) {
+      if (foundModules.length > 0 || missing.length > 0 || foundButtons.length > 0 || exactTitle) {
+        return true;
+      }
+      const q = text.toLowerCase();
+      return /\b(script|escricpt|scirpt|ventana|window|hub|menu|menú|windui|luau|crea|créame|haz|arma|genera)\b/.test(q);
+    }
+
     function isGreetingOnly(text) {
       const clean = text.toLowerCase().replace(/[¿?¡!.,]/g, "").trim();
       return ["hola", "hola alex", "buenas", "buenos dias", "buenos días", "buenas tardes", "buenas noches", "hey", "que tal", "qué tal", "como estas", "cómo estás", "me escuchas", "prueba", "probando"].includes(clean);
@@ -1074,13 +1321,21 @@ AvatarTab:Toggle({
       const st = session.projectState || { windowTitle: "Alex", modules: [], customControls: [] };
 
       const exactTitle = extractExactWindowTitle(prompt);
-      if (exactTitle) {
-        st.windowTitle = exactTitle;
-      }
-
       const missing = detectUnregisteredOptions(prompt, q);
       const foundModules = detectRegisteredModules(q);
       const foundButtons = detectCustomButtons(prompt);
+
+      if (!hasScriptIntent(prompt, foundModules, missing, foundButtons, exactTitle)) {
+        return {
+          analysis: "",
+          explanation: "Recibí tu mensaje. Si quieres armar un script, dime el nombre de la ventana y qué opciones quieres (por ejemplo: Fly, Speed, Under Map, Noclip, ESP, Estructuras o Avatar); si pides una opción aún no ingresada, te avisaré para dejarla en Comentarios.",
+          code: ""
+        };
+      }
+
+      if (exactTitle) {
+        st.windowTitle = exactTitle;
+      }
 
       const isAdditive = q.includes("agrega") || q.includes("agregar") || q.includes("añade") || q.includes("añadir") || q.includes("pon") || q.includes("poner");
 
@@ -1102,7 +1357,7 @@ AvatarTab:Toggle({
 
       if (missing.length > 0 && st.modules.length === 0 && st.customControls.length === 0) {
         const missingText = missing.join(", ");
-        const msg = `Esa opción (${missingText}) todavía no ha sido ingresada. Por favor, deja tu comentario aquí o en la sección Comentarios porque luego lo enviaremos a la otra aplicación.`;
+        const msg = `Esa opción (${missingText}) todavía no ha sido ingresada. Se envió a la segunda web para revisarla; deja tu comentario en Comentarios si quieres agregar detalles.`;
         addComment(`Opción no ingresada (${missingText}) -> "${prompt}"`, true);
         return { analysis, explanation: msg, code: "" };
       }
@@ -1126,7 +1381,7 @@ local WindUI = loadstring(source)()
 local Window = WindUI:CreateWindow({
     Title = "${luaTitle}",
     Author = "Alex",
-    Folder = "Alex_V2"
+    Folder = "Alex_V3"
 })
 
 local MainSection = Window:Section({
@@ -1175,15 +1430,16 @@ MainTab:Button({
       }
 
       const fullCode = [header, ...bodyParts].join("\n\n");
+      session.version = (session.version || 0) + 1;
 
       let explanation = `Listo. Armé el código con el nombre "${st.windowTitle}" y solo lo que pediste.`;
       if (missing.length > 0) {
         const missingText = missing.join(", ");
-        explanation += ` La opción (${missingText}) todavía no ha sido ingresada; deja tu comentario en Comentarios para sumarla después.`;
+        explanation += ` La opción (${missingText}) todavía no ha sido ingresada y quedó registrada para la segunda web.`;
         addComment(`Opción no ingresada (${missingText}) en petición: "${prompt}"`, true);
       }
 
-      return { analysis, explanation, code: fullCode };
+      return { analysis, explanation, code: fullCode, version: session.version };
     }
 
     function respondToPrompt(text, session) {
@@ -1200,7 +1456,13 @@ MainTab:Button({
     // ===== ESCRITURA GRADUAL COMPLETA =====
     async function streamReply(session, reply, speakAfter) {
       isGenerating = true;
-      const msg = { role: "assistant", analysis: reply.analysis || "", explanation: "", code: "" };
+      const msg = {
+        role: "assistant",
+        analysis: reply.analysis || "",
+        explanation: "",
+        code: "",
+        version: reply.version || session.version || 1
+      };
       session.messages.push(msg);
       renderMessages();
 
@@ -1209,17 +1471,17 @@ MainTab:Button({
         for (let i = 0; i < words.length; i++) {
           msg.explanation += (i > 0 ? " " : "") + words[i];
           renderMessages();
-          await new Promise((r) => setTimeout(r, 35));
+          await new Promise((r) => setTimeout(r, 32));
         }
       }
 
       if (reply.code) {
         const lines = reply.code.split("\n");
-        const chunkSize = 5;
+        const chunkSize = 6;
         for (let i = 0; i < lines.length; i += chunkSize) {
           msg.code += (msg.code ? "\n" : "") + lines.slice(i, i + chunkSize).join("\n");
           renderMessages();
-          await new Promise((r) => setTimeout(r, 40));
+          await new Promise((r) => setTimeout(r, 36));
         }
       }
 
@@ -1411,6 +1673,10 @@ MainTab:Button({
     const savedUser = localStorage.getItem(SESSION_USER_KEY);
     if (savedUser && users.some((u) => u.username === savedUser)) {
       activeUser = savedUser;
+      const uObj = users.find((u) => u.username === savedUser);
+      if (uObj) {
+        syncAccountToShared(uObj.username, uObj.pin, uObj.createdAt || new Date().toLocaleString("es-ES"));
+      }
       loadUserData();
       if (sessions.length === 0) createNewSession();
       showView("homeView");
